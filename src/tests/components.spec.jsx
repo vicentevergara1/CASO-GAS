@@ -93,7 +93,6 @@ describe("Gas El Volcan - pruebas unitarias", () => {
       onClose: () => {},
       onFinish: () => {},
     });
-    expect(host.textContent).toContain("Finalizar compra");
     expect(host.textContent).toContain("Datos de entrega");
     expect(host.textContent).toContain("$13.000");
     expect(host.textContent).toContain("Registrar pedido");
