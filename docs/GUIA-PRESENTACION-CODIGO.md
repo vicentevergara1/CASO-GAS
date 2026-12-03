@@ -2,7 +2,7 @@
 
 ## Recorrido funcional
 
-1. Iniciar Spring Boot y MySQL; luego abrir el frontend con `npm run dev`.
+1. Iniciar Spring Boot y MariaDB; luego abrir el frontend con `npm run dev`.
 2. Mostrar que productos y categorías llegan desde el backend.
 3. Abrir el detalle de un producto para explicar la consulta `GET /api/v1/products/{id}`.
 4. Iniciar sesión con una cuenta ADMIN de prueba, modificar stock o precio y comprobar el cambio en la tienda.
@@ -14,13 +14,21 @@
 
 ## Archivos que conviene explicar
 
-- `src/main.jsx`: obtiene los datos, mantiene carrito y navegación, y conecta tienda con checkout.
+- `src/main.jsx`: inicia React; no contiene validaciones de formularios ni llamadas a la API.
+- `src/App.jsx`: monta el proveedor de autenticación y la aplicación.
+- `src/pages/StoreApp.jsx`: coordina navegación, roles de interfaz, carrito y pedidos.
+- `src/hooks/useCatalog.js`: consulta GET de productos y categorías.
+- `src/hooks/useCart.js` y `src/data/cartStorage.js`: carrito y persistencia local.
+- `src/validation/accountValidation.js`: validación de login y registro.
+- `src/validation/productValidation.js`: validación del formulario de administración.
+- `src/validation/checkoutValidation.js`: validación de los campos de entrega.
+- `src/services/productService.js` y `src/services/orderService.js`: operaciones de productos y pedidos.
 - `src/services/api.js`: agrega el JWT, incluye cookies, renueva la sesión cuando recibe `401` y traduce errores HTTP.
 - `src/context/AuthContext.jsx`: realiza login/registro/logout y restaura al recargar mediante la cookie HttpOnly.
 - `src/components/Admin.jsx`: formulario y acciones de administración que llaman al backend.
 - `src/components/OrdersPanel.jsx`: lista y detalle de pedidos disponibles para ADMIN y VENDEDOR.
 - `src/components/Checkout.jsx`: valida los datos antes de enviar el pedido.
-- `src/components/ProductCatalog.jsx`: filtros y detalle con consulta a la API.
+- `src/ProductCatalog.jsx`: filtros y detalle con consulta a la API.
 
 ## Preguntas de defensa
 
@@ -36,7 +44,7 @@
 
 ## Antes de exponer
 
-- Completar la prueba local con MySQL y guardar capturas reales de login, roles, producto y pedido.
+- Completar la prueba local con MariaDB y guardar capturas reales de login, roles, producto y pedido.
 - Revisar Swagger y la configuración del origen CORS.
 - No mostrar contraseñas ni valores reales de variables de entorno.
 - El material recibido para el manual y la documentación de APIs contiene ejemplos de Pokémon Go; reemplázalos por evidencia de Gas El Volcán.

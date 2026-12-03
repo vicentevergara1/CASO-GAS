@@ -7,11 +7,14 @@ import Cart from "../components/Cart.jsx";
 import SearchModal from "../components/SearchModal.jsx";
 import Checkout from "../components/Checkout.jsx";
 import {
-  PRODUCTS, PRODUCTS_STORAGE_KEY, CART_STORAGE_KEY,
-  createProduct, deleteProduct, getProductById, readCart, readProducts,
-  saveCart, saveProducts, updateProduct,
-} from "../data/products.js";
+  PRODUCTS, PRODUCTS_STORAGE_KEY,
+  createProduct, deleteProduct, getProductById, readProducts,
+  saveProducts, updateProduct,
+} from "./fixtures/legacyProducts.js";
+import { CART_STORAGE_KEY, readCart, saveCart } from "../data/cartStorage.js";
 import Admin from "../components/Admin.jsx";
+import { validateAccountForm } from "../validation/accountValidation.js";
+import { validateProductForm } from "../validation/productValidation.js";
 import {isUploadedImage, prepareProductImage, productImageSource} from "../data/productImages.js";
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -81,7 +84,7 @@ describe("Gas El Volcan - pruebas unitarias", () => {
       onCheckout: () => {},
     });
     expect(host.textContent).toContain("$13.000");
-    expect(host.textContent).toContain("Ir a pagar");
+    expect(host.textContent).toContain("Registrar pedido");
   });
 
   it("8. Checkout muestra los datos de entrega y el resumen", () => {
@@ -309,6 +312,24 @@ describe("Gas El Volcan - pruebas unitarias", () => {
     render(ProductCard, { product: PRODUCTS[0], readOnly: true });
     expect(host.textContent).toContain("Ver detalle");
     expect(host.textContent).not.toContain("Agregar");
+  });
+
+  it("31. Registro requiere correo válido y contraseña segura", () => {
+    const data = { mode: "register", name: "Ana Pérez", email: "ana@gmail.com", password: "12345678" };
+    expect(validateAccountForm(data)).toBe("");
+    expect(validateAccountForm({ ...data, email: "no-valido" })).toContain("correo");
+    expect(validateAccountForm({ ...data, password: "123" })).toContain("8");
+  });
+
+  it("32. Administración impide guardar datos inválidos", () => {
+    const data = { name: "Cilindro", category: "Cilindros", price: "5000", stock: "5", image: "5kg.png", description: "Producto" };
+    expect(validateProductForm(data, ["Cilindros"])).toBe("");
+    expect(validateProductForm({ ...data, price: "0" }, ["Cilindros"])).toContain("precio");
+    expect(validateProductForm({ ...data, stock: "-1" }, ["Cilindros"])).toContain("stock");
+  });
+
+  it("33. Inicio de sesión no bloquea cuentas preexistentes", () => {
+    expect(validateAccountForm({ mode: "login", email: "admin@empresa.cl", password: "clave" })).toBe("");
   });
 
 });

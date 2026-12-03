@@ -12,7 +12,11 @@ export default function Navbar({
   const [open, setOpen] = useState(false);
   const isSeller = user?.role === "VENDEDOR";
   const isAdmin = user?.role === "ADMIN";
-  const roleLinks = isSeller
+  const isClient = user?.role === "CLIENTE";
+  const isOperator = user?.role === "OPERADORA";
+  const isDriver = user?.role === "REPARTIDOR";
+  const staff = isOperator || isDriver;
+  const roleLinks = isOperator ? [["Despachos", "dispatch"]] : isDriver ? [["Mis entregas", "driver"]] : isSeller
     ? [["Productos", "products"], ["Pedidos", "orders"]]
     : [["Productos", "store"], ["Servicios", "anchor:servicios"], ["Nosotros", "anchor:nosotros"], ["Preguntas frecuentes", "anchor:faq"], ["Contacto", "anchor:contacto"]];
 
@@ -49,6 +53,13 @@ export default function Navbar({
                 </a>
               </li>
             ))}
+            {isClient && <li className="nav-item"><button type="button" className={`nav-link store-nav-link btn btn-link ${view === "my-orders" ? "active fw-semibold" : ""}`} onClick={() => navigate("my-orders")}>Mis pedidos</button></li>}
+            {isAdmin && (
+              <>
+                <li className="nav-item"><button type="button" className="btn btn-link nav-link" onClick={() => navigate("users")}>Usuarios</button></li>
+                <li className="nav-item"><button type="button" className="btn btn-link nav-link" onClick={() => navigate("dispatch")}>Despachos</button></li>
+              </>
+            )}
             {isAdmin && (
               <>
                 <li className="nav-item"><button className={`nav-link store-nav-link btn btn-link ${view === "admin" ? "active fw-semibold" : ""}`} onClick={() => navigate("admin")}>Administración</button></li>
@@ -58,10 +69,10 @@ export default function Navbar({
           </ul>
 
           <div className="d-flex flex-column flex-lg-row gap-2 align-items-lg-center">
-            {!isSeller && <button type="button" className="btn btn-outline-secondary nav-utility-button" onClick={() => { setOpen(false); onSearch?.(); }}>⌕ Buscar</button>}
-            {!isSeller && <a className="btn btn-outline-secondary nav-utility-button" href="#login" onClick={() => navigate("store")}>{user ? `Cuenta · ${user.name}` : "Cuenta"}</a>}
+            {!isSeller && !staff && <button type="button" className="btn btn-outline-secondary nav-utility-button" onClick={() => { setOpen(false); onSearch?.(); }}>⌕ Buscar</button>}
+            {!isSeller && !staff && <a className="btn btn-outline-secondary nav-utility-button" href="#login" onClick={() => navigate("store")}>{user ? `Cuenta · ${user.name}` : "Cuenta"}</a>}
             {user && <button type="button" className="btn btn-outline-secondary nav-utility-button" onClick={onLogout}>Cerrar sesión</button>}
-            {!isSeller && (
+            {!isSeller && !staff && (
               <button type="button" className="btn btn-primary position-relative nav-cart-button" onClick={onCartOpen}>
                 Carrito <span aria-hidden="true">↗</span>
                 {cartCount > 0 && <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{cartCount}</span>}

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import ProductCard from "./components/ProductCard.jsx";
 import ProductDetails from "./components/ProductDetails.jsx";
-import { apiRequest } from "./services/api.js";
+import { getProductById } from "./services/productService.js";
 
 export default function ProductCatalog({
   products = [],
@@ -28,7 +28,7 @@ export default function ProductCatalog({
     setDetailsLoading(true);
     setDetailsError("");
     try {
-      const details = await apiRequest(`/api/v1/products/${encodeURIComponent(product.id)}`, { auth: false });
+      const details = await getProductById(product.id);
       setSelectedProduct(details);
     } catch (reason) {
       setDetailsError(reason.message || "No se pudo cargar el detalle del producto.");

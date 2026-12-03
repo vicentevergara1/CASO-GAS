@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { validateAccountForm } from "./validation/accountValidation.js";
 
 export default function Login({ user, loading, onLogin, onRegister, onLogout, prompt = "" }) {
   const [mode, setMode] = useState("login");
@@ -13,16 +14,9 @@ export default function Login({ user, loading, onLogin, onRegister, onLogout, pr
     event.preventDefault();
     setError("");
     setMessage("");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError("Ingresa un correo electrónico válido.");
-      return;
-    }
-    if (mode === "register" && name.trim().length < 2) {
-      setError("Ingresa tu nombre completo.");
-      return;
-    }
-    if (password.length < (mode === "register" ? 8 : 1)) {
-      setError(mode === "register" ? "La contraseña debe tener al menos 8 caracteres." : "Ingresa tu contraseña.");
+    const validationError = validateAccountForm({ mode, name, email, password });
+    if (validationError) {
+      setError(validationError);
       return;
     }
     setBusy(true);
@@ -71,16 +65,16 @@ export default function Login({ user, loading, onLogin, onRegister, onLogout, pr
                       {mode === "register" && (
                         <div className="mb-3">
                           <label className="form-label" htmlFor="account-name">Nombre completo</label>
-                          <input id="account-name" className="form-control" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} required />
+                          <input id="account-name" className="form-control" autoComplete="name" maxLength={50} value={name} onChange={(event) => setName(event.target.value)} required />
                         </div>
                       )}
                       <div className="mb-3">
                         <label className="form-label" htmlFor="account-email">Correo</label>
-                        <input id="account-email" type="email" className="form-control" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+                        <input id="account-email" type="email" className="form-control" autoComplete="email" maxLength={100} value={email} onChange={(event) => setEmail(event.target.value)} required />
                       </div>
                       <div className="mb-3">
                         <label className="form-label" htmlFor="account-password">Contraseña</label>
-                        <input id="account-password" type="password" className="form-control" autoComplete={mode === "register" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} required minLength={mode === "register" ? 8 : 1} />
+                        <input id="account-password" type="password" className="form-control" autoComplete={mode === "register" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} required minLength={mode === "register" ? 8 : 1} maxLength={mode === "register" ? 72 : undefined} />
                         {mode === "register" && <div className="form-text">Mínimo 8 caracteres.</div>}
                       </div>
                       {error && <div className="alert alert-danger" role="alert">{error}</div>}

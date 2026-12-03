@@ -1,14 +1,15 @@
 {
   "name": "caso-gas",
   "version": "2.0.0",
-  "description": "Gas El Volcan - DSY1104 Evaluacion Parcial 2",
+  "description": "Gas El Volcan - DSY1104 Evaluacion Final Transversal",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node scripts/preparar-pruebas.mjs && karma start karma.conf.cjs",
-    "test:evaluacion": "node scripts/preparar-pruebas.mjs && karma start karma.conf.cjs --single-run"
+    "test:evaluacion": "node scripts/preparar-pruebas.mjs && karma start karma.conf.cjs --single-run",
+    "test:verificaciones": "node --test scripts/validar-config-publica.test.mjs scripts/validar-refactor.test.mjs scripts/validar-frontend-eft.test.mjs scripts/validar-formularios-eft.test.mjs scripts/validar-stock-eft.test.mjs scripts/verificar-flujo-despacho.test.mjs"
   },
   "dependencies": {
     "bootstrap": "^5.3.3",

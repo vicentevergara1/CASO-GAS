@@ -1,8 +1,7 @@
 import { useMemo, useState } from "react";
+import { validateCheckoutForm } from "../validation/checkoutValidation.js";
 
 const PAYMENT_OPTIONS = [
-  { id: "card", label: "Tarjeta de débito/crédito", icon: "💳" },
-  { id: "transfer", label: "Transferencia bancaria", icon: "🏦" },
   { id: "cash", label: "Pago contra entrega", icon: "💵" },
 ];
 
@@ -12,7 +11,7 @@ function formatCLP(value) {
 
 export default function Checkout({ items, onClose, onFinish, user }) {
   const [step, setStep] = useState("form");
-  const [payment, setPayment] = useState("card");
+  const [payment, setPayment] = useState("cash");
   const [form, setForm] = useState({
     name: user?.name || "",
     phone: "",
@@ -34,19 +33,9 @@ export default function Checkout({ items, onClose, onFinish, user }) {
     setError("");
   };
 
-  function validate() {
-    if (!form.name.trim() || !form.phone.trim() || !form.email.trim() || !form.address.trim() || !form.commune.trim()) {
-      return "Completa todos los datos de entrega.";
-    }
-    if (!/^\S+@\S+\.\S+$/.test(form.email)) {
-      return "Ingresa un correo electrónico válido.";
-    }
-    return "";
-  }
-
   async function submit(event) {
     event.preventDefault();
-    const message = validate();
+    const message = validateCheckoutForm(form);
     if (message) {
       setError(message);
       return;
@@ -74,7 +63,7 @@ export default function Checkout({ items, onClose, onFinish, user }) {
 
   if (step === "success") {
     return (
-      <div className="checkout-overlay" role="dialog" aria-modal="true" aria-label="Compra confirmada">
+      <div className="checkout-overlay" role="dialog" aria-modal="true" aria-label="Pedido registrado">
         <div className="checkout-panel checkout-success">
           <div className="text-center p-4 p-md-5">
             <div className="checkout-success-icon" aria-hidden="true">✓</div>
@@ -97,17 +86,17 @@ export default function Checkout({ items, onClose, onFinish, user }) {
   }
 
   return (
-    <div className="checkout-overlay" role="dialog" aria-modal="true" aria-label="Finalizar compra">
+    <div className="checkout-overlay" role="dialog" aria-modal="true" aria-label="Registrar pedido">
       <div className="checkout-panel">
         <header className="checkout-header">
           <div>
             <span className="text-primary fw-semibold small">GAS EL VOLCÁN</span>
-            <h2 className="h4 mb-0">Finalizar compra</h2>
+            <h2 className="h4 mb-0">Registrar pedido</h2>
           </div>
           <button className="btn-close" onClick={onClose} aria-label="Cerrar pago" />
         </header>
 
-        <form onSubmit={submit} className="checkout-body">
+        <form onSubmit={submit} noValidate className="checkout-body">
           <div className="row g-4">
             <div className="col-12 col-lg-7">
               <section className="checkout-section">
@@ -115,29 +104,29 @@ export default function Checkout({ items, onClose, onFinish, user }) {
                 <div className="row g-3">
                   <div className="col-12 col-md-6">
                     <label className="form-label" htmlFor="checkout-name">Nombre completo</label>
-                    <input id="checkout-name" className="form-control" value={form.name} onChange={update("name")} placeholder="Ej: Juan Pérez" />
+                    <input id="checkout-name" className="form-control" autoComplete="name" required maxLength={100} value={form.name} onChange={update("name")} placeholder="Ej: Juan Pérez" />
                   </div>
                   <div className="col-12 col-md-6">
                     <label className="form-label" htmlFor="checkout-phone">Teléfono</label>
-                    <input id="checkout-phone" className="form-control" value={form.phone} onChange={update("phone")} placeholder="+56 9 1234 5678" />
+                    <input id="checkout-phone" type="tel" className="form-control" autoComplete="tel" required maxLength={18} value={form.phone} onChange={update("phone")} placeholder="+56 9 1234 5678" />
                   </div>
                   <div className="col-12">
                     <label className="form-label" htmlFor="checkout-email">Correo electrónico</label>
-                    <input id="checkout-email" type="email" className="form-control" value={form.email} onChange={update("email")} placeholder="cliente@correo.cl" />
+                    <input id="checkout-email" type="email" className="form-control" autoComplete="email" required maxLength={100} value={form.email} onChange={update("email")} placeholder="cliente@correo.cl" />
                   </div>
                   <div className="col-12">
                     <label className="form-label" htmlFor="checkout-address">Dirección de entrega</label>
-                    <input id="checkout-address" className="form-control" value={form.address} onChange={update("address")} placeholder="Calle y número" />
+                    <input id="checkout-address" className="form-control" autoComplete="street-address" required maxLength={300} value={form.address} onChange={update("address")} placeholder="Calle y número" />
                   </div>
                   <div className="col-12 col-md-6">
                     <label className="form-label" htmlFor="checkout-commune">Comuna</label>
-                    <input id="checkout-commune" className="form-control" value={form.commune} onChange={update("commune")} placeholder="Ej: Maipú" />
+                    <input id="checkout-commune" className="form-control" autoComplete="address-level2" required maxLength={100} value={form.commune} onChange={update("commune")} placeholder="Ej: Chillán" />
                   </div>
                 </div>
               </section>
 
               <section className="checkout-section mt-4">
-                <h3 className="h5 fw-bold">2. Método de pago</h3>
+                <h3 className="h5 fw-bold">2. Pago contra entrega</h3>
                 <div className="row g-2">
                   {PAYMENT_OPTIONS.map((option) => (
                     <div className="col-12 col-md-4" key={option.id}>
@@ -154,7 +143,7 @@ export default function Checkout({ items, onClose, onFinish, user }) {
                 </div>
 
                 <div className="alert alert-info mt-3 mb-0">
-                  El backend registra el método de pago seleccionado y crea el pedido pendiente. No se realiza un cobro ni se solicitan datos de tarjeta.
+                  El pago se realiza al recibir el pedido. El repartidor registra su recepción cuando confirma la entrega. Aquí no se hace ningún cobro en línea.
                 </div>
               </section>
             </div>

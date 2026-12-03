@@ -8,7 +8,7 @@ Validar el renderizado, las props, el estado, los eventos, las utilidades del ca
 
 Jasmine, Karma, ChromeHeadless, Karma Coverage, React y Bootstrap 5.
 
-## 30 pruebas definidas
+## 33 pruebas definidas
 
 1. Navbar renderiza El Volcán.
 2. Navbar muestra `cartCount` mediante props.
@@ -16,7 +16,7 @@ Jasmine, Karma, ChromeHeadless, Karma Coverage, React y Bootstrap 5.
 4. ProductCard ejecuta `onAdd`.
 5. ProductCatalog muestra todos los productos.
 6. ProductCatalog cambia el filtro por categoría.
-7. Cart calcula el total y muestra Ir a pagar.
+7. Cart calcula el total y muestra Registrar pedido.
 8. Checkout muestra los datos de entrega y el resumen.
 9. SearchModal muestra coincidencias.
 10. SearchModal muestra el mensaje sin resultados.
@@ -40,10 +40,13 @@ Jasmine, Karma, ChromeHeadless, Karma Coverage, React y Bootstrap 5.
 28. Admin acepta fotografías JPG/PNG/WEBP y muestra la vista previa al editar.
 29. Navbar limita el menú de VENDEDOR a productos, pedidos y cierre de sesión.
 30. ProductCard oculta la opción de compra en modo de solo lectura.
+31. Registro valida correo y contraseña según la API actual.
+32. Administración impide guardar productos con datos inválidos.
+33. Inicio de sesión no bloquea cuentas preexistentes con correos empresariales.
 
 ## Mocks y preparación
 
-Las pruebas de componentes reemplazan los callbacks por funciones simuladas; las pruebas de persistencia usan un almacenamiento temporal en memoria. Esta suite no prueba la conexión HTTP, JWT, CORS, MySQL ni los permisos reales del backend: eso requiere levantar ambos proyectos y hacer pruebas de integración aparte.
+Las pruebas de componentes reemplazan los callbacks por funciones simuladas; las pruebas de persistencia usan un almacenamiento temporal en memoria. Esta suite no prueba la conexión HTTP, JWT, CORS, MariaDB ni los permisos reales del backend: eso requiere levantar ambos proyectos y hacer pruebas de integración aparte.
 
 ## Ejecución
 
@@ -52,6 +55,8 @@ npm install
 npm run test:evaluacion
 ```
 
-Karma genera el reporte actualizado en `coverage/html/index.html` cuando se ejecuta correctamente. Los reportes preexistentes son de una versión anterior y no corresponden a estas 28 pruebas. No se deben presentar como cobertura nueva.
+Karma genera el reporte actualizado en `coverage/html/index.html` cuando se ejecuta correctamente. Los reportes preexistentes son de una versión anterior y no corresponden a las 33 pruebas enumeradas. No se deben presentar como cobertura nueva.
+
+La versión EFT incorpora además comprobaciones Node de configuración, estructura, formulario y cliente HTTP (`npm run test:verificaciones`). Estas pruebas no sustituyen Jasmine/Karma ni representan cobertura de componentes React. En la revisión EFT actual pasaron 44/44 verificaciones Node; la suite Jasmine/Karma y su cobertura siguen pendientes de ejecución en navegador.
 
 Para demostrar calidad durante la defensa, ejecuta la suite actual y anota únicamente los resultados y porcentajes que genere en ese momento. No uses reportes preexistentes como prueba de la versión actual.

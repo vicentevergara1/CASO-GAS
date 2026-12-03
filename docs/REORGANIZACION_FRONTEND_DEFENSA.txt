@@ -1,0 +1,87 @@
+GAS EL VOLCÁN — REVISIÓN Y REORGANIZACIÓN DEL FRONTEND
+Fecha: 27/11/2026
+Fuente: Gas_El_Volcan_FRONTEND_completo_sin_comentarios.zip enviado en esta conversación.
+
+OBJETIVO
+Corregir la observación del profesor sobre main.jsx y organizar el frontend para la defensa,
+sin cambiar funcionalidades de negocio, endpoints, autenticación ni despliegue.
+
+CAMBIOS PRINCIPALES
+1. src/main.jsx: antes 353 líneas; ahora 7. Solo importa estilos, inicia React y monta App.
+2. src/App.jsx: añade el AuthProvider y monta StoreApp.
+3. src/pages/StoreApp.jsx: coordina vistas, roles de interfaz, modales y operaciones.
+4. src/pages/StoreHome.jsx: contiene la pantalla principal; JSX original conservado.
+5. src/hooks/useCatalog.js: GET productos/categorías y manejo de carga/error.
+6. src/hooks/useCart.js: carrito, cantidades y persistencia.
+7. src/data/cartStorage.js: lectura/escritura del carrito en localStorage.
+8. src/services/productService.js: POST/PUT/DELETE de productos, transformaciones de campos.
+9. src/services/orderService.js: POST de pedidos.
+10. Catálogo local antiguo movido de src/data/products.js a src/tests/fixtures/legacyProducts.js.
+    Es una FIJACIÓN DE PRUEBAS y NO es el catálogo de producción.
+11. src/tests/components.spec.jsx: pruebas antiguas referenciadas a la fixture y al
+    almacenamiento real del carrito.
+12. scripts/validar-refactor.test.mjs: 6 pruebas locales de organización, endpoints y carrito.
+
+CONSERVADO INTACTO
+- React: componentes de Login, Checkout, Admin, Catálogo, Navbar, etc.
+- src/services/api.js: fetch, Authorization Bearer, refresh token, API base URL.
+- src/context/AuthContext.jsx: login, registro, refresh, logout.
+- Archivos de CSS, imágenes, páginas HTML históricas y assets.
+- .env.production: https://100.48.150.111.nip.io
+- Workflow .github/workflows/deploy.yml y package-lock.json.
+- Backend, MariaDB, AWS, Caddy y repositorios de GitHub NO SE MODIFICARON.
+
+COMPROBACIONES EJECUTADAS
+- node --test scripts/validar-config-publica.test.mjs: 8 de 8 APROBADAS.
+- node --test scripts/validar-refactor.test.mjs: 6 de 6 APROBADAS.
+- Análisis sintáctico de archivos JavaScript/JSX y resolución de importaciones
+  relativas: 39 archivos, sin errores detectados.
+- Comprobación de integridad de archivos: 122 originales intactos,
+  2 modificados, 1 retirado, 10 agregados.
+- npm ci: NO COMPLETADO por falta de acceso a dependencias en este entorno.
+- npm run build: NO COMPLETADO (vite: not found; dependencias no instaladas).
+- Pruebas Karma del navegador y pruebas reales de inicio de sesión, CRUD y pedidos:
+  NO EJECUTADAS en esta revisión.
+- No se declara el sistema listo para entrega sin esas pruebas y la rúbrica vigente.
+
+COMANDOS PARA REVISAR EN WINDOWS / POWERSHELL
+1. Descomprime este ZIP completo en una carpeta nueva.
+2. En PowerShell entra a la carpeta frontend.
+3. Ejecuta en orden:
+   npm ci
+   node --test scripts/validar-config-publica.test.mjs
+   node --test scripts/validar-refactor.test.mjs
+   npm run build
+   npm run test:evaluacion
+   npm run dev
+4. Abre la URL local que indique Vite. Comprueba el catálogo, roles, carrito,
+   pedidos y, con credenciales de prueba, autenticación y CRUD de administrador.
+5. Verifica que la API pública responda; si AWS está detenido, puede fallar
+   aunque la organización del frontend sea correcta.
+6. NO subas el ZIP sobre la rama main sin verificar estas pruebas.
+
+GUÍA PARA DEFENDER EL CÓDIGO (RESPUESTAS DE 10 SEGUNDOS)
+- ¿Dónde están las validaciones de main.jsx?
+  main.jsx solo inicia React; los formularios validan en Login, Checkout y Admin,
+  y el backend debe volver a validar los datos y permisos.
+- ¿Dónde consulta los productos?
+  En useCatalog.js, mediante apiRequest y GET /api/v1/products.
+- ¿Cómo se comunica con Spring Boot?
+  Desde services/api.js usando fetch y JSON.
+- ¿Dónde crea y modifica productos?
+  En productService.js, con POST, PUT y DELETE; Admin.jsx muestra el formulario.
+- ¿Dónde registra pedidos?
+  Checkout.jsx recoge datos y orderService.js llama POST /api/v1/orders.
+- ¿Dónde funciona el carrito?
+  En useCart.js y cartStorage.js; usa localStorage para las cantidades.
+- ¿Dónde guarda el JWT y Authorization?
+  AuthContext.jsx coordina autenticación y api.js envía Authorization Bearer.
+- ¿Dónde se restringen los roles?
+  React adapta la interfaz en StoreApp.jsx, pero Spring Security aplica la
+  autorización real en el backend.
+- ¿De dónde vienen los productos que muestra la tienda?
+  De Spring Boot/MariaDB a través de la API, no de una lista JavaScript local.
+
+PENDIENTE
+La rúbrica oficial actualizada que el usuario enviará; no agregar requisitos
+no confirmados y no interpretar las pruebas de fixtures como pruebas de API real.

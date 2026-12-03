@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { isUploadedImage, prepareProductImage, productImageSource } from "../data/productImages.js";
+import { validateProductForm } from "../validation/productValidation.js";
 
 const IMAGES = [
   "5kg.png", "11kg.png", "15kg.png", "45kg.png", "1.5m.webp", "3m.webp",
@@ -59,6 +60,14 @@ export default function Admin({ products, categories = [], onSave, onDelete, onC
 
   async function submit(event) {
     event.preventDefault();
+    const categoryNames = categories.map((category) => typeof category === "string" ? category : category.name).filter(Boolean);
+    const validationError = validateProductForm(form, categoryNames);
+    if (validationError) {
+      setError(validationError);
+      setMessage("");
+      return;
+    }
+    setError("");
     setSaving(true);
     try {
       await onSave({ ...form, price: Number(form.price), stock: Number(form.stock) }, editingId);
@@ -66,7 +75,7 @@ export default function Admin({ products, categories = [], onSave, onDelete, onC
       setError("");
       reset();
     } catch (reason) {
-      setError(reason.message);
+      setError(reason.message || "No se pudo completar la operación.");
       setMessage("");
     } finally {
       setSaving(false);
@@ -81,7 +90,7 @@ export default function Admin({ products, categories = [], onSave, onDelete, onC
       setMessage("Producto eliminado del catálogo.");
       setError("");
     } catch (reason) {
-      setError(reason.message);
+      setError(reason.message || "No se pudo completar la operación.");
       setMessage("");
     }
   }
@@ -98,7 +107,7 @@ export default function Admin({ products, categories = [], onSave, onDelete, onC
       if (request !== uploadRequest.current) return;
       setForm((current) => ({ ...current, image }));
     } catch (reason) {
-      if (request === uploadRequest.current) setError(reason.message);
+      if (request === uploadRequest.current) setError(reason.message || "No se pudo completar la operación.");
     } finally {
       if (request === uploadRequest.current) setUploading(false);
       if (photoInput.current) photoInput.current.value = "";
@@ -132,7 +141,7 @@ export default function Admin({ products, categories = [], onSave, onDelete, onC
                 <h2 className="h5 fw-bold mb-3">{editingId ? "Editar producto" : "Nuevo producto"}</h2>
                 <div className="mb-3">
                   <label className="form-label" htmlFor="admin-name">Nombre</label>
-                  <input required id="admin-name" className="form-control" value={form.name} onChange={(event) => change("name", event.target.value)} />
+                  <input required id="admin-name" className="form-control" maxLength={100} value={form.name} onChange={(event) => change("name", event.target.value)} />
                 </div>
                 <div className="row g-3 mb-3">
                   <div className="col-12 col-sm-6">
@@ -167,7 +176,7 @@ export default function Admin({ products, categories = [], onSave, onDelete, onC
                 </div>
                 <div className="mb-3">
                   <label className="form-label" htmlFor="admin-description">Descripción</label>
-                  <textarea required id="admin-description" rows="3" className="form-control" value={form.description} onChange={(event) => change("description", event.target.value)} />
+                  <textarea required id="admin-description" rows="3" className="form-control" maxLength={500} value={form.description} onChange={(event) => change("description", event.target.value)} />
                 </div>
                 <label className="form-check mb-3">
                   <input className="form-check-input" type="checkbox" checked={form.featured} onChange={(event) => change("featured", event.target.checked)} />

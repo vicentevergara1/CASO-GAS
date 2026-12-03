@@ -1,6 +1,6 @@
 # Manual de usuario — Gas El Volcán
 
-**Versión:** Evaluación Parcial 3  
+**Versión:** Evaluación Final Transversal — revisión frontend  
 **Público:** clientes, vendedores y administradores de la tienda.
 
 > Para la entrega académica, agrega capturas tomadas con el backend conectado donde se indica. No se incluyen capturas ficticias.
@@ -61,6 +61,10 @@ El rol vendedor no muestra carrito, checkout ni acciones para modificar producto
 6. Abre **Pedidos** para revisar ventas y detalles.
 
 **Captura 7 — CRUD de productos como administrador:** pendiente de tomar con el backend activo.
+
+## Video informativo
+
+En la página de inicio, revisa la sección **Cómo registrar un pedido**. El video usa un recurso local del proyecto y explica el flujo sin realizar compras ni pagos reales.
 
 ## Cerrar sesión y errores
 

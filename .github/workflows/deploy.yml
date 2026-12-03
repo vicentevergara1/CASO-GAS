@@ -24,8 +24,10 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - name: Probar configuración de publicación
-        run: node --test scripts/validar-config-publica.test.mjs
+      - name: Comprobar configuración, arquitectura, formularios, stock y cliente REST
+        run: npm run test:verificaciones
+      - name: Ejecutar pruebas unitarias de componentes con Jasmine y Karma
+        run: npm run test:evaluacion
       - name: Validar HTTPS, catálogo, categorías y CORS de la API
         run: node scripts/validar-api-publica.mjs
       - run: npm run build

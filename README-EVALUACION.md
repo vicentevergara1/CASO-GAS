@@ -1,4 +1,4 @@
-# Evaluación Parcial 3 — Gas El Volcán
+# Evaluación Final Transversal — Gas El Volcán
 
 ## Relación del frontend con la pauta
 
@@ -21,9 +21,9 @@
 ## No incluido o no verificado
 
 - No existe pasarela de pago en el backend entregado. El checkout registra el método de pago elegido, pero no cobra ni almacena datos de tarjeta.
-- No se verificó el backend en ejecución con MySQL, ni la conexión a AWS, porque no se proporcionó una dirección de despliegue activa.
+- La conexión pública del catálogo se había comprobado en la evaluación anterior. Para la versión EFT deben repetirse las pruebas de autenticación, pedidos y CRUD contra el backend de AWS, sin asumir que el resultado anterior sigue vigente.
 - La entrega requiere capturas reales de pruebas integradas, y no se inventan en este documento.
-- El ERS y el manual de usuario son documentos de entrega del equipo, no funcionalidades del frontend. El anexo de API y el manual recibidos tienen texto/ejemplos de Pokémon Go y deben corregirse antes de entregar.
+- El ERS y el manual de usuario son entregables obligatorios del examen, no funcionalidades ejecutadas por React. El anexo de API y el manual recibidos tienen texto/ejemplos de Pokémon Go y deben corregirse antes de entregar.
 
 ## Recorrido sugerido de presentación
 

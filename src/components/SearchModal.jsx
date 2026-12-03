@@ -1,5 +1,6 @@
 import { productImageSource } from "../data/productImages.js";
 import { useEffect, useMemo, useState } from "react";
+import { availableQuantity } from "../utils/stock.js";
 
 const formatCLP = (amount) => `$${amount.toLocaleString("es-CL")}`;
 
@@ -12,6 +13,8 @@ const normalizeText = (text) =>
 
 function SearchResultCard({ product, onAdd }) {
     const [quantity, setQuantity] = useState(1);
+    const available = availableQuantity(product);
+    const selected = Math.max(1, Math.min(quantity, Math.max(1, available)));
 
     return (
         <article className="search-product-card" aria-label={product.name}>
@@ -34,18 +37,19 @@ function SearchResultCard({ product, onAdd }) {
                         <button
                             type="button"
                             aria-label={`Quitar una unidad de ${product.name}`}
-                            disabled={quantity === 1}
+                            disabled={selected <= 1 || available === 0}
                             onClick={() => setQuantity((current) => Math.max(1, current - 1))}
                         >
                             −
                         </button>
-                        <output aria-live="polite" aria-label={`Cantidad seleccionada: ${quantity}`}>
-                            {quantity}
+                        <output aria-live="polite" aria-label={`Cantidad seleccionada: ${selected}`}>
+                            {selected}
                         </output>
                         <button
                             type="button"
                             aria-label={`Añadir una unidad de ${product.name}`}
-                            onClick={() => setQuantity((current) => current + 1)}
+                            disabled={available === 0 || selected >= available}
+                            onClick={() => setQuantity((current) => Math.min(available, current + 1))}
                         >
                             +
                         </button>
@@ -53,10 +57,11 @@ function SearchResultCard({ product, onAdd }) {
                     <button
                         type="button"
                         className="btn btn-primary search-add-button"
-                        onClick={() => onAdd?.(product, quantity)}
-                        aria-label={`Agregar ${quantity} ${product.name} al carrito`}
+                        disabled={available < 1}
+                        onClick={() => onAdd?.(product, selected)}
+                        aria-label={available < 1 ? `${product.name} sin stock` : `Agregar ${selected} ${product.name} al carrito`}
                     >
-                        <span aria-hidden="true">🛒</span> Agregar
+                        <span aria-hidden="true">🛒</span> {available < 1 ? "Sin stock" : "Agregar"}
                     </button>
                 </div>
             </div>

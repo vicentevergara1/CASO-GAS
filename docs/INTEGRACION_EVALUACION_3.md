@@ -34,7 +34,7 @@ El checkout envía el identificador y cantidad de cada producto junto con los da
 
 ## Ejecución local
 
-1. Inicia el backend y MySQL según el README del backend. Su URL local predeterminada es `http://localhost:8080`.
+1. Inicia el backend y MariaDB según el README del backend. Su URL local predeterminada es `http://localhost:8080`.
 2. En la carpeta del frontend, copia `.env.example` como `.env` y ajusta `VITE_API_BASE_URL` si el backend usa otro host o puerto.
 3. En el backend configura `FRONTEND_ORIGIN=http://localhost:5173`, `COOKIE_SAME_SITE=Lax` y `COOKIE_SECURE=false` para desarrollo local.
 4. Ejecuta `npm install` y luego `npm run dev`.
@@ -48,7 +48,7 @@ No se probó una conexión real con AWS desde este paquete: la dirección del de
 
 ## Verificaciones pendientes para la entrega
 
-- La compilación Vite y las 30 pruebas unitarias del frontend pasaron. Esas pruebas no ejercitan una API real.
-- Probar login, renovación de cookie, registro, roles, CRUD y pedidos con MySQL y el backend en ejecución.
+- Se definieron pruebas Jasmine/Karma de componentes, pero la compilación Vite y esa suite NO se han ejecutado con éxito para la nueva versión EFT en este entorno. Las pruebas de Node con fetch simulado no prueban una API real. Ejecuta npm ci, npm run build y npm run test:evaluacion en Windows y conserva los resultados reales.
+- Probar login, renovación de cookie, registro, roles, CRUD y pedidos con MariaDB y el backend en ejecución.
 - Guardar capturas reales de Swagger y de los flujos integrados en el documento de integración y en el manual de usuario.
 - Completar el ERS y revisar con el equipo la documentación oficial. Los anexos recibidos para documentación de API y manual están rellenados como una plantilla de Pokémon y contienen secciones de ejemplo, no evidencia de Gas El Volcán.

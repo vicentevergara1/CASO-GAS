@@ -162,7 +162,6 @@ const PRODUCTS = [
 export { PRODUCTS };
 
 export const PRODUCTS_STORAGE_KEY = "gas-el-volcan-products-v2";
-export const CART_STORAGE_KEY = "gas-el-volcan-cart-v2";
 
 const categoryAnchors = {
   Cilindros: "cilindros",
@@ -243,31 +242,4 @@ export function updateProduct(products, id, fields) {
 export function deleteProduct(products, id) {
   if (!getProductById(products, id)) throw new Error("El producto no existe.");
   return products.filter((product) => product.id !== id);
-}
-
-export function readCart(products, storage = localStore()) {
-  try {
-    const saved = storage?.getItem(CART_STORAGE_KEY);
-    if (!saved) return [];
-    const entries = JSON.parse(saved);
-    if (!Array.isArray(entries)) return [];
-    const quantities = new Map();
-    for (const item of entries) {
-      if (item && typeof item.id === "string" && Number.isSafeInteger(item.qty) && item.qty > 0 && getProductById(products, item.id)) {
-        quantities.set(item.id, Math.min(50, (quantities.get(item.id) || 0) + item.qty));
-      }
-    }
-    return [...quantities].map(([id, qty]) => ({ id, qty }));
-  } catch {
-    return [];
-  }
-}
-
-export function saveCart(cart, storage = localStore()) {
-  try {
-    storage?.setItem(CART_STORAGE_KEY, JSON.stringify(cart.map(({ id, qty }) => ({ id, qty }))));
-    return Boolean(storage);
-  } catch {
-    return false;
-  }
 }

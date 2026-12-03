@@ -122,6 +122,8 @@ export async function apiRequest(path, options = {}) {
   return result;
 }
 
+export function getAccessToken() { return accessToken; }
+
 export function getApiBaseUrl() {
   return API_BASE_URL;
 }

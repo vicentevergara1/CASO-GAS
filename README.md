@@ -1,4 +1,4 @@
-# Gas El Volcán — Frontend Evaluación Parcial 3
+# Gas El Volcán — Frontend Evaluación Final Transversal (EFT)
 
 Tienda React/Vite responsive para DSY1104, conectada al backend Spring Boot entregado. El catálogo, los detalles, el CRUD administrativo y los pedidos usan datos de la API; el carrito conserva solo los identificadores y cantidades en `localStorage`.
 
@@ -28,7 +28,7 @@ La protección del frontend mejora la interfaz, pero los permisos efectivos tamb
 ## Requisitos
 
 - Node.js 18 o superior.
-- Backend Spring Boot y MySQL ejecutándose para usar la integración.
+- Backend Spring Boot y MariaDB ejecutándose para usar la integración.
 - Google Chrome disponible si se ejecutan las pruebas de Karma.
 
 ## Instalar y ejecutar
@@ -60,7 +60,7 @@ npm run preview
 npm run test:evaluacion
 ```
 
-Para pruebas locales, el backend debe permitir el origen `http://localhost:5173`, habilitar cookies con credenciales y usar `COOKIE_SAME_SITE=Lax` y `COOKIE_SECURE=false`. Sigue el README del backend para configurar MySQL, JWT y usuarios ADMIN/VENDEDOR; no subas el `.env` del backend ni compartas las contraseñas.
+Para pruebas locales, el backend debe permitir el origen `http://localhost:5173` y configurar correctamente cookies y CORS para el entorno local. Sigue el README del backend para configurar MariaDB, JWT y usuarios ADMIN/VENDEDOR; no subas el `.env` del backend ni compartas las contraseñas.
 
 ## Publicación en GitHub Pages
 
@@ -68,7 +68,11 @@ La URL pública se define **una sola vez** en `.env.production` (versionado, sin
 
 ## Archivos principales
 
-- `src/main.jsx`: estado de tienda, catálogo y checkout.
+- `src/main.jsx`: punto de entrada que monta React.
+- `src/App.jsx` y `src/pages/StoreApp.jsx`: organización de la aplicación y navegación.
+- `src/hooks/useCatalog.js` y `src/hooks/useCart.js`: catálogo y carrito.
+- `src/validation/`: validaciones reutilizables para formularios.
+- `src/components/HowToOrderVideo.jsx`: video informativo local con controles.
 - `src/services/api.js`: llamadas REST, manejo de errores y renovación JWT.
 - `src/context/AuthContext.jsx`: inicio, registro, sesión y cierre.
 - `src/components/Admin.jsx`: CRUD de productos restringido a ADMIN.
@@ -77,11 +81,22 @@ La URL pública se define **una sola vez** en `.env.production` (versionado, sin
 - `docs/INTEGRACION_EVALUACION_3.md`: endpoints, roles y guía para AWS.
 - `docs/MANUAL_USUARIO.md`: pasos de uso y lista de capturas reales pendientes.
 
-## Estado de las verificaciones
+## Estado de las verificaciones EFT
 
-- `npm run build`: correcto.
-- `npm run test:evaluacion`: 30 de 30 pruebas unitarias correctas en Chrome Headless.
-- La suite no es una prueba end-to-end: no verifica conexión HTTP real, MySQL, CORS ni permisos en un backend activo.
-- No se probó el backend en AWS porque no se proporcionó una URL pública del despliegue.
+- Las verificaciones de Node pueden ejecutarse con `npm run test:verificaciones` sin servidor.
+- La compilación completa requiere `npm ci` y `npm run build`; se debe registrar su resultado real para esta versión.
+- Las pruebas Jasmine/Karma requieren `npm run test:evaluacion` con Chrome/Chromium y dependencias instaladas (33 casos escritos, ejecución aún pendiente).
+- No se ha comprobado una sesión completa, CRUD con roles ni pedidos reales en AWS con esta versión.
+- El backend Spring Boot y las funcionalidades adicionales del caso Forma C se revisarán por separado.
+- No se implementa cobro real, seguimiento GPS, asignación de repartidores ni gestión completa de usuarios.
+- Las validaciones del navegador respetan la API actual. La diferencia entre las reglas generales del Anexo 1 y la validación de precios del backend (`@Min(1)`) queda pendiente de decisión para el proyecto completo.
 
-Los anexos recibidos para documentación de API y manual de usuario son plantillas de Pokémon Go y no sirven como evidencia del caso Gas El Volcán; deben reemplazarse o completarse con capturas reales.
+Los documentos existentes de evaluaciones anteriores son antecedentes y no equivalen por sí solos a la documentación EFT final.
+
+## Advertencias antes de entregar
+
+Este archivo ZIP **no reemplaza** el backend ni el resto de documentos del EFT. El caso Forma C contiene otras funciones no implementadas en la API actual: microservicios independientes, mapas, repartidores, seguimiento, roles de operadora/repartidor y gestión completa de usuarios.
+
+La carpeta `pages/` y los recursos `assets/js/` corresponden a los ejercicios HTML/JavaScript anteriores. **La aplicación React activa está en `src/`**, usa `index.html` como punto de entrada y consume la API real mediante `src/services/api.js`. Los archivos anteriores se conservan como antecedentes; no constituyen una segunda aplicación desplegada.
+
+Para evidenciar pruebas de la entrega actual, en Windows ejecuta en este orden `npm ci`, `npm run test:verificaciones`, `npm run test:evaluacion`, `npm run build` y `npm run dev`. Guarda capturas del resultado real. No presentes la ejecución de pruebas simuladas como validación del backend de AWS.

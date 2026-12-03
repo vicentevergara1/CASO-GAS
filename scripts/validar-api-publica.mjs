@@ -23,44 +23,43 @@ export function readProductionApiUrl(file = ".env.production") {
   return url.origin;
 }
 
-async function getJson(apiBase, path) {
+async function checkProtected(apiBase, path) {
   const response = await fetch(apiBase + path, {
     headers: { Origin: FRONTEND_ORIGIN, Accept: "application/json" },
     signal: AbortSignal.timeout(15000),
   });
-  if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
   if (response.headers.get("access-control-allow-origin") !== FRONTEND_ORIGIN ||
       response.headers.get("access-control-allow-credentials")?.toLowerCase() !== "true") {
     throw new Error(`${path}: CORS no permite ${FRONTEND_ORIGIN} con credenciales.`);
   }
-  const type = response.headers.get("content-type") || "";
-  if (!type.includes("json")) throw new Error(`${path}: respuesta no es JSON (${type}).`);
-  return response.json();
+  if (response.status !== 401) {
+    throw new Error(`${path}: se esperaba HTTP 401 sin sesión por el requisito de privacidad de Forma C (recibido ${response.status}).`);
+  }
+  if (!(response.headers.get("content-type") || "").includes("json")) {
+    throw new Error(`${path}: el error de autenticación debe ser JSON.`);
+  }
 }
 
 export async function validatePublicApi(apiBase = readProductionApiUrl()) {
-  const products = await getJson(apiBase, "/api/v1/products");
-  if (!Array.isArray(products) || !products.length || !products.every(p => p && p.id && p.name)) {
-    throw new Error("Productos: se esperaba un arreglo JSON con id y nombre.");
+  await checkProtected(apiBase, "/api/v1/products");
+  await checkProtected(apiBase, "/api/v1/categories");
+  await checkProtected(apiBase, "/dispatch/api/v1/deliveries");
+  for (const path of ["/api/v1/products", "/dispatch/api/v1/deliveries"]) {
+    const response = await fetch(apiBase + path, {
+      method: "OPTIONS",
+      headers: {
+        Origin: FRONTEND_ORIGIN,
+        "Access-Control-Request-Method": "GET",
+        "Access-Control-Request-Headers": "authorization,content-type",
+      },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok || response.headers.get("access-control-allow-origin") !== FRONTEND_ORIGIN) {
+      throw new Error(`${path}: preflight CORS incorrecto (${response.status}).`);
+    }
   }
-  const categories = await getJson(apiBase, "/api/v1/categories");
-  if (!Array.isArray(categories) || !categories.length) {
-    throw new Error("Categorías: se esperaba un arreglo JSON con elementos.");
-  }
-  const preflight = await fetch(`${apiBase}/api/v1/products`, {
-    method: "OPTIONS",
-    headers: {
-      Origin: FRONTEND_ORIGIN,
-      "Access-Control-Request-Method": "GET",
-      "Access-Control-Request-Headers": "authorization,content-type",
-    },
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!preflight.ok || preflight.headers.get("access-control-allow-origin") !== FRONTEND_ORIGIN) {
-    throw new Error(`Preflight CORS: HTTP ${preflight.status}, origen no autorizado.`);
-  }
-  console.log(`API validada: ${apiBase} | ${products.length} productos | ${categories.length} categorías | CORS OK`);
-  return { products: products.length, categories: categories.length };
+  console.log(`API segura y servicio de despachos encontrados: ${apiBase} | autenticación obligatoria y CORS OK`);
+  return { protected: true, dispatch: true };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { apiRequest } from "../services/api.js";
+import { getAllOrders, getOrderById } from "../services/orderService.js";
 
 const formatCLP = (amount) => `$${Number(amount || 0).toLocaleString("es-CL")}`;
 const formatDate = (value) => {
@@ -21,7 +21,7 @@ export default function OrdersPanel({ onBack }) {
     setLoading(true);
     setError("");
     try {
-      const data = await apiRequest("/api/v1/orders");
+      const data = await getAllOrders();
       setOrders(Array.isArray(data) ? data : []);
     } catch (reason) {
       setError(reason.message || "No se pudieron cargar los pedidos.");
@@ -44,7 +44,7 @@ export default function OrdersPanel({ onBack }) {
     setDetailError("");
     setDetailLoadingId(order.id);
     try {
-      const detail = await apiRequest(`/api/v1/orders/${encodeURIComponent(order.id)}`);
+      const detail = await getOrderById(order.id);
       setOrderDetails((current) => ({ ...current, [order.id]: detail }));
     } catch (reason) {
       setDetailError(reason.message || "No se pudo consultar el detalle del pedido.");
