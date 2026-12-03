@@ -18,6 +18,7 @@ import { useCatalog } from "../hooks/useCatalog.js";
 import { saveProduct as sendProduct, deleteProduct as sendDeleteProduct } from "../services/productService.js";
 import { createOrder } from "../services/orderService.js";
 import { permittedQuantity } from "../utils/stock.js";
+import { canNavigateTo, initialViewForRole } from "../utils/storeNavigation.js";
 
 export default function StoreApp() {
   const { user, loading: authLoading, login, register, logout } = useAuth();
@@ -38,32 +39,25 @@ export default function StoreApp() {
   }), [cart, products]);
   const count = useMemo(() => currentCart.reduce((sum, item) => sum + item.qty, 0), [currentCart]);
 
-  const isSeller = user?.role === "VENDEDOR";
-  const isAdmin = user?.role === "ADMIN";
-  const isClient = user?.role === "CLIENTE";
-  const isOperator = user?.role === "OPERADORA";
-  const isDriver = user?.role === "REPARTIDOR";
+  const role = user?.role;
+  const isSeller = role === "VENDEDOR";
+  const isAdmin = role === "ADMIN";
+  const isClient = role === "CLIENTE";
+  const isOperator = role === "OPERADORA";
+  const isDriver = role === "REPARTIDOR";
   const canPlaceOrders = user?.role === "CLIENTE" || isAdmin;
 
   useEffect(() => {
-    setView(isOperator ? "dispatch" : isDriver ? "driver" : isSeller ? "products" : "store");
+    setView(initialViewForRole(role));
     if (isSeller) {
       setCartOpen(false);
       setSearchOpen(false);
       setCheckoutOpen(false);
     }
-  }, [isSeller, isOperator, isDriver]);
+  }, [role, isSeller]);
 
   function navigate(nextView) {
-    if (isSeller && !["products", "orders"].includes(nextView)) return;
-    if (isOperator && nextView !== "dispatch") return;
-    if (isDriver && nextView !== "driver") return;
-    if (nextView === "dispatch" && !(isAdmin || isOperator)) return;
-    if (nextView === "driver" && !isDriver) return;
-    if (nextView === "users" && !isAdmin) return;
-    if (!isAdmin && nextView === "admin") return;
-    if (!isAdmin && nextView === "orders" && !isSeller) return;
-    if (nextView === "my-orders" && !isClient) return;
+    if (!canNavigateTo(role, nextView)) return;
     setView(nextView);
     setCartOpen(false);
     setSearchOpen(false);

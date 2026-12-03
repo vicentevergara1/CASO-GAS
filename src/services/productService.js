@@ -20,9 +20,9 @@ export async function deleteProduct(id) {
 }
 
 export async function getProducts() {
-  return apiRequest("/api/v1/products", { auth: false });
+  return apiRequest("/api/v1/products");
 }
 
 export async function getProductById(id) {
-  return apiRequest(`/api/v1/products/${encodeURIComponent(id)}`, { auth: false });
+  return apiRequest(`/api/v1/products/${encodeURIComponent(id)}`);
 }
