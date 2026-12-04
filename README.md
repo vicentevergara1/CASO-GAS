@@ -1,7 +1,10 @@
 # Gas El Volcán – Tienda online (Frontend)
 
-Proyecto de la asignatura **DSY1104 – Desarrollo Fullstack II** (Evaluación Parcial 2).
-Tienda online para la distribuidora de gas *Gas El Volcán*, migrada de HTML/CSS/JS a **React**, con diseño responsivo en **Bootstrap 5**, CRUD local de productos y pruebas unitarias con **Jasmine + Karma**.
+Proyecto de la asignatura **DSY1104 – Desarrollo Fullstack II** (Examen Final Transversal; continúa la Evaluación Parcial 2).
+
+Tienda online para la distribuidora de gas *Gas El Volcán*, implementada como SPA con **React 18 + Vite 5**, diseño responsivo con **Bootstrap 5** y pruebas unitarias con **Jasmine + Karma**.
+
+> **Estado actual:** demo funcional de frontend con persistencia en `localStorage`. Todavía no hay conexión con el backend, autenticación real, roles ni pasarela de pagos.
 
 ## Integrantes
 
@@ -9,51 +12,61 @@ Tienda online para la distribuidora de gas *Gas El Volcán*, migrada de HTML/CSS
 |---|---|
 | Vicente Vergara | [@vicentevergara1](https://github.com/vicentevergara1) |
 | Juan Parra | [@juanalonsoparraverdejo](https://github.com/juanalonsoparraverdejo) |
-| Benjamín Perez |  [@Benja-ignacio](https://github.com/Benja-ignacio) |
+| Benjamín Perez | [@Benja-ignacio](https://github.com/Benja-ignacio) |
 
 ## Enlaces
 
 - Repositorio: https://github.com/vicentevergara1/CASO-GAS
-- Sitio desplegado: _(agregar link si se publica)_
+- Sitio desplegado: workflow de GitHub Pages configurado; URL pendiente de verificación.
 
 ## Tecnologías
 
-- [React 18](https://react.dev/) (componentes, props, `useState`, `useEffect`, `useMemo` y hooks propios)
-- [Vite 5](https://vitejs.dev/) como bundler y servidor de desarrollo
-- [Bootstrap 5.3](https://getbootstrap.com/) para el diseño responsivo
-- [Jasmine](https://jasmine.github.io/) + [Karma](https://karma-runner.github.io/) + Karma Coverage para testing
-- Chrome Headless para ejecutar las pruebas
+- [React 18](https://react.dev/) con componentes funcionales, props, `useState`, `useEffect`, `useMemo` y hooks propios.
+- [Vite 5](https://vitejs.dev/) como bundler y servidor de desarrollo.
+- [Bootstrap 5.3](https://getbootstrap.com/) para el diseño responsivo. Se importa solo el CSS; no se usa el JS de Bootstrap.
+- [Jasmine](https://jasmine.github.io/) + [Karma](https://karma-runner.github.io/) + Karma Coverage para testing.
+- Chrome Headless para ejecutar las pruebas.
+- `localStorage` para el catálogo, el carrito y las imágenes subidas.
+
+No hay TypeScript, ESLint, Prettier, React Router, axios ni Testing Library instalados. El router actual es propio y basado en hash.
 
 ## Funcionalidades
 
-- Navbar responsive (menú colapsable en móvil).
+- Navbar responsive con menú colapsable en móvil.
 - Rutas separadas para la tienda pública (`#/`) y el panel administrativo (`#/admin`).
 - Catálogo de productos con filtro por categoría y búsqueda de texto.
-- Buscador mediante modal.
-- Carrito de compras: agregar, aumentar/disminuir cantidad, eliminar y total automático.
-- Checkout responsive con datos de entrega, validación del formulario y tres métodos de pago (tarjeta, transferencia, contra entrega).
-- Pantalla de confirmación del pedido.
-- Formulario de inicio de sesión y registro con validación de correo, contraseña y confirmación.
-- Administración de productos en una vista independiente, con creación, lectura, edición y eliminación.
-- Selección de fotografías existentes o carga de fotos JPG, PNG y WEBP desde el equipo, con vista previa y optimización.
-- Persistencia del catálogo y las cantidades del carrito mediante `localStorage`.
-- Estado de pago rechazado con opción de volver a intentar.
+- Buscador modal con filtros, selector de cantidad y acceso al carrito.
+- Carrito de compras: agregar, aumentar/disminuir cantidad, eliminar y calcular el total.
+- Checkout responsive con datos de entrega, validación y tres métodos de pago simulados: tarjeta, transferencia y contra entrega.
+- Pantalla de confirmación del pedido y estado de pago rechazado con reintento.
+- Formulario de inicio de sesión y registro con validación de correo, contraseña y confirmación. **No crea una sesión real.**
+- Administración de productos con creación, lectura, edición y eliminación sobre datos locales.
+- Selección de fotografías existentes o carga de imágenes JPG, PNG y WEBP, con vista previa, compresión y persistencia local.
+- Persistencia del catálogo y del carrito mediante `localStorage`.
+- Accesibilidad básica en diálogos: cierre con Escape, bloqueo del scroll y contención de foco.
 
-El backend y la autenticación están pendientes de implementación. Por ahora el acceso de administración no aparece en la tienda y se entra directamente por `#/admin`; esa ruta **todavía no está protegida**, por lo que no debe considerarse una medida de seguridad. Los datos almacenados con `localStorage`, incluidas las fotografías subidas, permanecen en el navegador y dispositivo usados. La pasarela de pago aún no está integrada.
+### Límites actuales
+
+- No existe conexión con el backend ni con AWS.
+- El login y el registro son simulados: no generan token ni sesión.
+- `#/admin` se abre directamente por URL y **no está protegido**. No debe considerarse una medida de seguridad.
+- El checkout no procesa pagos reales. Los datos de tarjeta permanecen en el estado del formulario y no se envían a un servidor.
+- El catálogo, el carrito y las imágenes viven en el navegador y no se comparten entre dispositivos ni usuarios.
+- Las vistas de ofertas y detalle de producto del Anexo 1 todavía no son pantallas independientes.
 
 ## Rutas
 
 | Ruta | Contenido |
 |---|---|
 | `#/` | Tienda pública: portada, catálogo, servicios, información, cuenta y contacto. |
-| `#/admin` | Panel de administración con CRUD del catálogo (acceso directo por URL). |
+| `#/admin` | Panel de administración con CRUD del catálogo (acceso directo, sin autenticación). |
 | `#productos`, `#servicios`, `#nosotros`, `#faq`, `#cuenta`, `#contacto` | Secciones de la tienda pública. |
 
-Se usa un router mínimo basado en hash para que la tienda funcione al recargar en GitHub Pages sin reglas de servidor. La separación por rutas y carpetas es organizativa; no constituye una medida de seguridad. El acceso a `#/admin` deberá protegerse con autenticación cuando se implemente el backend.
+El router hash se eligió para que la tienda funcione al recargar en GitHub Pages sin reglas de servidor. La separación por rutas y carpetas es organizativa; no protege datos ni funciones.
 
 ## Instalación y ejecución
 
-Requisitos: Node.js 18 o superior y Google Chrome (para los tests).
+Requisitos: Node.js 18 o superior y Google Chrome o Chromium para los tests. El workflow de CI usa Node 22.
 
 ```bash
 npm install
@@ -63,101 +76,109 @@ npm run preview
 npm run test:evaluacion
 ```
 
-Si Karma no encuentra Chrome, define la variable `CHROME_BIN` con la ruta del ejecutable.
+- `npm run dev`: servidor de desarrollo de Vite. Por la configuración de `base`, la app se sirve bajo `/CASO-GAS/`.
+- `npm run build`: compila la versión de producción en `dist/`.
+- `npm run preview`: sirve localmente la compilación de producción.
+- `npm run test:evaluacion`: empaqueta las pruebas y ejecuta Karma + ChromeHeadless una sola vez.
+- `npm test`: usa el mismo pipeline; la configuración de Karma ya es de ejecución única.
+
+Si Karma no encuentra Chrome, define `CHROME_BIN` con la ruta del ejecutable. No hay scripts de lint, typecheck ni formato.
 
 ## Estructura del proyecto
 
-```
+```text
 CASO-GAS/
-├── index.html
-├── vite.config.js
+├── index.html                 # Entrada de Vite
+├── vite.config.js             # base: '/CASO-GAS/'
 ├── karma.conf.cjs
-├── assets/images/
-├── public/assets/images/
+├── package.json
+├── public/
+│   └── assets/images/         # Imágenes usadas por la app React
+├── scripts/
+│   └── preparar-pruebas.mjs   # Empaqueta el spec para Karma
 ├── docs/
-└── src/
-    ├── main.jsx
-    ├── app/
-    │   ├── App.jsx
-    │   └── router.jsx
-    ├── features/
-    │   ├── store/
-    │   │   ├── StorePage.jsx
-    │   │   ├── store.css
-    │   │   └── components/
-    │   ├── cart/
-    │   ├── checkout/
-    │   ├── search/
-    │   ├── auth/
-    │   └── admin/
-    │       ├── AdminPage.jsx
-    │       ├── admin.css
-    │       └── components/
-    ├── shared/
-    │   ├── components/
-    │   ├── hooks/
-    │   └── styles/
-    ├── services/
-    ├── data/products.js
-    └── tests/components.spec.jsx
+│   ├── cobertura-testing.md
+│   └── implementacion-frontend.md
+├── src/
+│   ├── main.jsx
+│   ├── app/
+│   │   ├── App.jsx
+│   │   └── router.jsx
+│   ├── data/
+│   │   ├── products.js
+│   │   └── productImages.js
+│   ├── features/
+│   │   ├── admin/
+│   │   ├── auth/
+│   │   ├── cart/
+│   │   ├── checkout/
+│   │   ├── search/
+│   │   └── store/
+│   ├── services/
+│   │   └── format.js
+│   ├── shared/
+│   │   ├── components/
+│   │   ├── hooks/
+│   │   └── styles/
+│   └── tests/
+│       └── components.spec.jsx
+├── assets/                    # Material del sitio HTML anterior
+├── legacy/                    # Sitio HTML histórico, ignorado por Git
+└── src/output.css             # CSS del sitio anterior, no usado por React
 ```
 
-Las carpetas `pages/` y `assets/js/` corresponden a la versión HTML anterior y no forman parte del flujo Vite actual. `src/output.css` se conserva porque esas páginas antiguas lo referencian. La aplicación React usa las imágenes de `public/assets/images/` mediante `import.meta.env.BASE_URL`.
+`assets/`, `legacy/` y `src/output.css` pertenecen a la versión HTML anterior y no participan del build React. No se arreglan sus enlaces. La app React usa `public/assets/images/` mediante `import.meta.env.BASE_URL`.
 
-## Gestión de props y estado
+## Arquitectura y estado
 
-- `App` (`src/app/App.jsx`) mantiene el estado compartido del catálogo y el carrito, aplica la persistencia y resuelve la ruta activa. La lógica de las vistas queda en `StorePage` y `AdminPage`.
-- `router.jsx` implementa las rutas hash de la tienda y la administración.
-- `StorePage` coordina la composición de la tienda y el estado de los modales de carrito, búsqueda y checkout.
-- `ProductCatalog`, `Checkout`, `LoginSection`, `Faq`, `StoreNavbar` y la administración manejan **estado local** (filtros, formularios, errores, menú, edición).
-- El conteo del carrito y el total se calculan con `useMemo` / `reduce`.
-- Los botones y controles comparten los estilos de `shared/styles/base.css`; cada área conserva sus propios estilos en `store.css`, `cart.css`, `checkout.css`, `search.css` y `admin.css`.
+- `App` (`src/app/App.jsx`) mantiene el catálogo y el carrito, aplica la persistencia y resuelve la ruta activa.
+- `src/app/router.jsx` implementa el router hash de la tienda y la administración.
+- `StorePage` compone la tienda y controla qué modal está abierto: carrito, búsqueda o checkout.
+- `AdminPage` contiene el CRUD local y el formulario de productos.
+- `ProductCatalog`, `ProductCard`, `CartDrawer`, `CheckoutDialog`, `SearchModal`, `LoginSection`, `Faq` y `StoreNavbar` reciben datos y callbacks por props; el estado de formularios, filtros y menús es local.
+- `src/data/products.js` contiene los datos iniciales y las operaciones de persistencia (`gas-el-volcan-products-v2`, `gas-el-volcan-cart-v2`).
+- `src/data/productImages.js` valida, comprime y convierte las imágenes subidas a data URLs.
+- `src/shared/hooks/useDialog.js` centraliza el comportamiento de los diálogos.
+- Los estilos globales se importan en `src/main.jsx`; cada área conserva su CSS en `src/features/*`. No se usan CSS Modules ni Tailwind.
+- `src/services/format.js` solo contiene utilidades de formato y normalización; no hay capa HTTP.
 
-## Pruebas unitarias
+## Pruebas
 
-Las 30 pruebas están definidas en `src/tests/components.spec.jsx`:
+Las 30 pruebas están definidas en `src/tests/components.spec.jsx`. Al 2026-12-04, `npm run test:evaluacion` ejecuta **30/30 correctamente**.
 
-1. Navbar renderiza el nombre de la tienda.
-2. Navbar recibe `cartCount` por props.
-3. ProductCard muestra los datos recibidos por props.
-4. ProductCard ejecuta el callback `onAdd`.
-5. ProductCatalog renderiza todo el catálogo.
-6. ProductCatalog cambia el estado al seleccionar una categoría.
-7. Cart calcula el total y muestra "Ir a pagar".
-8. Checkout muestra los datos de entrega y el resumen.
-9. SearchModal muestra coincidencias.
-10. SearchModal informa cuando no hay resultados.
-11. SearchModal presenta la imagen, el precio y controles.
-12. SearchModal agrega al carrito la cantidad elegida.
-13. SearchModal filtra por categoría.
-14. El catálogo recupera los productos iniciales.
-15. CRUD crea productos nuevos.
-16. CRUD actualiza precios sin mutar el original.
-17. CRUD elimina productos.
-18. CRUD rechaza precios no válidos.
-19. Persistencia guarda y recupera cambios en los productos.
-20. Persistencia guarda y recupera las cantidades del carrito.
-21. El carrito ignora productos eliminados.
-22. Administración permite seleccionar un producto para editar.
-23. Checkout valida los datos de entrega antes de confirmar.
-24. La ruta de una imagen existente sigue funcionando.
-25. Las fotografías subidas se muestran directamente en el catálogo.
-26. La carga de fotografías rechaza archivos que no son imágenes.
-27. Una fotografía subida permanece en los datos guardados.
-28. Administración permite elegir archivo y muestra la foto subida al editar.
-29. El registro valida que las contraseñas coincidan.
-30. El registro exitoso muestra confirmación.
+La cobertura reportada actualmente es:
 
-Los callbacks (`onAdd`, `onClose`, `onFinish`, etc.) se reemplazan por funciones *mock* para probar cada componente de forma aislada. Al ejecutar `npm run test:evaluacion`, Karma genera la cobertura en `coverage/html/`. Los reportes incluidos en ZIP anteriores son históricos y no prueban los cambios actuales.
+| Métrica | Cobertura |
+|---|---|
+| Statements | 35.1% |
+| Branches | 24.96% |
+| Functions | 40.52% |
+| Lines | 35% |
+
+El reporte HTML se genera en `coverage/html/`. El script `scripts/preparar-pruebas.mjs` empaqueta **solo** `src/tests/components.spec.jsx`; un archivo de pruebas nuevo debe importarse allí o modificar el script.
+
+Durante Karma aparecen advertencias 404 de imágenes por la base `/CASO-GAS/`; no afectan el resultado de las pruebas.
 
 ## Documentación
 
-- ERS (Especificación de Requisitos del Software): `docs/`
-- Cobertura de testing: `docs/cobertura-testing.md`
-- Notas de implementación del frontend: `docs/implementacion-frontend.md`
+- Cobertura de testing: `docs/cobertura-testing.md`.
+- Notas de implementación del frontend: `docs/implementacion-frontend.md`.
+- ERS y material del proyecto: `docs/`.
+
+El plan de trabajo y la bitácora de fases son documentos locales ignorados por Git; no forman parte de la documentación publicada.
+
+## Despliegue
+
+El workflow `.github/workflows/deploy.yml` se ejecuta al hacer push a `main`:
+
+1. `npm ci`
+2. `npm run build`
+3. Publicación de `dist/` en GitHub Pages.
+
+El workflow no ejecuta pruebas ni lint. `vite.config.js` fija `base: '/CASO-GAS/'`; si se renombra el repositorio o se usa un dominio propio, hay que actualizar ese valor. Mientras la app no consuma una API pública, GitHub Pages funciona solo como demo estática.
 
 ## Estado del proyecto
 
-Implementado en esta versión: rutas separadas para tienda y administración, CRUD con almacenamiento local, estilos y componentes por área, persistencia de carrito y catálogo, accesibilidad básica de diálogos y estado de pago rechazado con opción de reintentar.
+**Implementado:** tienda responsive, catálogo con búsqueda y filtros, carrito, checkout simulado, login y registro simulados, CRUD local de productos, carga y compresión de imágenes, persistencia en `localStorage`, diálogos accesibles y pruebas unitarias.
 
-Pendiente de comprobar: publicación real en GitHub Pages. Todavía no hay autenticación administrativa, backend ni pasarela de pagos integrada. Otras vistas mencionadas como propuesta por el Anexo 1, como ofertas y detalle de producto, no son pantallas independientes en React. Confirma su obligatoriedad con el docente.
+**Pendiente:** integración con el backend Spring Boot, autenticación JWT con roles, protección real de `#/admin`, pedidos y stock reales, CRUD de usuarios, contacto por API, pasarela de pagos, migración a React Router, lint/typecheck y ampliación de la cobertura.
