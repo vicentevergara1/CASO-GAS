@@ -2,6 +2,9 @@ node_modules/
 dist/
 coverage/
 .karma-build/
+.env
+.env.*
+!.env.example
 AGENTS.md
 docs/pdf/
 docs/intrucciones-md
