@@ -2,3 +2,8 @@ node_modules/
 dist/
 coverage/
 .karma-build/
+AGENTS.md
+docs/pdf/
+docs/intrucciones-md
+/legacy
+docs/PLAN-FRONTEND.md
