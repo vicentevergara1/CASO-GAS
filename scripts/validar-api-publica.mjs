@@ -23,8 +23,17 @@ export function readProductionApiUrl(file = ".env.production") {
   return url.origin;
 }
 
+async function fetchChecked(apiBase, path, options) {
+  try {
+    return await fetch(apiBase + path, options);
+  } catch (error) {
+    const code = error?.cause?.code || error?.code || error?.message || "error desconocido";
+    throw new Error(`${path}: no se pudo conectar a ${apiBase} (${code}). Comprueba que EC2 esté Running, que Caddy responda en 443 y que Spring Boot esté activo.`, { cause: error });
+  }
+}
+
 async function checkProtected(apiBase, path) {
-  const response = await fetch(apiBase + path, {
+  const response = await fetchChecked(apiBase, path, {
     headers: { Origin: FRONTEND_ORIGIN, Accept: "application/json" },
     signal: AbortSignal.timeout(15000),
   });
@@ -45,7 +54,7 @@ export async function validatePublicApi(apiBase = readProductionApiUrl()) {
   await checkProtected(apiBase, "/api/v1/categories");
   await checkProtected(apiBase, "/dispatch/api/v1/deliveries");
   for (const path of ["/api/v1/products", "/dispatch/api/v1/deliveries"]) {
-    const response = await fetch(apiBase + path, {
+    const response = await fetchChecked(apiBase, path, {
       method: "OPTIONS",
       headers: {
         Origin: FRONTEND_ORIGIN,
@@ -64,7 +73,7 @@ export async function validatePublicApi(apiBase = readProductionApiUrl()) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   validatePublicApi().catch(error => {
-    console.error(`::error::No se publicará una compilación con API inalcanzable o CORS incorrecto: ${error.message}`);
+    console.error(`::error::Validación independiente de AWS fallida: ${error.message}`);
     process.exitCode = 1;
   });
 }

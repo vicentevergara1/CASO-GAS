@@ -55,3 +55,19 @@ test("CORS incorrecto detiene publicación antes de compilar", async () => {
     await assert.rejects(validatePublicApi("https://54.242.154.29.nip.io"), /CORS no permite/);
   } finally { globalThis.fetch = originalFetch; }
 });
+
+test("error de conexión identifica exactamente la ruta fallida", async () => {
+  const { validatePublicApi } = await import("./validar-api-publica.mjs");
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => {
+    throw Object.assign(new Error("fetch failed"), { cause: { code: "ECONNREFUSED" } });
+  };
+  try {
+    await assert.rejects(
+      validatePublicApi("https://54.242.154.29.nip.io"),
+      /\/api\/v1\/products.*ECONNREFUSED/
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
