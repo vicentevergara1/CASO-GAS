@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import Icon from "../../../shared/components/Icon.jsx";
 
 const LINKS = [
-  ["Productos", "#productos"],
-  ["Servicios", "#servicios"],
-  ["Nosotros", "#nosotros"],
-  ["Preguntas frecuentes", "#faq"],
-  ["Contacto", "#contacto"],
+  ["Productos", "/productos"],
+  ["Servicios", "/#servicios"],
+  ["Nosotros", "/nosotros"],
+  ["Preguntas frecuentes", "/#faq"],
+  ["Contacto", "/contacto"],
 ];
 
 export default function StoreNavbar({ cartCount = 0, onCartOpen, onSearch }) {
@@ -25,7 +26,7 @@ export default function StoreNavbar({ cartCount = 0, onCartOpen, onSearch }) {
   return (
     <nav className="navbar app-navbar" aria-label="Navegación principal">
       <div className="container app-navbar-inner">
-        <a className="navbar-brand app-brand" href="#/" onClick={closeMenu}>
+        <Link className="navbar-brand app-brand" to="/" onClick={closeMenu}>
           <img
             src={`${import.meta.env.BASE_URL}assets/images/logo.png`}
             alt=""
@@ -36,12 +37,14 @@ export default function StoreNavbar({ cartCount = 0, onCartOpen, onSearch }) {
             <strong>Gas El Volcán</strong>
             <small>Distribuidora de gas</small>
           </span>
-        </a>
+        </Link>
 
         <button
           type="button"
           className="navbar-toggler app-menu-toggle"
-          aria-label={menuOpen ? "Cerrar menú de navegación" : "Abrir menú de navegación"}
+          aria-label={
+            menuOpen ? "Cerrar menú de navegación" : "Abrir menú de navegación"
+          }
           aria-expanded={menuOpen}
           aria-controls="store-navigation"
           onClick={() => setMenuOpen((current) => !current)}
@@ -54,33 +57,49 @@ export default function StoreNavbar({ cartCount = 0, onCartOpen, onSearch }) {
           className={`navbar-collapse app-navbar-collapse ${menuOpen ? "show" : ""}`}
         >
           <ul className="navbar-nav app-nav-links">
-            {LINKS.map(([label, href]) => (
-              <li className="nav-item" key={href}>
-                <a className="nav-link" href={href} onClick={closeMenu}>
+            {LINKS.map(([label, to]) => (
+              <li className="nav-item" key={to}>
+                <Link className="nav-link" to={to} onClick={closeMenu}>
                   {label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
 
           <div className="app-nav-actions">
-            <button type="button" className="btn btn-outline-secondary" onClick={() => { closeMenu(); onSearch?.(); }}>
+            <button
+              type="button"
+              className="btn btn-outline-secondary"
+              onClick={() => {
+                closeMenu();
+                onSearch?.();
+              }}
+            >
               <Icon name="search" />
               <span>Buscar</span>
             </button>
-            <a className="btn btn-outline-secondary" href="#cuenta" onClick={closeMenu}>
+            <Link
+              className="btn btn-outline-secondary"
+              to="/login"
+              onClick={closeMenu}
+            >
               <Icon name="user" />
               <span>Mi cuenta</span>
-            </a>
+            </Link>
             <button
               type="button"
               className="btn btn-primary app-cart-button"
-              onClick={() => { closeMenu(); onCartOpen?.(); }}
+              onClick={() => {
+                closeMenu();
+                onCartOpen?.();
+              }}
               aria-label={`Abrir carrito, ${cartCount} ${cartCount === 1 ? "producto" : "productos"}`}
             >
               <Icon name="cart" />
               <span>Carrito</span>
-              {cartCount > 0 && <span className="app-cart-count">{cartCount}</span>}
+              {cartCount > 0 && (
+                <span className="app-cart-count">{cartCount}</span>
+              )}
             </button>
           </div>
         </div>

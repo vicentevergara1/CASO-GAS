@@ -1,4 +1,3 @@
-
 const PRODUCTS = [
   {
     id: "cilindro-5kg",
@@ -172,12 +171,20 @@ const categoryAnchors = {
 };
 
 function validProduct(product) {
-  return product && typeof product.id === "string" && product.id.length > 0 &&
-    typeof product.name === "string" && product.name.trim().length > 0 &&
-    typeof product.category === "string" && Object.hasOwn(categoryAnchors, product.category) &&
-    Number.isFinite(product.price) && product.price > 0 &&
-    typeof product.image === "string" && product.image.length > 0 &&
-    typeof product.description === "string";
+  return (
+    product &&
+    typeof product.id === "string" &&
+    product.id.length > 0 &&
+    typeof product.name === "string" &&
+    product.name.trim().length > 0 &&
+    typeof product.category === "string" &&
+    Object.hasOwn(categoryAnchors, product.category) &&
+    Number.isFinite(product.price) &&
+    product.price > 0 &&
+    typeof product.image === "string" &&
+    product.image.length > 0 &&
+    typeof product.description === "string"
+  );
 }
 
 function localStore() {
@@ -191,10 +198,13 @@ function localStore() {
 export function readProducts(storage = localStore()) {
   try {
     const saved = storage?.getItem(PRODUCTS_STORAGE_KEY);
-    if (saved === null || saved === undefined) return PRODUCTS.map((product) => ({ ...product }));
+    if (saved === null || saved === undefined)
+      return PRODUCTS.map((product) => ({ ...product }));
     const products = JSON.parse(saved);
-    if (!Array.isArray(products) || !products.every(validProduct)) throw new Error("Catálogo inválido");
-    if (new Set(products.map((product) => product.id)).size !== products.length) throw new Error("IDs repetidos");
+    if (!Array.isArray(products) || !products.every(validProduct))
+      throw new Error("Catálogo inválido");
+    if (new Set(products.map((product) => product.id)).size !== products.length)
+      throw new Error("IDs repetidos");
     return products;
   } catch {
     return PRODUCTS.map((product) => ({ ...product }));
@@ -216,10 +226,27 @@ function fieldsForProduct(fields) {
   const category = String(fields.category ?? "");
   const image = String(fields.image ?? "");
   const price = Number(fields.price);
-  if (!name || !description || !categoryAnchors[category] || !image || !Number.isSafeInteger(price) || price <= 0) {
-    throw new Error("Completa nombre, categoría, precio válido, imagen y descripción.");
+  if (
+    !name ||
+    !description ||
+    !categoryAnchors[category] ||
+    !image ||
+    !Number.isSafeInteger(price) ||
+    price <= 0
+  ) {
+    throw new Error(
+      "Completa nombre, categoría, precio válido, imagen y descripción.",
+    );
   }
-  return { name, description, category, categoryAnchor: categoryAnchors[category], image, price, featured: Boolean(fields.featured) };
+  return {
+    name,
+    description,
+    category,
+    categoryAnchor: categoryAnchors[category],
+    image,
+    price,
+    featured: Boolean(fields.featured),
+  };
 }
 
 export function createProduct(products, fields) {
@@ -237,7 +264,9 @@ export function getProductById(products, id) {
 export function updateProduct(products, id, fields) {
   if (!getProductById(products, id)) throw new Error("El producto no existe.");
   const changes = fieldsForProduct(fields);
-  return products.map((product) => product.id === id ? { ...product, ...changes } : product);
+  return products.map((product) =>
+    product.id === id ? { ...product, ...changes } : product,
+  );
 }
 
 export function deleteProduct(products, id) {
@@ -253,7 +282,13 @@ export function readCart(products, storage = localStore()) {
     if (!Array.isArray(entries)) return [];
     const quantities = new Map();
     for (const item of entries) {
-      if (item && typeof item.id === "string" && Number.isSafeInteger(item.qty) && item.qty > 0 && getProductById(products, item.id)) {
+      if (
+        item &&
+        typeof item.id === "string" &&
+        Number.isSafeInteger(item.qty) &&
+        item.qty > 0 &&
+        getProductById(products, item.id)
+      ) {
         quantities.set(item.id, (quantities.get(item.id) || 0) + item.qty);
       }
     }
@@ -265,7 +300,10 @@ export function readCart(products, storage = localStore()) {
 
 export function saveCart(cart, storage = localStore()) {
   try {
-    storage?.setItem(CART_STORAGE_KEY, JSON.stringify(cart.map(({ id, qty }) => ({ id, qty }))));
+    storage?.setItem(
+      CART_STORAGE_KEY,
+      JSON.stringify(cart.map(({ id, qty }) => ({ id, qty }))),
+    );
     return Boolean(storage);
   } catch {
     return false;

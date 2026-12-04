@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import StorePage from "../features/store/StorePage.jsx";
-import AdminPage from "../features/admin/AdminPage.jsx";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { Route, Routes } from "react-router-dom";
 import {
   createProduct,
   deleteProduct,
@@ -10,57 +9,117 @@ import {
   saveProducts,
   updateProduct,
 } from "../data/products.js";
-import { useHashRoute } from "./router.jsx";
+import { listProducts, productsMode } from "../services/products.service.js";
+import ScrollToTop from "./ScrollToTop.jsx";
+import StoreLayout from "./layouts/StoreLayout.jsx";
+import AdminLayout from "./layouts/AdminLayout.jsx";
+import HomePage from "../features/store/pages/HomePage.jsx";
+import ProductsPage from "../features/store/pages/ProductsPage.jsx";
+import ProductDetailPage from "../features/store/pages/ProductDetailPage.jsx";
+import CategoryPage from "../features/store/pages/CategoryPage.jsx";
+import AccountPage from "../features/store/pages/AccountPage.jsx";
+import InfoPage from "../features/store/pages/InfoPage.jsx";
+import CheckoutPage from "../features/checkout/pages/CheckoutPage.jsx";
+import CheckoutSuccessPage from "../features/checkout/pages/CheckoutSuccessPage.jsx";
+import CheckoutErrorPage from "../features/checkout/pages/CheckoutErrorPage.jsx";
+import NotFoundPage from "./pages/NotFoundPage.jsx";
+import ForbiddenPage from "./pages/ForbiddenPage.jsx";
+
+const AdminDashboardPage = lazy(
+  () => import("../features/admin/pages/AdminDashboardPage.jsx"),
+);
+const AdminProductsPage = lazy(
+  () => import("../features/admin/pages/AdminProductsPage.jsx"),
+);
+const AdminUsersPage = lazy(
+  () => import("../features/admin/pages/AdminUsersPage.jsx"),
+);
+const AdminOrdersPage = lazy(
+  () => import("../features/admin/pages/AdminOrdersPage.jsx"),
+);
+
+function RouteFallback() {
+  return (
+    <div className="container py-5 text-center" role="status">
+      <span className="spinner-border text-primary" aria-hidden="true" />
+      <p className="mt-3 mb-0">Cargando sección...</p>
+    </div>
+  );
+}
+
+function withSuspense(element) {
+  return <Suspense fallback={<RouteFallback />}>{element}</Suspense>;
+}
 
 export default function App() {
-  const route = useHashRoute();
-  const [products, setProducts] = useState(readProducts);
+  const [products, setProducts] = useState(() =>
+    productsMode === "mock" ? readProducts() : [],
+  );
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [requestKey, setRequestKey] = useState(0);
   const [cart, setCart] = useState(() => readCart(readProducts()));
 
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+
+    listProducts({ signal: controller.signal })
+      .then((data) => {
+        if (active) setProducts(data);
+      })
+      .catch((reason) => {
+        if (reason?.code === "ABORTED") return;
+        if (active)
+          setError(reason?.message || "No se pudo cargar el catálogo.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [requestKey]);
+
   const currentCart = useMemo(
-    () => cart.flatMap((item) => {
-      const product = products.find((entry) => entry.id === item.id);
-      return product ? [{ ...product, qty: item.qty }] : [];
-    }),
-    [cart, products]
+    () =>
+      cart.flatMap((item) => {
+        const product = products.find((entry) => entry.id === item.id);
+        return product ? [{ ...product, qty: item.qty }] : [];
+      }),
+    [cart, products],
   );
   const cartCount = useMemo(
     () => currentCart.reduce((sum, item) => sum + item.qty, 0),
-    [currentCart]
+    [currentCart],
   );
 
-  useEffect(() => { saveProducts(products); }, [products]);
-  useEffect(() => { saveCart(cart); }, [cart]);
-
   useEffect(() => {
-    if (route.name === "admin") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return undefined;
-    }
-    if (!route.section) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return undefined;
-    }
-    const timer = window.setTimeout(() => {
-      document.getElementById(route.section)?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 60);
-    return () => window.clearTimeout(timer);
-  }, [route.name, route.section]);
+    saveCart(cart);
+  }, [cart]);
 
   const addToCart = (product, quantity = 1) => {
     const amount = Math.max(1, Math.floor(Number(quantity) || 1));
     setCart((current) => {
       const found = current.find((item) => item.id === product.id);
       return found
-        ? current.map((item) => item.id === product.id ? { ...item, qty: item.qty + amount } : item)
+        ? current.map((item) =>
+            item.id === product.id ? { ...item, qty: item.qty + amount } : item,
+          )
         : [...current, { id: product.id, qty: amount }];
     });
   };
 
   const changeQuantity = (id, change) => {
-    setCart((current) => current
-      .map((item) => item.id === id ? { ...item, qty: item.qty + change } : item)
-      .filter((item) => item.qty > 0));
+    setCart((current) =>
+      current
+        .map((item) =>
+          item.id === id ? { ...item, qty: item.qty + change } : item,
+        )
+        .filter((item) => item.qty > 0),
+    );
   };
 
   const removeFromCart = (id) => {
@@ -68,50 +127,181 @@ export default function App() {
   };
 
   const saveProduct = (fields, id) => {
-    const next = id ? updateProduct(products, id, fields) : createProduct(products, fields);
+    if (productsMode === "real") {
+      throw new Error(
+        "El catálogo real es de solo lectura en esta fase. La edición se conectará al backend en la Fase 4.",
+      );
+    }
+    const next = id
+      ? updateProduct(products, id, fields)
+      : createProduct(products, fields);
     if (!saveProducts(next)) {
-      throw new Error("No hay espacio disponible para guardar la foto en este navegador. Intenta con otra imagen.");
+      throw new Error(
+        "No hay espacio disponible para guardar la foto en este navegador. Intenta con otra imagen.",
+      );
     }
     setProducts(next);
   };
 
+  const retryProducts = () => {
+    setLoading(true);
+    setError(null);
+    setRequestKey((key) => key + 1);
+  };
+
   const removeProduct = (id) => {
+    if (productsMode === "real") {
+      throw new Error(
+        "El catálogo real es de solo lectura en esta fase. La eliminación se conectará al backend en la Fase 4.",
+      );
+    }
     const next = deleteProduct(products, id);
-    if (!saveProducts(next)) throw new Error("No se pudo guardar el cambio en este navegador.");
+    if (!saveProducts(next)) {
+      throw new Error("No se pudo guardar el cambio en este navegador.");
+    }
     setProducts(next);
     setCart((current) => current.filter((item) => item.id !== id));
   };
 
-  const focusMain = (event) => {
-    event.preventDefault();
-    const main = document.getElementById("contenido-principal");
-    main?.focus();
-    main?.scrollIntoView({ block: "start" });
-  };
-
   return (
     <>
-      <a className="skip-link" href="#contenido-principal" onClick={focusMain}>
-        Saltar al contenido principal
-      </a>
+      <ScrollToTop />
+      <Routes>
+        <Route
+          element={
+            <StoreLayout
+              products={products}
+              loading={loading}
+              error={error}
+              onRetry={retryProducts}
+              cartItems={currentCart}
+              cartCount={cartCount}
+              onAddToCart={addToCart}
+              onChangeQuantity={changeQuantity}
+              onRemoveFromCart={removeFromCart}
+            />
+          }
+        >
+          <Route index element={<HomePage />} />
+          <Route path="productos" element={<ProductsPage />} />
+          <Route path="productos/:id" element={<ProductDetailPage />} />
+          <Route path="categorias/:slug" element={<CategoryPage />} />
+          <Route
+            path="ofertas"
+            element={
+              <InfoPage
+                eyebrow="Ofertas"
+                title="Ofertas de la semana"
+                lead="Promociones para tu hogar y tu negocio."
+              >
+                <p className="mb-0">
+                  Las ofertas se cargarán desde el backend en una próxima fase.
+                  Mientras tanto, revisa el catálogo completo.
+                </p>
+              </InfoPage>
+            }
+          />
+          <Route
+            path="nosotros"
+            element={
+              <InfoPage
+                eyebrow="Nosotros"
+                title="Gas El Volcán"
+                lead="Distribución de gas con atención cercana."
+              >
+                <p className="mb-0">
+                  Somos una distribuidora local de cilindros, mangueras,
+                  reguladores y accesorios. Esta sección se ampliará con la
+                  historia del negocio.
+                </p>
+              </InfoPage>
+            }
+          />
+          <Route
+            path="blog"
+            element={
+              <InfoPage
+                eyebrow="Blog"
+                title="Noticias y consejos"
+                lead="Información útil sobre el uso seguro del gas."
+              />
+            }
+          />
+          <Route
+            path="blog/:slug"
+            element={
+              <InfoPage
+                eyebrow="Blog"
+                title="Artículo"
+                lead="El detalle del artículo se conectará al contenido del backend."
+              />
+            }
+          />
+          <Route
+            path="contacto"
+            element={
+              <InfoPage
+                eyebrow="Contacto"
+                title="Hablemos"
+                lead="Cuéntanos qué necesitas y te orientamos."
+              >
+                <p>
+                  Escríbenos a{" "}
+                  <a href="mailto:contacto@gaselvolcan.cl">
+                    contacto@gaselvolcan.cl
+                  </a>
+                  . El formulario conectado a la API se implementará en una fase
+                  posterior.
+                </p>
+              </InfoPage>
+            }
+          />
+          <Route path="login" element={<AccountPage mode="login" />} />
+          <Route path="registro" element={<AccountPage mode="register" />} />
+          <Route path="checkout" element={<CheckoutPage />} />
+          <Route path="checkout/exito" element={<CheckoutSuccessPage />} />
+          <Route path="checkout/error" element={<CheckoutErrorPage />} />
+          <Route path="403" element={<ForbiddenPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
 
-      {route.name === "admin" ? (
-        <AdminPage
-          products={products}
-          onSave={saveProduct}
-          onDelete={removeProduct}
-        />
-      ) : (
-        <StorePage
-          products={products}
-          cartItems={currentCart}
-          cartCount={cartCount}
-          onAddToCart={addToCart}
-          onChangeQuantity={changeQuantity}
-          onRemoveFromCart={removeFromCart}
-          onClearCart={() => setCart([])}
-        />
-      )}
+        <Route path="admin" element={<AdminLayout />}>
+          <Route index element={withSuspense(<AdminDashboardPage />)} />
+          <Route
+            path="productos"
+            element={withSuspense(
+              <AdminProductsPage
+                products={products}
+                onSave={saveProduct}
+                onDelete={removeProduct}
+              />,
+            )}
+          />
+          <Route
+            path="productos/nuevo"
+            element={withSuspense(
+              <AdminProductsPage
+                products={products}
+                onSave={saveProduct}
+                onDelete={removeProduct}
+              />,
+            )}
+          />
+          <Route
+            path="productos/:id/editar"
+            element={withSuspense(
+              <AdminProductsPage
+                products={products}
+                onSave={saveProduct}
+                onDelete={removeProduct}
+              />,
+            )}
+          />
+          <Route path="usuarios" element={withSuspense(<AdminUsersPage />)} />
+          <Route path="pedidos" element={withSuspense(<AdminOrdersPage />)} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
     </>
   );
 }

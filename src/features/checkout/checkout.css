@@ -103,7 +103,10 @@
   background: #fff;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
-  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .payment-option:hover {

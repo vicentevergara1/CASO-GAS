@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import Icon from "../../../shared/components/Icon.jsx";
 
 export default function Contact() {
@@ -6,7 +7,7 @@ export default function Contact() {
       <div className="container">
         <div className="row g-4 g-lg-5">
           <div className="col-12 col-lg-5">
-            <a className="contact-brand" href="#inicio">
+            <Link className="contact-brand" to="/">
               <img
                 src={`${import.meta.env.BASE_URL}assets/images/logo.png`}
                 alt=""
@@ -17,7 +18,7 @@ export default function Contact() {
                 <strong>Gas El Volcán</strong>
                 <small>Atención y productos para tu hogar.</small>
               </span>
-            </a>
+            </Link>
             <p className="contact-description">
               Revisa el catálogo, arma tu carrito y completa tu compra en línea.
               La coordinación del despacho se realiza al finalizar el pedido.
@@ -27,10 +28,18 @@ export default function Contact() {
           <div className="col-12 col-sm-6 col-lg-3">
             <h2>Secciones</h2>
             <ul className="contact-links">
-              <li><a href="#productos">Productos</a></li>
-              <li><a href="#servicios">Servicios</a></li>
-              <li><a href="#nosotros">Nosotros</a></li>
-              <li><a href="#faq">Preguntas frecuentes</a></li>
+              <li>
+                <Link to="/productos">Productos</Link>
+              </li>
+              <li>
+                <Link to="/#servicios">Servicios</Link>
+              </li>
+              <li>
+                <Link to="/nosotros">Nosotros</Link>
+              </li>
+              <li>
+                <Link to="/#faq">Preguntas frecuentes</Link>
+              </li>
             </ul>
           </div>
 
@@ -39,11 +48,17 @@ export default function Contact() {
             <ul className="contact-info">
               <li>
                 <Icon name="phone" />
-                <span><a href="tel:+56981234567">+56 9 8123 4567</a></span>
+                <span>
+                  <a href="tel:+56981234567">+56 9 8123 4567</a>
+                </span>
               </li>
               <li>
                 <Icon name="mail" />
-                <span><a href="mailto:contacto.elvolcan@gmail.com">contacto.elvolcan@gmail.com</a></span>
+                <span>
+                  <a href="mailto:contacto.elvolcan@gmail.com">
+                    contacto.elvolcan@gmail.com
+                  </a>
+                </span>
               </li>
               <li>
                 <Icon name="pin" />
@@ -58,8 +73,11 @@ export default function Contact() {
         </div>
 
         <div className="contact-bottom">
-          <span>© {new Date().getFullYear()} Gas El Volcán. Todos los derechos reservados.</span>
-          <a href="#inicio">Volver arriba</a>
+          <span>
+            © {new Date().getFullYear()} Gas El Volcán. Todos los derechos
+            reservados.
+          </span>
+          <Link to="/">Volver arriba</Link>
         </div>
       </div>
     </footer>

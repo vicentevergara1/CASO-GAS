@@ -6,6 +6,16 @@ import "./features/checkout/checkout.css";
 import "./features/search/search.css";
 import "./features/admin/admin.css";
 import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
 import App from "./app/App.jsx";
+import ErrorBoundary from "./app/ErrorBoundary.jsx";
 
-createRoot(document.getElementById("root")).render(<App />);
+const basename = import.meta.env.BASE_URL.replace(/\/+$/, "") || "/";
+
+createRoot(document.getElementById("root")).render(
+  <ErrorBoundary>
+    <BrowserRouter basename={basename}>
+      <App />
+    </BrowserRouter>
+  </ErrorBoundary>,
+);

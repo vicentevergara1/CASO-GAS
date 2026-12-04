@@ -10,17 +10,27 @@ function SearchResultCard({ product, onAdd }) {
   return (
     <article className="search-product-card" aria-label={product.name}>
       <div className="search-product-image">
-        <img src={productImageSource(product.image)} alt={product.name} loading="lazy" />
+        <img
+          src={productImageSource(product.image)}
+          alt={product.name}
+          loading="lazy"
+        />
       </div>
 
       <div className="search-product-info">
         <span className="search-product-category">{product.category}</span>
         <h3 className="search-product-title">{product.name}</h3>
         <p className="search-product-description">{product.description}</p>
-        <strong className="search-product-price">{formatCLP(product.price)}</strong>
+        <strong className="search-product-price">
+          {formatCLP(product.price)}
+        </strong>
 
         <div className="search-product-actions">
-          <div className="search-quantity" role="group" aria-label={`Cantidad de ${product.name}`}>
+          <div
+            className="search-quantity"
+            role="group"
+            aria-label={`Cantidad de ${product.name}`}
+          >
             <button
               type="button"
               aria-label={`Quitar una unidad de ${product.name}`}
@@ -29,7 +39,10 @@ function SearchResultCard({ product, onAdd }) {
             >
               <Icon name="minus" size={16} />
             </button>
-            <output aria-live="polite" aria-label={`Cantidad seleccionada: ${quantity}`}>
+            <output
+              aria-live="polite"
+              aria-label={`Cantidad seleccionada: ${quantity}`}
+            >
               {quantity}
             </output>
             <button
@@ -55,26 +68,37 @@ function SearchResultCard({ product, onAdd }) {
   );
 }
 
-export default function SearchModal({ products, query, setQuery, onAdd, onClose }) {
+export default function SearchModal({
+  products,
+  query,
+  setQuery,
+  onAdd,
+  onClose,
+}) {
   const [category, setCategory] = useState("Todos");
   const dialogRef = useDialog(onClose);
 
   const categories = useMemo(
     () => ["Todos", ...new Set(products.map((product) => product.category))],
-    [products]
+    [products],
   );
 
   const results = useMemo(() => {
     const searchTerm = normalizeText(query);
     return products.filter((product) => {
-      const matchingCategory = category === "Todos" || product.category === category;
+      const matchingCategory =
+        category === "Todos" || product.category === category;
       const searchableText = normalizeText(
-        `${product.name} ${product.category} ${product.description}`
+        `${product.name} ${product.category} ${product.description}`,
       );
       const productWords = searchableText.split(/[^a-z0-9]+/).filter(Boolean);
-      const matchingWords = !searchTerm || searchTerm.split(/\s+/).every((word) =>
-        productWords.some((productWord) => productWord.startsWith(word))
-      );
+      const matchingWords =
+        !searchTerm ||
+        searchTerm
+          .split(/\s+/)
+          .every((word) =>
+            productWords.some((productWord) => productWord.startsWith(word)),
+          );
       return matchingCategory && matchingWords;
     });
   }, [products, query, category]);
@@ -101,7 +125,12 @@ export default function SearchModal({ products, query, setQuery, onAdd, onClose 
             <h2 id="search-title">Busca y compra tus productos</h2>
             <p>Elige la cantidad y agrégala directamente al carrito.</p>
           </div>
-          <button type="button" className="btn btn-icon btn-outline-secondary" onClick={onClose} aria-label="Cerrar búsqueda">
+          <button
+            type="button"
+            className="btn btn-icon btn-outline-secondary"
+            onClick={onClose}
+            aria-label="Cerrar búsqueda"
+          >
             <Icon name="close" size={20} />
           </button>
         </header>
@@ -124,13 +153,21 @@ export default function SearchModal({ products, query, setQuery, onAdd, onClose 
               data-autofocus
             />
             {query && (
-              <button type="button" className="btn btn-outline-secondary search-clear-button" onClick={() => setQuery("")}>
+              <button
+                type="button"
+                className="btn btn-outline-secondary search-clear-button"
+                onClick={() => setQuery("")}
+              >
                 Limpiar
               </button>
             )}
           </div>
 
-          <div className="search-categories" role="group" aria-label="Filtrar por categoría">
+          <div
+            className="search-categories"
+            role="group"
+            aria-label="Filtrar por categoría"
+          >
             {categories.map((item) => (
               <button
                 key={item}
@@ -146,8 +183,16 @@ export default function SearchModal({ products, query, setQuery, onAdd, onClose 
         </div>
 
         <div className="search-results-area">
-          <div className="search-results-heading" role="status" aria-live="polite">
-            <h3>{query.trim() ? "Resultados de tu búsqueda" : "Explora nuestros productos"}</h3>
+          <div
+            className="search-results-heading"
+            role="status"
+            aria-live="polite"
+          >
+            <h3>
+              {query.trim()
+                ? "Resultados de tu búsqueda"
+                : "Explora nuestros productos"}
+            </h3>
             <span>
               {results.length} producto{results.length === 1 ? "" : "s"}
             </span>
@@ -159,15 +204,25 @@ export default function SearchModal({ products, query, setQuery, onAdd, onClose 
                 <Icon name="search" size={30} />
               </span>
               <h3 className="h5">Sin resultados.</h3>
-              <p>Prueba con otro nombre o selecciona una categoría diferente.</p>
-              <button type="button" className="btn btn-outline-primary" onClick={resetFilters}>
+              <p>
+                Prueba con otro nombre o selecciona una categoría diferente.
+              </p>
+              <button
+                type="button"
+                className="btn btn-outline-primary"
+                onClick={resetFilters}
+              >
                 Ver todos los productos
               </button>
             </div>
           ) : (
             <div className="search-results-grid">
               {results.map((product) => (
-                <SearchResultCard key={product.id} product={product} onAdd={onAdd} />
+                <SearchResultCard
+                  key={product.id}
+                  product={product}
+                  onAdd={onAdd}
+                />
               ))}
             </div>
           )}
@@ -175,7 +230,11 @@ export default function SearchModal({ products, query, setQuery, onAdd, onClose 
 
         <footer className="search-footer">
           <span>Al agregar un producto se abrirá tu carrito.</span>
-          <button type="button" className="btn btn-outline-secondary" onClick={onClose}>
+          <button
+            type="button"
+            className="btn btn-outline-secondary"
+            onClick={onClose}
+          >
             Seguir viendo la tienda
           </button>
         </footer>

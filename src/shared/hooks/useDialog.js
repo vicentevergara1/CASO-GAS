@@ -43,8 +43,10 @@ export default function useDialog(onClose, { active = true } = {}) {
       }
       if (event.key !== "Tab" || !dialog) return;
 
-      const focusable = [...dialog.querySelectorAll(FOCUSABLE_SELECTOR)]
-        .filter((element) => element.offsetParent !== null || element === document.activeElement);
+      const focusable = [...dialog.querySelectorAll(FOCUSABLE_SELECTOR)].filter(
+        (element) =>
+          element.offsetParent !== null || element === document.activeElement,
+      );
       if (focusable.length === 0) {
         event.preventDefault();
         dialog.focus();

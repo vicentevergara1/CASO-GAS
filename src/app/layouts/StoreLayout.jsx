@@ -1,29 +1,25 @@
 import { useState } from "react";
-import StoreNavbar from "./components/StoreNavbar.jsx";
-import Hero from "./components/Hero.jsx";
-import ProductCatalog from "./components/ProductCatalog.jsx";
-import Services from "./components/Services.jsx";
-import About from "./components/About.jsx";
-import Faq from "./components/Faq.jsx";
-import Contact from "./components/Contact.jsx";
-import LoginSection from "../auth/LoginSection.jsx";
-import CartDrawer from "../cart/CartDrawer.jsx";
-import CheckoutDialog from "../checkout/CheckoutDialog.jsx";
-import SearchModal from "../search/SearchModal.jsx";
+import { Outlet, useNavigate } from "react-router-dom";
+import StoreNavbar from "../../features/store/components/StoreNavbar.jsx";
+import Contact from "../../features/store/components/Contact.jsx";
+import CartDrawer from "../../features/cart/CartDrawer.jsx";
+import SearchModal from "../../features/search/SearchModal.jsx";
 
-export default function StorePage({
+export default function StoreLayout({
   products,
+  loading,
+  error,
+  onRetry,
   cartItems,
   cartCount,
   onAddToCart,
   onChangeQuantity,
   onRemoveFromCart,
-  onClearCart,
 }) {
   const [cartOpen, setCartOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const navigate = useNavigate();
 
   const openCart = () => {
     setSearchOpen(false);
@@ -48,7 +44,7 @@ export default function StorePage({
 
   const startCheckout = () => {
     setCartOpen(false);
-    setCheckoutOpen(true);
+    navigate("/checkout");
   };
 
   return (
@@ -59,13 +55,19 @@ export default function StorePage({
         onSearch={openSearch}
       />
 
-      <main id="contenido-principal" tabIndex="-1">
-        <Hero onSearch={openSearch} />
-        <ProductCatalog products={products} onAdd={add} />
-        <Services />
-        <About />
-        <Faq />
-        <LoginSection />
+      <main id="contenido-principal" tabIndex={-1}>
+        <Outlet
+          context={{
+            products,
+            loading,
+            error,
+            onRetry,
+            cartItems,
+            add,
+            openCart,
+            openSearch,
+          }}
+        />
       </main>
       <Contact />
 
@@ -77,17 +79,6 @@ export default function StorePage({
           onDecrease={(id) => onChangeQuantity(id, -1)}
           onRemove={onRemoveFromCart}
           onCheckout={startCheckout}
-        />
-      )}
-
-      {checkoutOpen && (
-        <CheckoutDialog
-          items={cartItems}
-          onClose={() => setCheckoutOpen(false)}
-          onFinish={() => {
-            setCheckoutOpen(false);
-            onClearCart();
-          }}
         />
       )}
 

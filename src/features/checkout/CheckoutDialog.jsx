@@ -38,6 +38,7 @@ export default function CheckoutDialog({ items, onClose, onFinish }) {
     cvv: "",
   });
   const [error, setError] = useState("");
+  const [orderNumber, setOrderNumber] = useState("");
   const dialogRef = useDialog(onClose);
 
   const total = useMemo(
@@ -89,6 +90,7 @@ export default function CheckoutDialog({ items, onClose, onFinish }) {
       setError(message);
       return;
     }
+    setOrderNumber(`GV-${Date.now().toString().slice(-6)}`);
     setStep("success");
   }
 
@@ -177,7 +179,7 @@ export default function CheckoutDialog({ items, onClose, onFinish }) {
               Total: <strong>{formatCLP(total)}</strong>
             </p>
             <div className="checkout-order-note">
-              <strong>Pedido #GV-{Date.now().toString().slice(-6)}</strong>
+              <strong>Pedido #{orderNumber}</strong>
               <span>
                 Te enviaremos la confirmación del pedido a {form.email}.
               </span>

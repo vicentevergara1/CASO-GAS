@@ -1,11 +1,25 @@
-import { isUploadedImage, productImageSource } from "../../../data/productImages.js";
+import {
+  isUploadedImage,
+  productImageSource,
+} from "../../../data/productImages.js";
 import Icon from "../../../shared/components/Icon.jsx";
 
 const CATEGORIES = ["Cilindros", "Mangueras", "Reguladores", "Accesorios"];
 const IMAGES = [
-  "5kg.png", "11kg.png", "15kg.png", "45kg.png", "1.5m.webp", "3m.webp",
-  "abrazadera.webp", "kit.jpeg", "regulador-estandar.png", "regulador-alta-presion.png",
-  "regulador-dual.png", "porta-cilindro.jpg", "tapa-protectora.webp", "detector.jpg",
+  "5kg.png",
+  "11kg.png",
+  "15kg.png",
+  "45kg.png",
+  "1.5m.webp",
+  "3m.webp",
+  "abrazadera.webp",
+  "kit.jpeg",
+  "regulador-estandar.png",
+  "regulador-alta-presion.png",
+  "regulador-dual.png",
+  "porta-cilindro.jpg",
+  "tapa-protectora.webp",
+  "detector.jpg",
 ];
 
 export default function AdminProductForm({
@@ -20,18 +34,27 @@ export default function AdminProductForm({
   onReset,
 }) {
   return (
-    <form id="admin-form" onSubmit={onSubmit} className="card admin-card admin-form" noValidate>
+    <form
+      id="admin-form"
+      onSubmit={onSubmit}
+      className="card admin-card admin-form"
+      noValidate
+    >
       <div className="card-body">
         <div className="admin-card-heading">
           <div>
-            <span className="section-eyebrow">{editingId ? "Edición" : "Nuevo producto"}</span>
+            <span className="section-eyebrow">
+              {editingId ? "Edición" : "Nuevo producto"}
+            </span>
             <h2>{editingId ? "Editar producto" : "Agregar producto"}</h2>
           </div>
           {editingId && <span className="badge text-bg-primary">Editando</span>}
         </div>
 
         <div className="mb-3">
-          <label className="form-label" htmlFor="admin-name">Nombre</label>
+          <label className="form-label" htmlFor="admin-name">
+            Nombre
+          </label>
           <input
             required
             id="admin-name"
@@ -44,18 +67,24 @@ export default function AdminProductForm({
 
         <div className="row g-3 mb-3">
           <div className="col-12 col-sm-6">
-            <label className="form-label" htmlFor="admin-category">Categoría</label>
+            <label className="form-label" htmlFor="admin-category">
+              Categoría
+            </label>
             <select
               id="admin-category"
               className="form-select"
               value={form.category}
               onChange={(event) => onChange("category", event.target.value)}
             >
-              {CATEGORIES.map((category) => <option key={category}>{category}</option>)}
+              {CATEGORIES.map((category) => (
+                <option key={category}>{category}</option>
+              ))}
             </select>
           </div>
           <div className="col-12 col-sm-6">
-            <label className="form-label" htmlFor="admin-price">Precio ($ CLP)</label>
+            <label className="form-label" htmlFor="admin-price">
+              Precio ($ CLP)
+            </label>
             <input
               required
               id="admin-price"
@@ -71,15 +100,25 @@ export default function AdminProductForm({
         </div>
 
         <div className="mb-3">
-          <label className="form-label" htmlFor="admin-image">Imagen del catálogo</label>
+          <label className="form-label" htmlFor="admin-image">
+            Imagen del catálogo
+          </label>
           <select
             id="admin-image"
             className="form-select"
             value={isUploadedImage(form.image) ? "uploaded" : form.image}
             onChange={(event) => onImageChange(event.target.value)}
           >
-            {isUploadedImage(form.image) && <option value="uploaded">Fotografía subida desde el equipo</option>}
-            {IMAGES.map((image) => <option key={image} value={image}>{image}</option>)}
+            {isUploadedImage(form.image) && (
+              <option value="uploaded">
+                Fotografía subida desde el equipo
+              </option>
+            )}
+            {IMAGES.map((image) => (
+              <option key={image} value={image}>
+                {image}
+              </option>
+            ))}
           </select>
 
           <label className="form-label mt-3" htmlFor="admin-upload">
@@ -96,7 +135,8 @@ export default function AdminProductForm({
             aria-describedby="admin-upload-help"
           />
           <div id="admin-upload-help" className="form-text">
-            Formatos JPG, PNG o WEBP, hasta 8 MB. La foto se guarda en este navegador.
+            Formatos JPG, PNG o WEBP, hasta 8 MB. La foto se guarda en este
+            navegador.
           </div>
 
           {uploading && (
@@ -106,15 +146,23 @@ export default function AdminProductForm({
           )}
 
           <div className="admin-image-preview-box">
-            <img className="admin-image-preview" src={productImageSource(form.image)} alt="Vista previa del producto" />
+            <img
+              className="admin-image-preview"
+              src={productImageSource(form.image)}
+              alt="Vista previa del producto"
+            />
             <span>
-              {isUploadedImage(form.image) ? "Fotografía cargada en este navegador" : "Imagen del catálogo"}
+              {isUploadedImage(form.image)
+                ? "Fotografía cargada en este navegador"
+                : "Imagen del catálogo"}
             </span>
           </div>
         </div>
 
         <div className="mb-3">
-          <label className="form-label" htmlFor="admin-description">Descripción</label>
+          <label className="form-label" htmlFor="admin-description">
+            Descripción
+          </label>
           <textarea
             required
             id="admin-description"
@@ -137,12 +185,20 @@ export default function AdminProductForm({
         </label>
 
         <div className="admin-form-actions">
-          <button type="submit" className="btn btn-primary" disabled={uploading}>
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={uploading}
+          >
             <Icon name={editingId ? "check" : "plus"} />
             {editingId ? "Guardar cambios" : "Crear producto"}
           </button>
           {editingId && (
-            <button type="button" className="btn btn-outline-secondary" onClick={onReset}>
+            <button
+              type="button"
+              className="btn btn-outline-secondary"
+              onClick={onReset}
+            >
               Cancelar edición
             </button>
           )}

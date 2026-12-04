@@ -35,8 +35,10 @@ const INTRO = {
   },
 };
 
-export default function LoginSection() {
-  const [mode, setMode] = useState("login");
+export default function LoginSection({ initialMode = "login" }) {
+  const [mode, setMode] = useState(
+    initialMode === "register" ? "register" : "login",
+  );
   const [login, setLogin] = useState(EMPTY_LOGIN);
   const [register, setRegister] = useState(EMPTY_REGISTER);
   const [ok, setOk] = useState("");
@@ -117,7 +119,9 @@ export default function LoginSection() {
         <div className="account-card">
           <div className="row g-0">
             <div className="col-12 col-lg-5 account-intro">
-              <span className="section-eyebrow section-eyebrow-light">Mi cuenta</span>
+              <span className="section-eyebrow section-eyebrow-light">
+                Mi cuenta
+              </span>
               <h2>{intro.title}</h2>
               <p>{intro.text}</p>
               <ul>
@@ -132,7 +136,11 @@ export default function LoginSection() {
 
             <div className="col-12 col-lg-7 account-form-column">
               <div className="card-body">
-                <div className="account-tabs" role="tablist" aria-label="Acceso a la cuenta">
+                <div
+                  className="account-tabs"
+                  role="tablist"
+                  aria-label="Acceso a la cuenta"
+                >
                   <button
                     type="button"
                     role="tab"
@@ -157,14 +165,20 @@ export default function LoginSection() {
                   </button>
                 </div>
 
-                <div id="account-panel" role="tabpanel" aria-labelledby={`account-tab-${mode}`}>
+                <div
+                  id="account-panel"
+                  role="tabpanel"
+                  aria-labelledby={`account-tab-${mode}`}
+                >
                   <h3 className="h5">
                     {mode === "login" ? "Datos de acceso" : "Datos de registro"}
                   </h3>
 
                   {ok ? (
                     <>
-                      <div className="alert alert-success" role="status">{ok}</div>
+                      <div className="alert alert-success" role="status">
+                        {ok}
+                      </div>
                       {mode === "register" && (
                         <button
                           type="button"
@@ -179,7 +193,9 @@ export default function LoginSection() {
                   ) : mode === "login" ? (
                     <form id="login-form" onSubmit={submitLogin} noValidate>
                       <div className="mb-3">
-                        <label className="form-label" htmlFor="login-email">Correo electrónico</label>
+                        <label className="form-label" htmlFor="login-email">
+                          Correo electrónico
+                        </label>
                         <input
                           id="login-email"
                           type="email"
@@ -188,11 +204,15 @@ export default function LoginSection() {
                           className="form-control"
                           placeholder="cliente@correo.cl"
                           value={login.email}
-                          onChange={(event) => changeLogin("email", event.target.value)}
+                          onChange={(event) =>
+                            changeLogin("email", event.target.value)
+                          }
                         />
                       </div>
                       <div className="mb-3">
-                        <label className="form-label" htmlFor="login-password">Contraseña</label>
+                        <label className="form-label" htmlFor="login-password">
+                          Contraseña
+                        </label>
                         <input
                           id="login-password"
                           type="password"
@@ -201,26 +221,45 @@ export default function LoginSection() {
                           className="form-control"
                           placeholder={`Al menos ${MIN_PASSWORD} caracteres`}
                           value={login.password}
-                          onChange={(event) => changeLogin("password", event.target.value)}
+                          onChange={(event) =>
+                            changeLogin("password", event.target.value)
+                          }
                         />
-                        <div className="form-text">Usa una contraseña segura de al menos {MIN_PASSWORD} caracteres.</div>
+                        <div className="form-text">
+                          Usa una contraseña segura de al menos {MIN_PASSWORD}{" "}
+                          caracteres.
+                        </div>
                       </div>
-                      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+                      {error && (
+                        <div className="alert alert-danger" role="alert">
+                          {error}
+                        </div>
+                      )}
                       <button type="submit" className="btn btn-primary w-100">
                         <Icon name="user" />
                         Ingresar
                       </button>
                       <p className="account-switch">
                         ¿No tienes cuenta?{" "}
-                        <button type="button" className="btn btn-link" onClick={() => changeMode("register")}>
+                        <button
+                          type="button"
+                          className="btn btn-link"
+                          onClick={() => changeMode("register")}
+                        >
                           Crear una cuenta
                         </button>
                       </p>
                     </form>
                   ) : (
-                    <form id="register-form" onSubmit={submitRegister} noValidate>
+                    <form
+                      id="register-form"
+                      onSubmit={submitRegister}
+                      noValidate
+                    >
                       <div className="mb-3">
-                        <label className="form-label" htmlFor="register-name">Nombre completo</label>
+                        <label className="form-label" htmlFor="register-name">
+                          Nombre completo
+                        </label>
                         <input
                           id="register-name"
                           type="text"
@@ -229,11 +268,15 @@ export default function LoginSection() {
                           className="form-control"
                           placeholder="Ej: Juan Pérez"
                           value={register.name}
-                          onChange={(event) => changeRegister("name", event.target.value)}
+                          onChange={(event) =>
+                            changeRegister("name", event.target.value)
+                          }
                         />
                       </div>
                       <div className="mb-3">
-                        <label className="form-label" htmlFor="register-email">Correo electrónico</label>
+                        <label className="form-label" htmlFor="register-email">
+                          Correo electrónico
+                        </label>
                         <input
                           id="register-email"
                           type="email"
@@ -242,11 +285,15 @@ export default function LoginSection() {
                           className="form-control"
                           placeholder="cliente@correo.cl"
                           value={register.email}
-                          onChange={(event) => changeRegister("email", event.target.value)}
+                          onChange={(event) =>
+                            changeRegister("email", event.target.value)
+                          }
                         />
                       </div>
                       <div className="mb-3">
-                        <label className="form-label" htmlFor="register-phone">Teléfono</label>
+                        <label className="form-label" htmlFor="register-phone">
+                          Teléfono
+                        </label>
                         <input
                           id="register-phone"
                           type="tel"
@@ -255,11 +302,18 @@ export default function LoginSection() {
                           className="form-control"
                           placeholder="+56 9 1234 5678 (opcional)"
                           value={register.phone}
-                          onChange={(event) => changeRegister("phone", event.target.value)}
+                          onChange={(event) =>
+                            changeRegister("phone", event.target.value)
+                          }
                         />
                       </div>
                       <div className="mb-3">
-                        <label className="form-label" htmlFor="register-password">Contraseña</label>
+                        <label
+                          className="form-label"
+                          htmlFor="register-password"
+                        >
+                          Contraseña
+                        </label>
                         <input
                           id="register-password"
                           type="password"
@@ -268,11 +322,18 @@ export default function LoginSection() {
                           className="form-control"
                           placeholder={`Al menos ${MIN_PASSWORD} caracteres`}
                           value={register.password}
-                          onChange={(event) => changeRegister("password", event.target.value)}
+                          onChange={(event) =>
+                            changeRegister("password", event.target.value)
+                          }
                         />
                       </div>
                       <div className="mb-3">
-                        <label className="form-label" htmlFor="register-confirm">Confirmar contraseña</label>
+                        <label
+                          className="form-label"
+                          htmlFor="register-confirm"
+                        >
+                          Confirmar contraseña
+                        </label>
                         <input
                           id="register-confirm"
                           type="password"
@@ -281,7 +342,9 @@ export default function LoginSection() {
                           className="form-control"
                           placeholder="Repite tu contraseña"
                           value={register.confirm}
-                          onChange={(event) => changeRegister("confirm", event.target.value)}
+                          onChange={(event) =>
+                            changeRegister("confirm", event.target.value)
+                          }
                         />
                       </div>
                       <div className="form-check mb-3">
@@ -290,20 +353,33 @@ export default function LoginSection() {
                           type="checkbox"
                           className="form-check-input"
                           checked={register.terms}
-                          onChange={(event) => changeRegister("terms", event.target.checked)}
+                          onChange={(event) =>
+                            changeRegister("terms", event.target.checked)
+                          }
                         />
-                        <label className="form-check-label account-terms" htmlFor="register-terms">
+                        <label
+                          className="form-check-label account-terms"
+                          htmlFor="register-terms"
+                        >
                           Acepto los términos y la política de privacidad.
                         </label>
                       </div>
-                      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+                      {error && (
+                        <div className="alert alert-danger" role="alert">
+                          {error}
+                        </div>
+                      )}
                       <button type="submit" className="btn btn-primary w-100">
                         <Icon name="user" />
                         Crear cuenta
                       </button>
                       <p className="account-switch">
                         ¿Ya tienes cuenta?{" "}
-                        <button type="button" className="btn btn-link" onClick={() => changeMode("login")}>
+                        <button
+                          type="button"
+                          className="btn btn-link"
+                          onClick={() => changeMode("login")}
+                        >
                           Inicia sesión
                         </button>
                       </p>

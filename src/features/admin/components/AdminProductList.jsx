@@ -12,7 +12,10 @@ export default function AdminProductList({
   onRemove,
 }) {
   return (
-    <section className="card admin-card admin-list-card" aria-labelledby="admin-list-title">
+    <section
+      className="card admin-card admin-list-card"
+      aria-labelledby="admin-list-title"
+    >
       <div className="card-body">
         <div className="admin-list-toolbar">
           <div>
@@ -40,9 +43,17 @@ export default function AdminProductList({
         {items.length === 0 ? (
           <div className="admin-empty">
             <Icon name="search" size={26} />
-            <p>{filter ? "No hay productos que coincidan con la búsqueda." : "No hay productos en el catálogo."}</p>
+            <p>
+              {filter
+                ? "No hay productos que coincidan con la búsqueda."
+                : "No hay productos en el catálogo."}
+            </p>
             {filter && (
-              <button type="button" className="btn btn-sm btn-outline-primary" onClick={onClearFilter}>
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-primary"
+                onClick={onClearFilter}
+              >
                 Limpiar búsqueda
               </button>
             )}
@@ -54,15 +65,29 @@ export default function AdminProductList({
                 <img src={productImageSource(product.image)} alt="" />
                 <div className="admin-list-info">
                   <strong>{product.name}</strong>
-                  <span>{product.category} · {formatCLP(product.price)}</span>
-                  {product.featured && <span className="badge text-bg-info align-self-start mt-1">Destacado</span>}
+                  <span>
+                    {product.category} · {formatCLP(product.price)}
+                  </span>
+                  {product.featured && (
+                    <span className="badge text-bg-info align-self-start mt-1">
+                      Destacado
+                    </span>
+                  )}
                 </div>
                 <div className="admin-list-actions">
-                  <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => onEdit(product)}>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-primary"
+                    onClick={() => onEdit(product)}
+                  >
                     <Icon name="edit" size={16} />
                     Editar
                   </button>
-                  <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => onRemove(product)}>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-danger"
+                    onClick={() => onRemove(product)}
+                  >
                     <Icon name="trash" size={16} />
                     Eliminar
                   </button>

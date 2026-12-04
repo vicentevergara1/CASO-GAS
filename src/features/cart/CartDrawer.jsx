@@ -3,7 +3,14 @@ import Icon from "../../shared/components/Icon.jsx";
 import { productImageSource } from "../../data/productImages.js";
 import { formatCLP } from "../../services/format.js";
 
-export default function CartDrawer({ items, onClose, onIncrease, onDecrease, onRemove, onCheckout }) {
+export default function CartDrawer({
+  items,
+  onClose,
+  onIncrease,
+  onDecrease,
+  onRemove,
+  onCheckout,
+}) {
   const dialogRef = useDialog(onClose);
   const total = items.reduce((sum, item) => sum + item.price * item.qty, 0);
 
@@ -23,7 +30,12 @@ export default function CartDrawer({ items, onClose, onIncrease, onDecrease, onR
             <h2 id="cart-title">Tu carrito</h2>
             <p>Revisa tus productos antes de pagar.</p>
           </div>
-          <button type="button" className="btn btn-icon btn-outline-secondary" onClick={onClose} aria-label="Cerrar carrito">
+          <button
+            type="button"
+            className="btn btn-icon btn-outline-secondary"
+            onClick={onClose}
+            aria-label="Cerrar carrito"
+          >
             <Icon name="close" size={20} />
           </button>
         </header>
@@ -35,7 +47,11 @@ export default function CartDrawer({ items, onClose, onIncrease, onDecrease, onR
             </span>
             <h3>Tu carrito está vacío</h3>
             <p>Agrega productos del catálogo para comenzar tu compra.</p>
-            <button type="button" className="btn btn-outline-primary" onClick={onClose}>
+            <button
+              type="button"
+              className="btn btn-outline-primary"
+              onClick={onClose}
+            >
               Seguir comprando
             </button>
           </div>
@@ -54,7 +70,11 @@ export default function CartDrawer({ items, onClose, onIncrease, onDecrease, onR
                       <h3>{item.name}</h3>
                       <p>{formatCLP(item.price)} c/u</p>
                       <div className="cart-item-actions">
-                        <div className="quantity-stepper" role="group" aria-label={`Cantidad de ${item.name}`}>
+                        <div
+                          className="quantity-stepper"
+                          role="group"
+                          aria-label={`Cantidad de ${item.name}`}
+                        >
                           <button
                             type="button"
                             onClick={() => onDecrease(item.id)}
@@ -62,7 +82,12 @@ export default function CartDrawer({ items, onClose, onIncrease, onDecrease, onR
                           >
                             <Icon name="minus" size={16} />
                           </button>
-                          <span aria-live="polite" aria-label={`Cantidad: ${item.qty}`}>{item.qty}</span>
+                          <span
+                            aria-live="polite"
+                            aria-label={`Cantidad: ${item.qty}`}
+                          >
+                            {item.qty}
+                          </span>
                           <button
                             type="button"
                             onClick={() => onIncrease(item.id)}
@@ -82,7 +107,9 @@ export default function CartDrawer({ items, onClose, onIncrease, onDecrease, onR
                         </button>
                       </div>
                     </div>
-                    <strong className="cart-item-total">{formatCLP(item.price * item.qty)}</strong>
+                    <strong className="cart-item-total">
+                      {formatCLP(item.price * item.qty)}
+                    </strong>
                   </li>
                 ))}
               </ul>
@@ -97,11 +124,19 @@ export default function CartDrawer({ items, onClose, onIncrease, onDecrease, onR
                 <Icon name="truck" size={16} />
                 El despacho se coordina al finalizar la compra.
               </p>
-              <button type="button" className="btn btn-primary btn-lg w-100" onClick={onCheckout}>
+              <button
+                type="button"
+                className="btn btn-primary btn-lg w-100"
+                onClick={onCheckout}
+              >
                 Ir a pagar
                 <Icon name="arrowRight" />
               </button>
-              <button type="button" className="btn btn-outline-secondary w-100" onClick={onClose}>
+              <button
+                type="button"
+                className="btn btn-outline-secondary w-100"
+                onClick={onClose}
+              >
                 Seguir comprando
               </button>
             </footer>

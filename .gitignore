@@ -2,6 +2,7 @@ node_modules/
 dist/
 coverage/
 .karma-build/
+.playwright-mcp/
 .env
 .env.*
 !.env.example

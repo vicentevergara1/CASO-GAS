@@ -1,5 +1,6 @@
-import React, { act } from "react";
+import { act } from "react";
 import { createRoot } from "react-dom/client";
+import { MemoryRouter } from "react-router-dom";
 import Navbar from "../features/store/components/StoreNavbar.jsx";
 import LoginSection from "../features/auth/LoginSection.jsx";
 import ProductCard from "../features/store/components/ProductCard.jsx";
@@ -8,12 +9,24 @@ import Cart from "../features/cart/CartDrawer.jsx";
 import SearchModal from "../features/search/SearchModal.jsx";
 import Checkout from "../features/checkout/CheckoutDialog.jsx";
 import {
-  PRODUCTS, PRODUCTS_STORAGE_KEY, CART_STORAGE_KEY,
-  createProduct, deleteProduct, getProductById, readCart, readProducts,
-  saveCart, saveProducts, updateProduct,
+  PRODUCTS,
+  PRODUCTS_STORAGE_KEY,
+  CART_STORAGE_KEY,
+  createProduct,
+  deleteProduct,
+  getProductById,
+  readCart,
+  readProducts,
+  saveCart,
+  saveProducts,
+  updateProduct,
 } from "../data/products.js";
 import Admin from "../features/admin/AdminPage.jsx";
-import {isUploadedImage, prepareProductImage, productImageSource} from "../data/productImages.js";
+import {
+  isUploadedImage,
+  prepareProductImage,
+  productImageSource,
+} from "../data/productImages.js";
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -32,12 +45,21 @@ describe("Gas El Volcán - pruebas unitarias", () => {
 
   const render = (C, props) => {
     root = createRoot(host);
-    act(() => root.render(<C {...props} />));
+    act(() =>
+      root.render(
+        <MemoryRouter>
+          <C {...props} />
+        </MemoryRouter>,
+      ),
+    );
   };
 
   const fill = (selector, value) => {
     const input = host.querySelector(selector);
-    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
+    const setter = Object.getOwnPropertyDescriptor(
+      window.HTMLInputElement.prototype,
+      "value",
+    ).set;
     setter.call(input, value);
     input.dispatchEvent(new Event("input", { bubbles: true }));
   };
@@ -72,10 +94,12 @@ describe("Gas El Volcán - pruebas unitarias", () => {
 
   it("6. ProductCatalog cambia su estado al seleccionar categoria", () => {
     render(ProductCatalog, { products: PRODUCTS, onAdd: () => {} });
-    const button = [...host.querySelectorAll("button")].find((x) => x.textContent === "Cilindros");
+    const button = [...host.querySelectorAll("button")].find(
+      (x) => x.textContent === "Cilindros",
+    );
     act(() => button.click());
     expect(host.querySelectorAll(".product-card").length).toBe(
-        PRODUCTS.filter((p) => p.category === "Cilindros").length
+      PRODUCTS.filter((p) => p.category === "Cilindros").length,
     );
   });
 
@@ -133,7 +157,9 @@ describe("Gas El Volcán - pruebas unitarias", () => {
       onClose: () => {},
     });
     expect(host.querySelectorAll(".search-product-card").length).toBe(1);
-    expect(host.querySelector(".search-product-card img").getAttribute("src")).toContain("5kg.png");
+    expect(
+      host.querySelector(".search-product-card img").getAttribute("src"),
+    ).toContain("5kg.png");
     expect(host.textContent).toContain("$6.500");
     expect(host.querySelector(".search-add-button")).not.toBeNull();
   });
@@ -151,7 +177,9 @@ describe("Gas El Volcán - pruebas unitarias", () => {
       },
       onClose: () => {},
     });
-    const increase = host.querySelector('[aria-label="Añadir una unidad de Cilindro Gas 5 Kg"]');
+    const increase = host.querySelector(
+      '[aria-label="Añadir una unidad de Cilindro Gas 5 Kg"]',
+    );
     act(() => increase.click());
     act(() => increase.click());
     act(() => host.querySelector(".search-add-button").click());
@@ -167,19 +195,19 @@ describe("Gas El Volcán - pruebas unitarias", () => {
       onAdd: () => {},
       onClose: () => {},
     });
-    const categoryButton = [...host.querySelectorAll(".search-categories button")]
-        .find((button) => button.textContent === "Reguladores");
+    const categoryButton = [
+      ...host.querySelectorAll(".search-categories button"),
+    ].find((button) => button.textContent === "Reguladores");
     act(() => categoryButton.click());
     expect(host.querySelectorAll(".search-product-card").length).toBe(
-        PRODUCTS.filter((product) => product.category === "Reguladores").length
+      PRODUCTS.filter((product) => product.category === "Reguladores").length,
     );
   });
-
 
   const storage = () => {
     const data = new Map();
     return {
-      getItem: (key) => data.has(key) ? data.get(key) : null,
+      getItem: (key) => (data.has(key) ? data.get(key) : null),
       setItem: (key, value) => data.set(key, value),
     };
   };
@@ -192,8 +220,12 @@ describe("Gas El Volcán - pruebas unitarias", () => {
 
   it("15. CRUD crea un producto con identificador único", () => {
     const next = createProduct(PRODUCTS, {
-      name: "Accesorio de prueba", category: "Accesorios", price: 5500,
-      image: "detector.jpg", description: "Producto para una prueba", featured: false,
+      name: "Accesorio de prueba",
+      category: "Accesorios",
+      price: 5500,
+      image: "detector.jpg",
+      description: "Producto para una prueba",
+      featured: false,
     });
     expect(next.length).toBe(PRODUCTS.length + 1);
     expect(next[next.length - 1].name).toBe("Accesorio de prueba");
@@ -202,7 +234,10 @@ describe("Gas El Volcán - pruebas unitarias", () => {
   });
 
   it("16. CRUD actualiza el precio sin modificar el producto original", () => {
-    const next = updateProduct(PRODUCTS, PRODUCTS[0].id, { ...PRODUCTS[0], price: 7800 });
+    const next = updateProduct(PRODUCTS, PRODUCTS[0].id, {
+      ...PRODUCTS[0],
+      price: 7800,
+    });
     expect(next[0].price).toBe(7800);
     expect(PRODUCTS[0].price).toBe(6500);
   });
@@ -214,12 +249,17 @@ describe("Gas El Volcán - pruebas unitarias", () => {
   });
 
   it("18. CRUD rechaza productos con precios inválidos", () => {
-    expect(() => createProduct(PRODUCTS, { ...PRODUCTS[0], price: -1 })).toThrow();
+    expect(() =>
+      createProduct(PRODUCTS, { ...PRODUCTS[0], price: -1 }),
+    ).toThrow();
   });
 
   it("19. Persistencia guarda y recupera el catálogo modificado", () => {
     const store = storage();
-    const next = updateProduct(PRODUCTS, PRODUCTS[0].id, { ...PRODUCTS[0], price: 9000 });
+    const next = updateProduct(PRODUCTS, PRODUCTS[0].id, {
+      ...PRODUCTS[0],
+      price: 9000,
+    });
     expect(saveProducts(next, store)).toBeTrue();
     expect(store.getItem(PRODUCTS_STORAGE_KEY)).toContain("9000");
     expect(readProducts(store)[0].price).toBe(9000);
@@ -234,22 +274,37 @@ describe("Gas El Volcán - pruebas unitarias", () => {
 
   it("21. El carrito ignora productos eliminados del catálogo", () => {
     const store = storage();
-    saveCart([{ id: PRODUCTS[0].id, qty: 1 }, { id: "no-existe", qty: 5 }], store);
+    saveCart(
+      [
+        { id: PRODUCTS[0].id, qty: 1 },
+        { id: "no-existe", qty: 5 },
+      ],
+      store,
+    );
     expect(readCart(PRODUCTS, store)).toEqual([{ id: PRODUCTS[0].id, qty: 1 }]);
   });
 
   it("22. El panel de administración permite seleccionar un producto para editar", () => {
-    render(Admin, { products: PRODUCTS, onSave: () => {}, onDelete: () => {}, onClose: () => {} });
+    render(Admin, {
+      products: PRODUCTS,
+      onSave: () => {},
+      onDelete: () => {},
+      onClose: () => {},
+    });
     expect(host.textContent).toContain("Administración del catálogo");
     expect(host.textContent).toContain(PRODUCTS[0].name);
     act(() => host.querySelector(".admin-list-item button").click());
     expect(host.querySelector("#admin-name").value).toBe(PRODUCTS[0].name);
-    expect(host.querySelector("#admin-price").value).toBe(String(PRODUCTS[0].price));
+    expect(host.querySelector("#admin-price").value).toBe(
+      String(PRODUCTS[0].price),
+    );
   });
 
   it("23. Checkout valida los datos de entrega antes de confirmar", () => {
     render(Checkout, {
-      items: [{ ...PRODUCTS[0], qty: 1 }], onClose: () => {}, onFinish: () => {},
+      items: [{ ...PRODUCTS[0], qty: 1 }],
+      onClose: () => {},
+      onFinish: () => {},
     });
     act(() => host.querySelector('button[type="submit"]').click());
     expect(host.textContent).toContain("Completa todos los datos de entrega.");
@@ -263,18 +318,28 @@ describe("Gas El Volcán - pruebas unitarias", () => {
   it("25. Las fotografías subidas se muestran directamente en el catálogo", () => {
     const uploaded = "data:image/webp;base64,YWJj";
     expect(productImageSource(uploaded)).toBe(uploaded);
-    render(ProductCard, { product: { ...PRODUCTS[0], image: uploaded }, onAdd: () => {} });
-    expect(host.querySelector(".product-image").getAttribute("src")).toBe(uploaded);
+    render(ProductCard, {
+      product: { ...PRODUCTS[0], image: uploaded },
+      onAdd: () => {},
+    });
+    expect(host.querySelector(".product-image").getAttribute("src")).toBe(
+      uploaded,
+    );
   });
 
   it("26. La carga de fotografías rechaza archivos que no son imágenes", async () => {
     const file = new File(["contenido"], "archivo.txt", { type: "text/plain" });
-    await expectAsync(prepareProductImage(file)).toBeRejectedWithError(/JPG, PNG o WEBP/);
+    await expectAsync(prepareProductImage(file)).toBeRejectedWithError(
+      /JPG, PNG o WEBP/,
+    );
   });
 
   it("27. Una fotografía subida permanece en los datos guardados", () => {
     const uploaded = "data:image/webp;base64,YWJj";
-    const next = updateProduct(PRODUCTS, PRODUCTS[0].id, { ...PRODUCTS[0], image: uploaded });
+    const next = updateProduct(PRODUCTS, PRODUCTS[0].id, {
+      ...PRODUCTS[0],
+      image: uploaded,
+    });
     const store = storage();
     expect(saveProducts(next, store)).toBeTrue();
     expect(readProducts(store)[0].image).toBe(uploaded);
@@ -283,11 +348,20 @@ describe("Gas El Volcán - pruebas unitarias", () => {
   it("28. Administración permite elegir archivo y muestra la foto subida al editar", () => {
     const uploaded = "data:image/webp;base64,YWJj";
     const item = { ...PRODUCTS[0], image: uploaded };
-    render(Admin, { products: [item], onSave: () => {}, onDelete: () => {}, onClose: () => {} });
-    expect(host.querySelector("#admin-upload").getAttribute("accept")).toContain("image/png");
+    render(Admin, {
+      products: [item],
+      onSave: () => {},
+      onDelete: () => {},
+      onClose: () => {},
+    });
+    expect(
+      host.querySelector("#admin-upload").getAttribute("accept"),
+    ).toContain("image/png");
     act(() => host.querySelector(".admin-list-item button").click());
     expect(host.querySelector("#admin-image").value).toBe("uploaded");
-    expect(host.querySelector(".admin-image-preview").getAttribute("src")).toBe(uploaded);
+    expect(host.querySelector(".admin-image-preview").getAttribute("src")).toBe(
+      uploaded,
+    );
   });
 
   it("29. El registro valida que las contraseñas coincidan", () => {
@@ -299,7 +373,9 @@ describe("Gas El Volcán - pruebas unitarias", () => {
       fill("#register-password", "segura123");
       fill("#register-confirm", "diferente123");
     });
-    act(() => host.querySelector('#register-form button[type="submit"]').click());
+    act(() =>
+      host.querySelector('#register-form button[type="submit"]').click(),
+    );
     expect(host.textContent).toContain("Las contraseñas no coinciden.");
   });
 
@@ -313,8 +389,9 @@ describe("Gas El Volcán - pruebas unitarias", () => {
       fill("#register-confirm", "segura123");
     });
     act(() => host.querySelector("#register-terms").click());
-    act(() => host.querySelector('#register-form button[type="submit"]').click());
+    act(() =>
+      host.querySelector('#register-form button[type="submit"]').click(),
+    );
     expect(host.textContent).toContain("Cuenta creada correctamente");
   });
-
 });
