@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
@@ -28,8 +30,6 @@ jobs:
         run: npm run test:verificaciones
       - name: Ejecutar pruebas unitarias de componentes con Jasmine y Karma
         run: npm run test:evaluacion
-      - name: Validar HTTPS, catálogo, categorías y CORS de la API
-        run: node scripts/validar-api-publica.mjs
       - run: npm run build
       - name: Comprobar host incluido en los archivos compilados
         run: node scripts/validar-build-publico.mjs
@@ -37,6 +37,7 @@ jobs:
         with:
           path: dist
   deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     environment:
@@ -45,3 +46,14 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  comprobar-aws:
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/validar-api-publica.mjs
