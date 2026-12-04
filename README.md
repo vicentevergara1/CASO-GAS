@@ -90,6 +90,7 @@ Si Karma no encuentra Chrome, define `CHROME_BIN` con la ruta del ejecutable. No
 CASO-GAS/
 ├── index.html                 # Entrada de Vite
 ├── vite.config.js             # base: '/CASO-GAS/'
+├── .env.example               # Variables de la futura integración con la API
 ├── karma.conf.cjs
 ├── package.json
 ├── public/
@@ -97,6 +98,7 @@ CASO-GAS/
 ├── scripts/
 │   └── preparar-pruebas.mjs   # Empaqueta el spec para Karma
 ├── docs/
+│   ├── api-contract.md
 │   ├── cobertura-testing.md
 │   └── implementacion-frontend.md
 ├── src/
@@ -115,7 +117,8 @@ CASO-GAS/
 │   │   ├── search/
 │   │   └── store/
 │   ├── services/
-│   │   └── format.js
+│   │   ├── format.js
+│   │   └── types.js           # Typedefs JSDoc del contrato v2
 │   ├── shared/
 │   │   ├── components/
 │   │   ├── hooks/
@@ -142,6 +145,17 @@ CASO-GAS/
 - Los estilos globales se importan en `src/main.jsx`; cada área conserva su CSS en `src/features/*`. No se usan CSS Modules ni Tailwind.
 - `src/services/format.js` solo contiene utilidades de formato y normalización; no hay capa HTTP.
 
+## Contrato de API y variables de entorno
+
+`docs/api-contract.md` define el contrato objetivo v2 para la futura integración con
+el backend: endpoints, roles, DTOs, validaciones y errores. También documenta las
+diferencias que el adaptador `real` debe cubrir mientras el backend no implemente
+ese contrato.
+
+`.env.example` deja preparadas las variables `VITE_API_MODE` (`mock` o `real`) y
+`VITE_API_URL`. La aplicación todavía no tiene cliente HTTP ni lee esas variables:
+el catálogo, el carrito y la administración siguen funcionando con `localStorage`.
+
 ## Pruebas
 
 Las 30 pruebas están definidas en `src/tests/components.spec.jsx`. Al 2026-12-04, `npm run test:evaluacion` ejecuta **30/30 correctamente**.
@@ -161,6 +175,7 @@ Durante Karma aparecen advertencias 404 de imágenes por la base `/CASO-GAS/`; n
 
 ## Documentación
 
+- Contrato de API v2: `docs/api-contract.md`.
 - Cobertura de testing: `docs/cobertura-testing.md`.
 - Notas de implementación del frontend: `docs/implementacion-frontend.md`.
 - ERS y material del proyecto: `docs/`.
