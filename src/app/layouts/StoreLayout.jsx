@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import StoreNavbar from "../../features/store/components/StoreNavbar.jsx";
 import { useAuth } from "../../features/auth/context/AuthContext.jsx";
+import { useCart } from "../../features/cart/context/CartContext.jsx";
 import Contact from "../../features/store/components/Contact.jsx";
 import CartDrawer from "../../features/cart/CartDrawer.jsx";
 import SearchModal from "../../features/search/SearchModal.jsx";
@@ -11,17 +12,21 @@ export default function StoreLayout({
   loading,
   error,
   onRetry,
-  cartItems,
-  cartCount,
-  onAddToCart,
-  onChangeQuantity,
-  onRemoveFromCart,
+  onOrderPlaced,
 }) {
   const [cartOpen, setCartOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const {
+    items: cartItems,
+    count: cartCount,
+    total: cartTotal,
+    add: addToCart,
+    changeQuantity,
+    remove: removeFromCart,
+  } = useCart();
 
   const openCart = () => {
     setSearchOpen(false);
@@ -39,7 +44,7 @@ export default function StoreLayout({
   };
 
   const add = (product, quantity = 1) => {
-    onAddToCart(product, quantity);
+    addToCart(product, quantity);
     closeSearch();
     setCartOpen(true);
   };
@@ -76,9 +81,11 @@ export default function StoreLayout({
             error,
             onRetry,
             cartItems,
+            cartTotal,
             add,
             openCart,
             openSearch,
+            onOrderPlaced,
           }}
         />
       </main>
@@ -87,10 +94,11 @@ export default function StoreLayout({
       {cartOpen && (
         <CartDrawer
           items={cartItems}
+          total={cartTotal}
           onClose={() => setCartOpen(false)}
-          onIncrease={(id) => onChangeQuantity(id, 1)}
-          onDecrease={(id) => onChangeQuantity(id, -1)}
-          onRemove={onRemoveFromCart}
+          onIncrease={(id) => changeQuantity(id, 1)}
+          onDecrease={(id) => changeQuantity(id, -1)}
+          onRemove={removeFromCart}
           onCheckout={startCheckout}
         />
       )}

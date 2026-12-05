@@ -96,6 +96,14 @@ export default function StoreNavbar({
                     <span>Administración</span>
                   </Link>
                 )}
+                <Link
+                  className="btn btn-outline-secondary"
+                  to="/orders/mine"
+                  onClick={closeMenu}
+                >
+                  <Icon name="package" />
+                  <span>Mis pedidos</span>
+                </Link>
                 <span className="app-user-name">{user.name}</span>
                 <button
                   type="button"

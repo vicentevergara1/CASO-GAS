@@ -8,7 +8,7 @@ Validar el renderizado, las props, el estado, los eventos, el CRUD y la persiste
 
 Jasmine, Karma, ChromeHeadless, Karma Coverage, React y Bootstrap 5.
 
-## 36 pruebas definidas
+## 38 pruebas definidas
 
 1. Navbar renderiza El Volcán.
 2. Navbar muestra `cartCount` mediante props.
@@ -46,6 +46,8 @@ Jasmine, Karma, ChromeHeadless, Karma Coverage, React y Bootstrap 5.
 34. Sin sesión, una ruta protegida redirige al login.
 35. Un rol sin permiso recibe la página 403.
 36. Un rol permitido accede al contenido protegido.
+37. `CartContext` centraliza la cantidad y el total.
+38. El pedido mock descuenta stock y queda en mis pedidos.
 
 ## Mocks y preparación
 
@@ -58,8 +60,8 @@ npm install
 npm run test:evaluacion
 ```
 
-Karma genera el reporte actualizado en `coverage/html/index.html` cuando se ejecuta correctamente. Los reportes preexistentes son de una versión anterior y no corresponden a estas 36 pruebas. No se deben presentar como cobertura nueva.
+Karma genera el reporte actualizado en `coverage/html/index.html` cuando se ejecuta correctamente. Los reportes preexistentes son de una versión anterior y no corresponden a estas 38 pruebas. No se deben presentar como cobertura nueva.
 
-Cobertura de la última ejecución: **39.25% statements, 29.06% branches, 45.89% functions y 39.15% lines**.
+Cobertura de la última ejecución: **39.65% statements, 29.54% branches, 46.56% functions y 39.54% lines**.
 
-Para demostrar calidad durante la defensa, ejecuta la suite actual, verifica que las 36 pruebas terminen correctamente y anota los porcentajes de líneas, funciones y ramas que entrega el nuevo reporte.
+Para demostrar calidad durante la defensa, ejecuta la suite actual, verifica que las 38 pruebas terminen correctamente y anota los porcentajes de líneas, funciones y ramas que entrega el nuevo reporte.

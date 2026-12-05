@@ -13,7 +13,8 @@ Este documento resume la organización actual de la aplicación React de Gas El 
 | `/ofertas`, `/nosotros`, `/blog`, `/blog/:slug` | Páginas informativas provisionales | Público |
 | `/contacto` | Página de contacto | Público |
 | `/login`, `/registro` | Acceso y registro | Solo sin sesión |
-| `/checkout`, `/checkout/exito`, `/checkout/error` | Checkout provisional | `CLIENTE` o `ADMIN` |
+| `/checkout`, `/checkout/exito`, `/checkout/error` | Checkout con pedido real | `CLIENTE` o `ADMIN` |
+| `/orders/mine` | Historial de pedidos del usuario | `CLIENTE` o `ADMIN` |
 | `/admin` | Panel de administración | `ADMIN` o `VENDEDOR` |
 | `/admin/productos`, `/admin/productos/nuevo`, `/admin/productos/:id/editar`, `/admin/usuarios` | Administración | `ADMIN` |
 | `/admin/pedidos` | Pedidos | `ADMIN` o `VENDEDOR` |
@@ -31,7 +32,7 @@ src/
 ├── features/
 │   ├── store/           # Portada, catálogo, páginas informativas y cuenta
 │   ├── cart/            # Carrito lateral
-│   ├── checkout/        # Checkout provisional y estados de pago
+│   ├── checkout/        # Checkout, pedidos y estados de pago
 │   ├── search/          # Buscador modal
 │   ├── auth/            # Formularios, validación y contexto de sesión
 │   └── admin/           # Panel, formulario y listado administrativo
@@ -41,7 +42,7 @@ src/
 └── tests/               # Pruebas unitarias
 ```
 
-`App` conserva el estado compartido del catálogo y el carrito. `StoreLayout` compone la tienda y controla sus modales; `AdminLayout` compone la administración y filtra su navegación según el rol. `ProtectedRoute` resuelve la sesión antes de renderizar una ruta privada.
+`App` conserva el catálogo y la carga de datos. `CartProvider` centraliza el carrito, la cantidad y el total. `StoreLayout` compone la tienda y controla sus modales; `AdminLayout` compone la administración y filtra su navegación según el rol. `ProtectedRoute` resuelve la sesión antes de renderizar una ruta privada.
 
 ## Autenticación y roles
 
@@ -53,12 +54,23 @@ src/
 - El menú de tienda y el panel administrativo muestran solo las opciones disponibles para el rol.
 - Los roles de la API son `ADMIN`, `VENDEDOR` y `CLIENTE`.
 
+## Carrito, checkout y pedidos
+
+- `CartContext` mantiene los items, la cantidad y el total; `CartDrawer` recibe el total ya calculado.
+- El checkout valida nombre, teléfono, correo permitido, dirección, comuna y método de pago.
+- No se solicitan ni almacenan datos de tarjeta. El método `card` solo registra la intención y el pago se coordina fuera del sitio.
+- `POST /api/v1/orders` calcula precios y total en el backend, valida stock y lo descuenta dentro de una transacción.
+- El carrito se vacía solo después de recibir el pedido confirmado. Si la API falla, el carrito y el formulario conservan los datos.
+- Después del pedido se vuelve a consultar el catálogo para mostrar el stock actualizado.
+- `/orders/mine` lista los pedidos del usuario autenticado.
+- En modo `mock`, el adaptador de pedidos guarda el pedido y descuenta stock en `localStorage`; en modo `real` usa la API.
+
 ## Interfaz y accesibilidad
 
 - Los botones y controles comparten estilos en `src/shared/styles/base.css`: primario, secundario, peligro, enlace, deshabilitado y foco visible.
 - Los iconos son SVG locales de `shared/components/Icon.jsx`; no se agregaron dependencias de iconos.
 - El menú móvil se cierra al navegar y la barra de navegación colapsa en tablet y móvil.
-- Carrito, búsqueda y checkout usan un hook común (`useDialog`) con cierre con Escape, bloqueo del scroll de fondo, foco inicial y contención del foco.
+- Carrito y búsqueda usan un hook común (`useDialog`) con cierre con Escape, bloqueo del scroll de fondo, foco inicial y contención del foco.
 - Las preguntas frecuentes se implementaron como acordeón real con `aria-expanded` y `aria-controls`.
 - Los métodos de pago disponibles son tarjeta de débito o crédito, transferencia bancaria y pago contra entrega.
 - Se revisaron anchos de 360 px, 768 px y 1280 px sin desbordamiento horizontal.
@@ -67,12 +79,12 @@ src/
 
 - El catálogo mock y el carrito se guardan en `localStorage` con las claves `gas-el-volcan-products-v2` y `gas-el-volcan-cart-v2`.
 - Las fotografías subidas se convierten a `data:` y también quedan en el almacenamiento local del navegador.
-- En `VITE_API_MODE=real`, el catálogo y la sesión se obtienen del backend y el catálogo no se persiste.
+- En `VITE_API_MODE=real`, el catálogo, la sesión y los pedidos se obtienen del backend y el catálogo no se persiste.
 - En `VITE_API_MODE=mock` no hay autenticación: las rutas protegidas redirigen a `/login` y el formulario indica que se necesita el modo real.
 - La protección de rutas es una defensa de interfaz. La autorización efectiva la aplica el backend en cada endpoint.
-- Los pedidos, el stock, el CRUD de usuarios y el contacto por API siguen pendientes.
-- El checkout no procesa pagos reales y no envía datos de tarjeta a un servidor.
-- Los datos locales no se comparten entre navegadores, dispositivos ni visitantes del sitio.
+- El CRUD de usuarios, el cambio de estado de pedidos y el contacto por API siguen pendientes.
+- El checkout no procesa pagos reales ni solicita datos de tarjeta.
+- Los datos locales y los pedidos mock no se comparten entre navegadores, dispositivos ni visitantes del sitio.
 
 ## Páginas heredadas
 
@@ -83,6 +95,6 @@ src/
 - `npm run lint`: correcto, sin errores ni warnings.
 - `npm run format:check`: correcto.
 - `npm run build`: compilación de producción correcta, con chunks lazy y `dist/404.html`.
-- `npm run test:evaluacion`: 36 pruebas unitarias aprobadas.
-- Cobertura: 39.25% statements, 29.06% branches, 45.89% functions y 39.15% lines.
-- Verificación manual con backend real: login por rol, refresh al recargar, logout, rutas protegidas y redirección segura tras el login.
+- `npm run test:evaluacion`: 38 pruebas unitarias aprobadas.
+- Cobertura: 39.65% statements, 29.54% branches, 46.56% functions y 39.54% lines.
+- Verificación manual con backend real: login por rol, refresh al recargar, logout, rutas protegidas, creación de pedido, descuento de stock, carrito vacío y pedido visible en `/orders/mine`.

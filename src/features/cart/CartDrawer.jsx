@@ -5,6 +5,7 @@ import { formatCLP } from "../../services/format.js";
 
 export default function CartDrawer({
   items,
+  total,
   onClose,
   onIncrease,
   onDecrease,
@@ -12,7 +13,6 @@ export default function CartDrawer({
   onCheckout,
 }) {
   const dialogRef = useDialog(onClose);
-  const total = items.reduce((sum, item) => sum + item.price * item.qty, 0);
 
   return (
     <div className="cart-overlay">

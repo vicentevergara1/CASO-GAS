@@ -16,7 +16,12 @@ import ProductCard from "../features/store/components/ProductCard.jsx";
 import ProductCatalog from "../features/store/components/ProductCatalog.jsx";
 import Cart from "../features/cart/CartDrawer.jsx";
 import SearchModal from "../features/search/SearchModal.jsx";
-import Checkout from "../features/checkout/CheckoutDialog.jsx";
+import CheckoutForm from "../features/checkout/CheckoutForm.jsx";
+import {
+  CartProvider,
+  useCart,
+} from "../features/cart/context/CartContext.jsx";
+import { listMyOrders, placeOrder } from "../services/adapters/orders.mock.js";
 import {
   PRODUCTS,
   PRODUCTS_STORAGE_KEY,
@@ -112,9 +117,10 @@ describe("Gas El Volcán - pruebas unitarias", () => {
     );
   });
 
-  it("7. Cart calcula el total", () => {
+  it("7. Cart muestra el total recibido del contexto", () => {
     render(Cart, {
       items: [{ ...PRODUCTS[0], qty: 2 }],
+      total: 13000,
       onClose: () => {},
       onIncrease: () => {},
       onDecrease: () => {},
@@ -125,16 +131,17 @@ describe("Gas El Volcán - pruebas unitarias", () => {
     expect(host.textContent).toContain("Ir a pagar");
   });
 
-  it("8. Checkout muestra los datos de entrega y el resumen", () => {
-    render(Checkout, {
+  it("8. Checkout muestra los datos de entrega y el resumen sin tarjeta", () => {
+    render(CheckoutForm, {
       items: [{ ...PRODUCTS[0], qty: 2 }],
-      onClose: () => {},
-      onFinish: () => {},
+      total: 13000,
+      onSubmit: () => {},
     });
-    expect(host.textContent).toContain("Finalizar compra");
     expect(host.textContent).toContain("Datos de entrega");
+    expect(host.textContent).toContain("Método de pago");
     expect(host.textContent).toContain("$13.000");
     expect(host.textContent).toContain("Finalizar pedido");
+    expect(host.querySelector("#checkout-card")).toBeNull();
   });
 
   it("9. SearchModal muestra coincidencias", () => {
@@ -310,10 +317,10 @@ describe("Gas El Volcán - pruebas unitarias", () => {
   });
 
   it("23. Checkout valida los datos de entrega antes de confirmar", () => {
-    render(Checkout, {
+    render(CheckoutForm, {
       items: [{ ...PRODUCTS[0], qty: 1 }],
-      onClose: () => {},
-      onFinish: () => {},
+      total: 6500,
+      onSubmit: () => {},
     });
     act(() => host.querySelector('button[type="submit"]').click());
     expect(host.textContent).toContain("Completa todos los datos de entrega.");
@@ -473,5 +480,76 @@ describe("Gas El Volcán - pruebas unitarias", () => {
   it("36. Un rol permitido accede al contenido protegido", () => {
     renderProtected({ status: "authenticated", role: "ADMIN" });
     expect(host.textContent).toContain("zona-admin");
+  });
+
+  function CartProbe({ product }) {
+    const { count, total, add, clear } = useCart();
+    return (
+      <div>
+        <span data-count>{count}</span>
+        <span data-total>{total}</span>
+        <button type="button" onClick={() => add(product, 2)}>
+          Agregar
+        </button>
+        <button type="button" onClick={clear}>
+          Vaciar
+        </button>
+      </div>
+    );
+  }
+
+  it("37. CartContext centraliza la cantidad y el total", () => {
+    window.localStorage.clear();
+    const product = { ...PRODUCTS[0], stock: 5 };
+    render(() => (
+      <CartProvider products={[product]}>
+        <CartProbe product={product} />
+      </CartProvider>
+    ));
+    act(() => host.querySelector("button").click());
+    expect(host.querySelector("[data-count]").textContent).toBe("2");
+    expect(host.querySelector("[data-total]").textContent).toBe("13000");
+    act(() => host.querySelectorAll("button")[1].click());
+    expect(host.querySelector("[data-count]").textContent).toBe("0");
+  });
+
+  it("38. El pedido mock descuenta stock y queda en mis pedidos", async () => {
+    const store = storage();
+    const product = { ...PRODUCTS[0], stock: 3 };
+    const order = await placeOrder(
+      {
+        items: [{ id: product.id, qty: 2 }],
+        name: "Ana Pérez",
+        phone: "+56912345678",
+        email: "ana@gmail.com",
+        address: "Av. Pajaritos 1234",
+        commune: "Maipú",
+        paymentMethod: "transfer",
+      },
+      { storage: store, products: [product] },
+    );
+
+    expect(order.total).toBe(13000);
+    expect(order.status).toBe("PENDIENTE");
+    expect(readProducts(store)[0].stock).toBe(1);
+
+    const orders = await listMyOrders({ storage: store });
+    expect(orders.length).toBe(1);
+    expect(orders[0].id).toBe(order.id);
+
+    await expectAsync(
+      placeOrder(
+        {
+          items: [{ id: product.id, qty: 2 }],
+          name: "Ana Pérez",
+          phone: "+56912345678",
+          email: "ana@gmail.com",
+          address: "Av. Pajaritos 1234",
+          commune: "Maipú",
+          paymentMethod: "transfer",
+        },
+        { storage: store },
+      ),
+    ).toBeRejectedWithError(/Stock insuficiente/);
   });
 });

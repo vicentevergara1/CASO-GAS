@@ -1,16 +1,15 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Route, Routes } from "react-router-dom";
 import ProtectedRoute, { AnonymousRoute } from "./ProtectedRoute.jsx";
 import {
   createProduct,
   deleteProduct,
-  readCart,
   readProducts,
-  saveCart,
   saveProducts,
   updateProduct,
 } from "../data/products.js";
 import { listProducts, productsMode } from "../services/products.service.js";
+import { CartProvider } from "../features/cart/context/CartContext.jsx";
 import ScrollToTop from "./ScrollToTop.jsx";
 import StoreLayout from "./layouts/StoreLayout.jsx";
 import AdminLayout from "./layouts/AdminLayout.jsx";
@@ -23,6 +22,7 @@ import InfoPage from "../features/store/pages/InfoPage.jsx";
 import CheckoutPage from "../features/checkout/pages/CheckoutPage.jsx";
 import CheckoutSuccessPage from "../features/checkout/pages/CheckoutSuccessPage.jsx";
 import CheckoutErrorPage from "../features/checkout/pages/CheckoutErrorPage.jsx";
+import MyOrdersPage from "../features/checkout/pages/MyOrdersPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import ForbiddenPage from "./pages/ForbiddenPage.jsx";
 
@@ -59,7 +59,6 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [requestKey, setRequestKey] = useState(0);
-  const [cart, setCart] = useState(() => readCart(readProducts()));
 
   useEffect(() => {
     let active = true;
@@ -83,49 +82,6 @@ export default function App() {
       controller.abort();
     };
   }, [requestKey]);
-
-  const currentCart = useMemo(
-    () =>
-      cart.flatMap((item) => {
-        const product = products.find((entry) => entry.id === item.id);
-        return product ? [{ ...product, qty: item.qty }] : [];
-      }),
-    [cart, products],
-  );
-  const cartCount = useMemo(
-    () => currentCart.reduce((sum, item) => sum + item.qty, 0),
-    [currentCart],
-  );
-
-  useEffect(() => {
-    saveCart(cart);
-  }, [cart]);
-
-  const addToCart = (product, quantity = 1) => {
-    const amount = Math.max(1, Math.floor(Number(quantity) || 1));
-    setCart((current) => {
-      const found = current.find((item) => item.id === product.id);
-      return found
-        ? current.map((item) =>
-            item.id === product.id ? { ...item, qty: item.qty + amount } : item,
-          )
-        : [...current, { id: product.id, qty: amount }];
-    });
-  };
-
-  const changeQuantity = (id, change) => {
-    setCart((current) =>
-      current
-        .map((item) =>
-          item.id === id ? { ...item, qty: item.qty + change } : item,
-        )
-        .filter((item) => item.qty > 0),
-    );
-  };
-
-  const removeFromCart = (id) => {
-    setCart((current) => current.filter((item) => item.id !== id));
-  };
 
   const saveProduct = (fields, id) => {
     if (productsMode === "real") {
@@ -161,11 +117,10 @@ export default function App() {
       throw new Error("No se pudo guardar el cambio en este navegador.");
     }
     setProducts(next);
-    setCart((current) => current.filter((item) => item.id !== id));
   };
 
   return (
-    <>
+    <CartProvider products={products}>
       <ScrollToTop />
       <Routes>
         <Route
@@ -175,11 +130,7 @@ export default function App() {
               loading={loading}
               error={error}
               onRetry={retryProducts}
-              cartItems={currentCart}
-              cartCount={cartCount}
-              onAddToCart={addToCart}
-              onChangeQuantity={changeQuantity}
-              onRemoveFromCart={removeFromCart}
+              onOrderPlaced={retryProducts}
             />
           }
         >
@@ -298,6 +249,14 @@ export default function App() {
             }
           />
           <Route
+            path="orders/mine"
+            element={
+              <ProtectedRoute roles={["CLIENTE", "ADMIN"]}>
+                <MyOrdersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="403"
             element={
               <ProtectedRoute>
@@ -385,6 +344,6 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
-    </>
+    </CartProvider>
   );
 }
