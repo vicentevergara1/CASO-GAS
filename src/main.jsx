@@ -9,13 +9,16 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./app/App.jsx";
 import ErrorBoundary from "./app/ErrorBoundary.jsx";
+import { AuthProvider } from "./features/auth/context/AuthContext.jsx";
 
 const basename = import.meta.env.BASE_URL.replace(/\/+$/, "") || "/";
 
 createRoot(document.getElementById("root")).render(
   <ErrorBoundary>
     <BrowserRouter basename={basename}>
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </BrowserRouter>
   </ErrorBoundary>,
 );

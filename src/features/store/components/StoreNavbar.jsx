@@ -10,7 +10,13 @@ const LINKS = [
   ["Contacto", "/contacto"],
 ];
 
-export default function StoreNavbar({ cartCount = 0, onCartOpen, onSearch }) {
+export default function StoreNavbar({
+  cartCount = 0,
+  onCartOpen,
+  onSearch,
+  user,
+  onLogout,
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
 
@@ -78,14 +84,41 @@ export default function StoreNavbar({ cartCount = 0, onCartOpen, onSearch }) {
               <Icon name="search" />
               <span>Buscar</span>
             </button>
-            <Link
-              className="btn btn-outline-secondary"
-              to="/login"
-              onClick={closeMenu}
-            >
-              <Icon name="user" />
-              <span>Mi cuenta</span>
-            </Link>
+            {user ? (
+              <>
+                {user.role !== "CLIENTE" && (
+                  <Link
+                    className="btn btn-outline-secondary"
+                    to={user.role === "ADMIN" ? "/admin" : "/admin/pedidos"}
+                    onClick={closeMenu}
+                  >
+                    <Icon name="settings" />
+                    <span>Administración</span>
+                  </Link>
+                )}
+                <span className="app-user-name">{user.name}</span>
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary"
+                  onClick={() => {
+                    closeMenu();
+                    onLogout?.();
+                  }}
+                >
+                  <Icon name="close" />
+                  <span>Salir</span>
+                </button>
+              </>
+            ) : (
+              <Link
+                className="btn btn-outline-secondary"
+                to="/login"
+                onClick={closeMenu}
+              >
+                <Icon name="user" />
+                <span>Mi cuenta</span>
+              </Link>
+            )}
             <button
               type="button"
               className="btn btn-primary app-cart-button"

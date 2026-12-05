@@ -11,8 +11,8 @@ export default function CheckoutPage() {
         <span className="section-eyebrow">Checkout</span>
         <h1 className="section-title">Finalizar compra</h1>
         <p className="section-lead">
-          La conexión con pedidos reales y autenticación llega en la Fase 2. Por
-          ahora puedes revisar el resumen del carrito.
+          La conexión con pedidos reales llega en la Fase 3. Por ahora puedes
+          revisar el resumen del carrito.
         </p>
 
         <div className="row g-4">

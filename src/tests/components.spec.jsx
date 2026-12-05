@@ -1,8 +1,17 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import Navbar from "../features/store/components/StoreNavbar.jsx";
 import LoginSection from "../features/auth/LoginSection.jsx";
+import { AuthContext } from "../features/auth/context/AuthContext.jsx";
+import ProtectedRoute, {
+  homeForRole,
+  resolveRedirect,
+} from "../app/ProtectedRoute.jsx";
+import {
+  isAllowedEmail,
+  passwordError,
+} from "../features/auth/lib/validation.js";
 import ProductCard from "../features/store/components/ProductCard.jsx";
 import ProductCatalog from "../features/store/components/ProductCatalog.jsx";
 import Cart from "../features/cart/CartDrawer.jsx";
@@ -369,7 +378,7 @@ describe("Gas El Volcán - pruebas unitarias", () => {
     act(() => host.querySelector("#account-tab-register").click());
     act(() => {
       fill("#register-name", "Ana Pérez");
-      fill("#register-email", "ana@correo.cl");
+      fill("#register-email", "ana@gmail.com");
       fill("#register-password", "segura123");
       fill("#register-confirm", "diferente123");
     });
@@ -379,19 +388,90 @@ describe("Gas El Volcán - pruebas unitarias", () => {
     expect(host.textContent).toContain("Las contraseñas no coinciden.");
   });
 
-  it("30. El registro exitoso muestra confirmación", () => {
-    render(LoginSection, {});
+  it("30. El registro exitoso muestra confirmación", async () => {
+    render(LoginSection, {
+      onRegister: async () => ({ user: { role: "CLIENTE" } }),
+    });
     act(() => host.querySelector("#account-tab-register").click());
     act(() => {
       fill("#register-name", "Ana Pérez");
-      fill("#register-email", "ana@correo.cl");
+      fill("#register-email", "ana@gmail.com");
       fill("#register-password", "segura123");
       fill("#register-confirm", "segura123");
     });
     act(() => host.querySelector("#register-terms").click());
-    act(() =>
-      host.querySelector('#register-form button[type="submit"]').click(),
-    );
+    await act(async () => {
+      host.querySelector('#register-form button[type="submit"]').click();
+      await Promise.resolve();
+    });
     expect(host.textContent).toContain("Cuenta creada correctamente");
+  });
+
+  it("31. La validación de correo exige un dominio permitido", () => {
+    expect(isAllowedEmail("ana@gmail.com")).toBeTrue();
+    expect(isAllowedEmail("ana@duoc.cl")).toBeTrue();
+    expect(isAllowedEmail("ana@profesor.duoc.cl")).toBeTrue();
+    expect(isAllowedEmail("ana@correo.cl")).toBeFalse();
+    expect(isAllowedEmail(`${"a".repeat(95)}@gmail.com`)).toBeFalse();
+  });
+
+  it("32. La contraseña debe tener entre 4 y 10 caracteres", () => {
+    expect(passwordError("abc")).toContain("4");
+    expect(passwordError("a".repeat(11))).toContain("10");
+    expect(passwordError("abcd")).toBe("");
+    expect(passwordError("a".repeat(10))).toBe("");
+  });
+
+  it("33. Cada rol tiene una ruta de inicio y solo se aceptan rutas internas", () => {
+    expect(homeForRole("ADMIN")).toBe("/admin");
+    expect(homeForRole("VENDEDOR")).toBe("/admin/pedidos");
+    expect(homeForRole("CLIENTE")).toBe("/");
+    expect(
+      resolveRedirect({ from: { pathname: "/checkout" } }, "CLIENTE"),
+    ).toBe("/checkout");
+    expect(
+      resolveRedirect({ from: { pathname: "//evil.test" } }, "ADMIN"),
+    ).toBe("/admin");
+  });
+
+  function renderProtected({ status, role, roles = ["ADMIN"] }) {
+    root = createRoot(host);
+    act(() =>
+      root.render(
+        <MemoryRouter initialEntries={["/admin"]}>
+          <AuthContext.Provider
+            value={{ status, user: role ? { role } : null }}
+          >
+            <Routes>
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute roles={roles}>
+                    <span>zona-admin</span>
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="/login" element={<span>formulario-login</span>} />
+              <Route path="/403" element={<span>acceso-denegado</span>} />
+            </Routes>
+          </AuthContext.Provider>
+        </MemoryRouter>,
+      ),
+    );
+  }
+
+  it("34. Sin sesión, una ruta protegida redirige al login", () => {
+    renderProtected({ status: "anonymous", role: null });
+    expect(host.textContent).toContain("formulario-login");
+  });
+
+  it("35. Un rol sin permiso recibe la página 403", () => {
+    renderProtected({ status: "authenticated", role: "CLIENTE" });
+    expect(host.textContent).toContain("acceso-denegado");
+  });
+
+  it("36. Un rol permitido accede al contenido protegido", () => {
+    renderProtected({ status: "authenticated", role: "ADMIN" });
+    expect(host.textContent).toContain("zona-admin");
   });
 });

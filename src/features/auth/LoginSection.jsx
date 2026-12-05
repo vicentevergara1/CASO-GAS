@@ -1,9 +1,13 @@
 import { useState } from "react";
 import Icon from "../../shared/components/Icon.jsx";
+import {
+  isAllowedEmail,
+  PASSWORD_MAX,
+  PASSWORD_MIN,
+  passwordError,
+} from "./lib/validation.js";
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = /^[+()\d\s-]{8,}$/;
-const MIN_PASSWORD = 7;
 
 const EMPTY_LOGIN = { email: "", password: "" };
 const EMPTY_REGISTER = {
@@ -35,7 +39,11 @@ const INTRO = {
   },
 };
 
-export default function LoginSection({ initialMode = "login" }) {
+export default function LoginSection({
+  initialMode = "login",
+  onLogin,
+  onRegister,
+}) {
   const [mode, setMode] = useState(
     initialMode === "register" ? "register" : "login",
   );
@@ -43,6 +51,7 @@ export default function LoginSection({ initialMode = "login" }) {
   const [register, setRegister] = useState(EMPTY_REGISTER);
   const [ok, setOk] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const intro = INTRO[mode];
 
@@ -62,40 +71,58 @@ export default function LoginSection({ initialMode = "login" }) {
     setError("");
   }
 
-  function submitLogin(event) {
+  async function submitLogin(event) {
     event.preventDefault();
-    if (!EMAIL_PATTERN.test(login.email.trim())) {
-      setError("Ingresa un correo electrónico válido.");
+    const email = login.email.trim().toLowerCase();
+
+    if (!isAllowedEmail(email)) {
+      setError("Ingresa un correo @duoc.cl, @profesor.duoc.cl o @gmail.com.");
       return;
     }
-    if (login.password.length < MIN_PASSWORD) {
-      setError(`La contraseña debe tener al menos ${MIN_PASSWORD} caracteres.`);
+    const invalidPassword = passwordError(login.password);
+    if (invalidPassword) {
+      setError(invalidPassword);
       return;
     }
+    if (!onLogin) {
+      setError("El inicio de sesión no está disponible en este modo.");
+      return;
+    }
+
     setError("");
-    setOk("Sesión iniciada correctamente. Bienvenido de vuelta.");
+    setOk("");
+    setSubmitting(true);
+    try {
+      await onLogin({ email, password: login.password });
+      setOk("Sesión iniciada correctamente. Bienvenido de vuelta.");
+    } catch (reason) {
+      setError(reason?.message || "No se pudo iniciar sesión.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
-  function submitRegister(event) {
+  async function submitRegister(event) {
     event.preventDefault();
     const name = register.name.trim();
-    const email = register.email.trim();
+    const email = register.email.trim().toLowerCase();
     const phone = register.phone.trim();
 
-    if (name.length < 3) {
-      setError("Ingresa tu nombre completo.");
+    if (name.length < 3 || name.length > 100) {
+      setError("Ingresa tu nombre completo (máximo 100 caracteres).");
       return;
     }
-    if (!EMAIL_PATTERN.test(email)) {
-      setError("Ingresa un correo electrónico válido.");
+    if (!isAllowedEmail(email)) {
+      setError("Ingresa un correo @duoc.cl, @profesor.duoc.cl o @gmail.com.");
       return;
     }
     if (phone && !PHONE_PATTERN.test(phone)) {
       setError("Ingresa un teléfono válido.");
       return;
     }
-    if (register.password.length < MIN_PASSWORD) {
-      setError(`La contraseña debe tener al menos ${MIN_PASSWORD} caracteres.`);
+    const invalidPassword = passwordError(register.password);
+    if (invalidPassword) {
+      setError(invalidPassword);
       return;
     }
     if (register.password !== register.confirm) {
@@ -106,11 +133,24 @@ export default function LoginSection({ initialMode = "login" }) {
       setError("Debes aceptar los términos y la política de privacidad.");
       return;
     }
+    if (!onRegister) {
+      setError("El registro no está disponible en este modo.");
+      return;
+    }
 
     setError("");
-    setOk("¡Cuenta creada correctamente! Ya puedes iniciar sesión.");
-    setLogin({ email, password: "" });
-    setRegister(EMPTY_REGISTER);
+    setOk("");
+    setSubmitting(true);
+    try {
+      await onRegister({ name, email, password: register.password });
+      setOk("¡Cuenta creada correctamente! Ya puedes iniciar sesión.");
+      setLogin({ email, password: "" });
+      setRegister(EMPTY_REGISTER);
+    } catch (reason) {
+      setError(reason?.message || "No se pudo crear la cuenta.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -200,14 +240,19 @@ export default function LoginSection({ initialMode = "login" }) {
                           id="login-email"
                           type="email"
                           required
+                          maxLength={100}
                           autoComplete="email"
                           className="form-control"
-                          placeholder="cliente@correo.cl"
+                          placeholder="cliente@gmail.com"
                           value={login.email}
                           onChange={(event) =>
                             changeLogin("email", event.target.value)
                           }
                         />
+                        <div className="form-text">
+                          Usa un correo @duoc.cl, @profesor.duoc.cl o
+                          @gmail.com.
+                        </div>
                       </div>
                       <div className="mb-3">
                         <label className="form-label" htmlFor="login-password">
@@ -217,17 +262,18 @@ export default function LoginSection({ initialMode = "login" }) {
                           id="login-password"
                           type="password"
                           required
+                          minLength={PASSWORD_MIN}
+                          maxLength={PASSWORD_MAX}
                           autoComplete="current-password"
                           className="form-control"
-                          placeholder={`Al menos ${MIN_PASSWORD} caracteres`}
+                          placeholder={`Entre ${PASSWORD_MIN} y ${PASSWORD_MAX} caracteres`}
                           value={login.password}
                           onChange={(event) =>
                             changeLogin("password", event.target.value)
                           }
                         />
                         <div className="form-text">
-                          Usa una contraseña segura de al menos {MIN_PASSWORD}{" "}
-                          caracteres.
+                          Entre {PASSWORD_MIN} y {PASSWORD_MAX} caracteres.
                         </div>
                       </div>
                       {error && (
@@ -235,9 +281,13 @@ export default function LoginSection({ initialMode = "login" }) {
                           {error}
                         </div>
                       )}
-                      <button type="submit" className="btn btn-primary w-100">
+                      <button
+                        type="submit"
+                        className="btn btn-primary w-100"
+                        disabled={submitting}
+                      >
                         <Icon name="user" />
-                        Ingresar
+                        {submitting ? "Ingresando..." : "Ingresar"}
                       </button>
                       <p className="account-switch">
                         ¿No tienes cuenta?{" "}
@@ -264,6 +314,7 @@ export default function LoginSection({ initialMode = "login" }) {
                           id="register-name"
                           type="text"
                           required
+                          maxLength={100}
                           autoComplete="name"
                           className="form-control"
                           placeholder="Ej: Juan Pérez"
@@ -281,14 +332,19 @@ export default function LoginSection({ initialMode = "login" }) {
                           id="register-email"
                           type="email"
                           required
+                          maxLength={100}
                           autoComplete="email"
                           className="form-control"
-                          placeholder="cliente@correo.cl"
+                          placeholder="cliente@gmail.com"
                           value={register.email}
                           onChange={(event) =>
                             changeRegister("email", event.target.value)
                           }
                         />
+                        <div className="form-text">
+                          Usa un correo @duoc.cl, @profesor.duoc.cl o
+                          @gmail.com.
+                        </div>
                       </div>
                       <div className="mb-3">
                         <label className="form-label" htmlFor="register-phone">
@@ -318,14 +374,19 @@ export default function LoginSection({ initialMode = "login" }) {
                           id="register-password"
                           type="password"
                           required
+                          minLength={PASSWORD_MIN}
+                          maxLength={PASSWORD_MAX}
                           autoComplete="new-password"
                           className="form-control"
-                          placeholder={`Al menos ${MIN_PASSWORD} caracteres`}
+                          placeholder={`Entre ${PASSWORD_MIN} y ${PASSWORD_MAX} caracteres`}
                           value={register.password}
                           onChange={(event) =>
                             changeRegister("password", event.target.value)
                           }
                         />
+                        <div className="form-text">
+                          Entre {PASSWORD_MIN} y {PASSWORD_MAX} caracteres.
+                        </div>
                       </div>
                       <div className="mb-3">
                         <label
@@ -338,6 +399,8 @@ export default function LoginSection({ initialMode = "login" }) {
                           id="register-confirm"
                           type="password"
                           required
+                          minLength={PASSWORD_MIN}
+                          maxLength={PASSWORD_MAX}
                           autoComplete="new-password"
                           className="form-control"
                           placeholder="Repite tu contraseña"
@@ -369,9 +432,13 @@ export default function LoginSection({ initialMode = "login" }) {
                           {error}
                         </div>
                       )}
-                      <button type="submit" className="btn btn-primary w-100">
+                      <button
+                        type="submit"
+                        className="btn btn-primary w-100"
+                        disabled={submitting}
+                      >
                         <Icon name="user" />
-                        Crear cuenta
+                        {submitting ? "Creando cuenta..." : "Crear cuenta"}
                       </button>
                       <p className="account-switch">
                         ¿Ya tienes cuenta?{" "}

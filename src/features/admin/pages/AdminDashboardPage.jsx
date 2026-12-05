@@ -42,8 +42,8 @@ export default function AdminDashboardPage() {
       </div>
 
       <div className="alert alert-info mt-4" role="note">
-        La autenticación real y la protección por roles se implementan en la
-        Fase 2.
+        La autenticación y la protección por roles ya están activas. La gestión
+        real de usuarios y pedidos se conectará en fases posteriores.
       </div>
     </div>
   );

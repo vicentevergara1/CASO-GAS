@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Route, Routes } from "react-router-dom";
+import ProtectedRoute, { AnonymousRoute } from "./ProtectedRoute.jsx";
 import {
   createProduct,
   deleteProduct,
@@ -256,49 +257,131 @@ export default function App() {
               </InfoPage>
             }
           />
-          <Route path="login" element={<AccountPage mode="login" />} />
-          <Route path="registro" element={<AccountPage mode="register" />} />
-          <Route path="checkout" element={<CheckoutPage />} />
-          <Route path="checkout/exito" element={<CheckoutSuccessPage />} />
-          <Route path="checkout/error" element={<CheckoutErrorPage />} />
-          <Route path="403" element={<ForbiddenPage />} />
+          <Route
+            path="login"
+            element={
+              <AnonymousRoute>
+                <AccountPage mode="login" />
+              </AnonymousRoute>
+            }
+          />
+          <Route
+            path="registro"
+            element={
+              <AnonymousRoute>
+                <AccountPage mode="register" />
+              </AnonymousRoute>
+            }
+          />
+          <Route
+            path="checkout"
+            element={
+              <ProtectedRoute roles={["CLIENTE", "ADMIN"]}>
+                <CheckoutPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="checkout/exito"
+            element={
+              <ProtectedRoute roles={["CLIENTE", "ADMIN"]}>
+                <CheckoutSuccessPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="checkout/error"
+            element={
+              <ProtectedRoute roles={["CLIENTE", "ADMIN"]}>
+                <CheckoutErrorPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="403"
+            element={
+              <ProtectedRoute>
+                <ForbiddenPage />
+              </ProtectedRoute>
+            }
+          />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
 
-        <Route path="admin" element={<AdminLayout />}>
-          <Route index element={withSuspense(<AdminDashboardPage />)} />
+        <Route
+          path="admin"
+          element={
+            <ProtectedRoute roles={["ADMIN", "VENDEDOR"]}>
+              <AdminLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route
+            index
+            element={
+              <ProtectedRoute roles={["ADMIN"]}>
+                {withSuspense(<AdminDashboardPage />)}
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="productos"
-            element={withSuspense(
-              <AdminProductsPage
-                products={products}
-                onSave={saveProduct}
-                onDelete={removeProduct}
-              />,
-            )}
+            element={
+              <ProtectedRoute roles={["ADMIN"]}>
+                {withSuspense(
+                  <AdminProductsPage
+                    products={products}
+                    onSave={saveProduct}
+                    onDelete={removeProduct}
+                  />,
+                )}
+              </ProtectedRoute>
+            }
           />
           <Route
             path="productos/nuevo"
-            element={withSuspense(
-              <AdminProductsPage
-                products={products}
-                onSave={saveProduct}
-                onDelete={removeProduct}
-              />,
-            )}
+            element={
+              <ProtectedRoute roles={["ADMIN"]}>
+                {withSuspense(
+                  <AdminProductsPage
+                    products={products}
+                    onSave={saveProduct}
+                    onDelete={removeProduct}
+                  />,
+                )}
+              </ProtectedRoute>
+            }
           />
           <Route
             path="productos/:id/editar"
-            element={withSuspense(
-              <AdminProductsPage
-                products={products}
-                onSave={saveProduct}
-                onDelete={removeProduct}
-              />,
-            )}
+            element={
+              <ProtectedRoute roles={["ADMIN"]}>
+                {withSuspense(
+                  <AdminProductsPage
+                    products={products}
+                    onSave={saveProduct}
+                    onDelete={removeProduct}
+                  />,
+                )}
+              </ProtectedRoute>
+            }
           />
-          <Route path="usuarios" element={withSuspense(<AdminUsersPage />)} />
-          <Route path="pedidos" element={withSuspense(<AdminOrdersPage />)} />
+          <Route
+            path="usuarios"
+            element={
+              <ProtectedRoute roles={["ADMIN"]}>
+                {withSuspense(<AdminUsersPage />)}
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="pedidos"
+            element={
+              <ProtectedRoute roles={["ADMIN", "VENDEDOR"]}>
+                {withSuspense(<AdminOrdersPage />)}
+              </ProtectedRoute>
+            }
+          />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

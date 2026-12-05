@@ -355,6 +355,11 @@
   gap: 0.4rem;
 }
 
+.admin-user-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
 @media (max-width: 767.98px) {
   .admin-topbar-inner {
     flex-wrap: wrap;
