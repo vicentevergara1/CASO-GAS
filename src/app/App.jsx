@@ -1,14 +1,14 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Route, Routes } from "react-router-dom";
 import ProtectedRoute, { AnonymousRoute } from "./ProtectedRoute.jsx";
+import { readProducts } from "../data/products.js";
 import {
   createProduct,
   deleteProduct,
-  readProducts,
-  saveProducts,
+  listProducts,
+  productsMode,
   updateProduct,
-} from "../data/products.js";
-import { listProducts, productsMode } from "../services/products.service.js";
+} from "../services/products.service.js";
 import { CartProvider } from "../features/cart/context/CartContext.jsx";
 import ScrollToTop from "./ScrollToTop.jsx";
 import StoreLayout from "./layouts/StoreLayout.jsx";
@@ -83,21 +83,16 @@ export default function App() {
     };
   }, [requestKey]);
 
-  const saveProduct = (fields, id) => {
-    if (productsMode === "real") {
-      throw new Error(
-        "El catálogo real es de solo lectura en esta fase. La edición se conectará al backend en la Fase 4.",
-      );
-    }
-    const next = id
-      ? updateProduct(products, id, fields)
-      : createProduct(products, fields);
-    if (!saveProducts(next)) {
-      throw new Error(
-        "No hay espacio disponible para guardar la foto en este navegador. Intenta con otra imagen.",
-      );
-    }
-    setProducts(next);
+  const saveProduct = async (fields, id) => {
+    const saved = id
+      ? await updateProduct(id, fields)
+      : await createProduct(fields);
+    setProducts((current) =>
+      id
+        ? current.map((product) => (product.id === id ? saved : product))
+        : [...current, saved],
+    );
+    return saved;
   };
 
   const retryProducts = () => {
@@ -106,17 +101,9 @@ export default function App() {
     setRequestKey((key) => key + 1);
   };
 
-  const removeProduct = (id) => {
-    if (productsMode === "real") {
-      throw new Error(
-        "El catálogo real es de solo lectura en esta fase. La eliminación se conectará al backend en la Fase 4.",
-      );
-    }
-    const next = deleteProduct(products, id);
-    if (!saveProducts(next)) {
-      throw new Error("No se pudo guardar el cambio en este navegador.");
-    }
-    setProducts(next);
+  const removeProduct = async (id) => {
+    await deleteProduct(id);
+    setProducts((current) => current.filter((product) => product.id !== id));
   };
 
   return (

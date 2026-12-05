@@ -65,6 +65,17 @@ src/
 - `/orders/mine` lista los pedidos del usuario autenticado.
 - En modo `mock`, el adaptador de pedidos guarda el pedido y descuenta stock en `localStorage`; en modo `real` usa la API.
 
+## Administración de productos y usuarios
+
+- `products.service.js` expone listado, detalle, alta, edición y eliminación; selecciona el adaptador `real` o `mock` según `VITE_API_MODE`.
+- En modo `real`, el formulario usa `POST /api/v1/products`, `PUT /api/v1/products/{id}` y `DELETE /api/v1/products/{id}` con sesión `ADMIN`.
+- En modo `mock`, el CRUD se guarda en `localStorage` con las mismas validaciones y límites de stock.
+- `AdminPage` valida nombre, categoría, precio, stock, descripción e imagen; muestra un error por campo y conserva el formulario si la API falla.
+- El precio es entero en modo `real` porque el backend actual usa `Integer`; en `mock` se aceptan decimales.
+- La eliminación usa un diálogo propio con `useDialog` y no `window.confirm`.
+- `AdminProductList` muestra una tabla responsiva con búsqueda, paginación de 8 filas y acciones de editar y eliminar.
+- `AdminUsersPage` consulta `GET /api/v1/admin/users` y muestra nombre, correo y rol en modo solo lectura. El backend aún no expone el CRUD completo de usuarios.
+
 ## Interfaz y accesibilidad
 
 - Los botones y controles comparten estilos en `src/shared/styles/base.css`: primario, secundario, peligro, enlace, deshabilitado y foco visible.
@@ -82,7 +93,7 @@ src/
 - En `VITE_API_MODE=real`, el catálogo, la sesión y los pedidos se obtienen del backend y el catálogo no se persiste.
 - En `VITE_API_MODE=mock` no hay autenticación: las rutas protegidas redirigen a `/login` y el formulario indica que se necesita el modo real.
 - La protección de rutas es una defensa de interfaz. La autorización efectiva la aplica el backend en cada endpoint.
-- El CRUD de usuarios, el cambio de estado de pedidos y el contacto por API siguen pendientes.
+- El listado de usuarios es de solo lectura; el CRUD completo, el cambio de estado de pedidos y el contacto por API siguen pendientes.
 - El checkout no procesa pagos reales ni solicita datos de tarjeta.
 - Los datos locales y los pedidos mock no se comparten entre navegadores, dispositivos ni visitantes del sitio.
 
@@ -95,6 +106,8 @@ src/
 - `npm run lint`: correcto, sin errores ni warnings.
 - `npm run format:check`: correcto.
 - `npm run build`: compilación de producción correcta, con chunks lazy y `dist/404.html`.
-- `npm run test:evaluacion`: 38 pruebas unitarias aprobadas.
-- Cobertura: 39.65% statements, 29.54% branches, 46.56% functions y 39.54% lines.
+- `npm run test:evaluacion`: 41 pruebas unitarias aprobadas.
+- Cobertura: 39.85% statements, 29.93% branches, 46.48% functions y 39.74% lines.
 - Verificación manual con backend real: login por rol, refresh al recargar, logout, rutas protegidas, creación de pedido, descuento de stock, carrito vacío y pedido visible en `/orders/mine`.
+- Verificación manual de Fase 4 con backend real: creación, edición, aparición en el catálogo y eliminación de un producto; listado de usuarios de solo lectura; un `CLIENTE` que intenta abrir `/admin` termina en `/403`.
+- El producto de prueba y el usuario temporal se eliminaron al cerrar la verificación; el catálogo volvió a 14 productos.

@@ -36,6 +36,9 @@ import {
   updateProduct,
 } from "../data/products.js";
 import Admin from "../features/admin/AdminPage.jsx";
+import AdminConfirmDialog from "../features/admin/components/AdminConfirmDialog.jsx";
+import AdminProductList from "../features/admin/components/AdminProductList.jsx";
+import { validateProductForm } from "../features/admin/lib/productValidation.js";
 import {
   isUploadedImage,
   prepareProductImage,
@@ -551,5 +554,60 @@ describe("Gas El Volcán - pruebas unitarias", () => {
         { storage: store },
       ),
     ).toBeRejectedWithError(/Stock insuficiente/);
+  });
+
+  it("39. La validación de producto exige precio entero en modo real", () => {
+    const form = {
+      name: "Producto de prueba",
+      category: "Cilindros",
+      price: "15000.50",
+      stock: "3",
+      image: "5kg.png",
+      description: "Producto para validar el formulario administrativo.",
+    };
+
+    const realErrors = validateProductForm(form, { integerPrice: true });
+    expect(realErrors.price).toContain("precios enteros");
+
+    const mockErrors = validateProductForm(form, { integerPrice: false });
+    expect(mockErrors.price).toBeUndefined();
+    expect(mockErrors.stock).toBeUndefined();
+  });
+
+  it("40. El listado administrativo pagina los productos", () => {
+    const many = Array.from({ length: 10 }, (_, index) => ({
+      ...PRODUCTS[0],
+      id: `qa-${index}`,
+      name: `Producto ${index + 1}`,
+      stock: 1,
+    }));
+
+    render(AdminProductList, {
+      products: many,
+      items: many,
+      filter: "",
+      onFilterChange: () => {},
+      onClearFilter: () => {},
+      onEdit: () => {},
+      onRemove: () => {},
+    });
+
+    expect(host.querySelectorAll("tbody tr").length).toBe(8);
+    act(() => host.querySelector("#admin-next-page").click());
+    expect(host.querySelectorAll("tbody tr").length).toBe(2);
+    expect(host.textContent).toContain("Página 2 de 2");
+  });
+
+  it("41. El diálogo de confirmación ejecuta la eliminación", () => {
+    const onConfirm = jasmine.createSpy("onConfirm");
+    render(AdminConfirmDialog, {
+      title: "Eliminar producto",
+      message: "¿Eliminar el producto de prueba?",
+      onCancel: () => {},
+      onConfirm,
+    });
+
+    act(() => host.querySelector(".btn-danger").click());
+    expect(onConfirm).toHaveBeenCalled();
   });
 });

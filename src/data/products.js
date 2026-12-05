@@ -226,16 +226,22 @@ function fieldsForProduct(fields) {
   const category = String(fields.category ?? "");
   const image = String(fields.image ?? "");
   const price = Number(fields.price);
+  const stock =
+    fields.stock === undefined || fields.stock === null || fields.stock === ""
+      ? 100
+      : Number(fields.stock);
   if (
     !name ||
     !description ||
     !categoryAnchors[category] ||
     !image ||
-    !Number.isSafeInteger(price) ||
-    price <= 0
+    !Number.isFinite(price) ||
+    price <= 0 ||
+    !Number.isInteger(stock) ||
+    stock < 0
   ) {
     throw new Error(
-      "Completa nombre, categoría, precio válido, imagen y descripción.",
+      "Completa nombre, categoría, precio válido, stock, imagen y descripción.",
     );
   }
   return {
@@ -245,6 +251,7 @@ function fieldsForProduct(fields) {
     categoryAnchor: categoryAnchors[category],
     image,
     price,
+    stock,
     featured: Boolean(fields.featured),
   };
 }

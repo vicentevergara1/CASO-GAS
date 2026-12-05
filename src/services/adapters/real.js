@@ -10,3 +10,40 @@ export async function getProduct(id, { signal } = {}) {
   const data = await request(`/products/${encodeURIComponent(id)}`, { signal });
   return normalizeProduct(data);
 }
+
+function productPayload(fields) {
+  return {
+    name: String(fields.name ?? "").trim(),
+    category: String(fields.category ?? ""),
+    price: Number(fields.price),
+    stock: Number(fields.stock),
+    image: String(fields.image ?? ""),
+    description: String(fields.description ?? "").trim(),
+    featured: Boolean(fields.featured),
+  };
+}
+
+export async function createProduct(fields, { signal } = {}) {
+  const data = await request("/products", {
+    method: "POST",
+    body: productPayload(fields),
+    signal,
+  });
+  return normalizeProduct(data);
+}
+
+export async function updateProduct(id, fields, { signal } = {}) {
+  const data = await request(`/products/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    body: productPayload(fields),
+    signal,
+  });
+  return normalizeProduct(data);
+}
+
+export async function deleteProduct(id, { signal } = {}) {
+  await request(`/products/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    signal,
+  });
+}

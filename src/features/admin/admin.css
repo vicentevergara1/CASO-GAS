@@ -373,3 +373,94 @@
     padding-bottom: 0.35rem;
   }
 }
+
+.admin-table-wrap {
+  overflow-x: auto;
+}
+
+.admin-table {
+  min-width: 720px;
+}
+
+.admin-table th {
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-table td {
+  vertical-align: middle;
+}
+
+.admin-product-cell {
+  align-items: center;
+  display: flex;
+  gap: 0.65rem;
+  min-width: 180px;
+}
+
+.admin-product-cell img {
+  background: var(--surface-muted);
+  border-radius: 0.6rem;
+  height: 44px;
+  object-fit: contain;
+  width: 44px;
+}
+
+.admin-table .btn {
+  white-space: nowrap;
+}
+
+.admin-pagination {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: space-between;
+  padding-top: 0.85rem;
+}
+
+.admin-pagination p {
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.admin-confirm-overlay {
+  align-items: center;
+  background: rgb(15 23 42 / 55%);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 1rem;
+  position: fixed;
+  z-index: 1080;
+}
+
+.admin-confirm {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  max-width: 28rem;
+  padding: 1.5rem;
+  width: 100%;
+}
+
+.admin-confirm h2 {
+  font-size: 1.15rem;
+  margin-bottom: 0.5rem;
+}
+
+.admin-confirm p {
+  color: var(--ink-muted);
+  margin-bottom: 1.25rem;
+}
+
+.admin-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}

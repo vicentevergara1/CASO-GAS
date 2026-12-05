@@ -1,13 +1,17 @@
 import { useRef, useState } from "react";
 import { prepareProductImage } from "../../data/productImages.js";
 import { normalizeText } from "../../services/format.js";
+import { productsMode } from "../../services/products.service.js";
+import AdminConfirmDialog from "./components/AdminConfirmDialog.jsx";
 import AdminProductForm from "./components/AdminProductForm.jsx";
 import AdminProductList from "./components/AdminProductList.jsx";
+import { hasErrors, validateProductForm } from "./lib/productValidation.js";
 
 const BLANK_PRODUCT = {
   name: "",
   category: "Cilindros",
   price: "",
+  stock: "100",
   image: "5kg.png",
   description: "",
   featured: false,
@@ -18,6 +22,7 @@ function formFromProduct(product) {
     name: product.name,
     category: product.category,
     price: String(product.price),
+    stock: String(product.stock ?? 100),
     image: product.image,
     description: product.description,
     featured: product.featured,
@@ -39,8 +44,12 @@ export default function AdminPage({
   );
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
   const [filter, setFilter] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const uploadRequest = useRef(0);
   const photoInput = useRef(null);
 
@@ -54,6 +63,7 @@ export default function AdminPage({
     if (photoInput.current) photoInput.current.value = "";
     setEditingId(null);
     setForm({ ...BLANK_PRODUCT });
+    setFieldErrors({});
   }
 
   function edit(product) {
@@ -64,6 +74,7 @@ export default function AdminPage({
     setForm(formFromProduct(product));
     setMessage("");
     setError("");
+    setFieldErrors({});
     window.setTimeout(() => {
       document
         .getElementById("admin-form")
@@ -71,57 +82,89 @@ export default function AdminPage({
     }, 0);
   }
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
+    const errors = validateProductForm(form, {
+      integerPrice: productsMode === "real",
+    });
+    setFieldErrors(errors);
+
+    if (hasErrors(errors)) {
+      setError("Revisa los campos marcados antes de guardar.");
+      setMessage("");
+      return;
+    }
+
+    setSaving(true);
+    setError("");
     try {
-      onSave(form, editingId);
+      await onSave(form, editingId);
       setMessage(
         editingId
           ? "Producto actualizado correctamente."
           : "Producto agregado al catálogo.",
       );
-      setError("");
       reset();
     } catch (reason) {
-      setError(reason.message);
+      setError(reason?.message || "No se pudo guardar el producto.");
       setMessage("");
+    } finally {
+      setSaving(false);
     }
   }
 
   function remove(product) {
-    if (!window.confirm(`¿Eliminar ${product.name} del catálogo?`)) return;
+    setPendingDelete(product);
+  }
+
+  async function confirmRemove() {
+    if (!pendingDelete) return;
+    const product = pendingDelete;
+    setDeleting(true);
+    setError("");
     try {
-      onDelete(product.id);
+      await onDelete(product.id);
       if (editingId === product.id) reset();
       setMessage("Producto eliminado del catálogo.");
-      setError("");
+      setPendingDelete(null);
     } catch (reason) {
-      setError(reason.message);
+      setError(reason?.message || "No se pudo eliminar el producto.");
       setMessage("");
+      setPendingDelete(null);
+    } finally {
+      setDeleting(false);
     }
   }
 
   async function uploadPhoto(event) {
     const file = event.target.files?.[0];
     if (!file) return;
-    const request = ++uploadRequest.current;
+
+    const requestId = uploadRequest.current + 1;
+    uploadRequest.current = requestId;
     setUploading(true);
     setError("");
-    setMessage("");
+
     try {
       const image = await prepareProductImage(file);
-      if (request !== uploadRequest.current) return;
+      if (uploadRequest.current !== requestId) return;
       setForm((current) => ({ ...current, image }));
+      setFieldErrors((current) => ({ ...current, image: "" }));
     } catch (reason) {
-      if (request === uploadRequest.current) setError(reason.message);
+      if (uploadRequest.current === requestId) {
+        setError(reason?.message || "No se pudo procesar la imagen.");
+      }
     } finally {
-      if (request === uploadRequest.current) setUploading(false);
-      if (photoInput.current) photoInput.current.value = "";
+      if (uploadRequest.current === requestId) {
+        setUploading(false);
+        if (photoInput.current) photoInput.current.value = "";
+      }
     }
   }
 
   function change(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
+    setFieldErrors((current) => ({ ...current, [field]: "" }));
     setError("");
   }
 
@@ -137,7 +180,7 @@ export default function AdminPage({
         <div>
           <span className="section-eyebrow">Catálogo</span>
           <h1>Administración del catálogo</h1>
-          <p>Crea, consulta, edita y elimina productos de la tienda.</p>
+          <p>Crea, edita y elimina los productos que ve la tienda.</p>
         </div>
       </div>
 
@@ -158,6 +201,9 @@ export default function AdminPage({
             form={form}
             editingId={editingId}
             uploading={uploading}
+            saving={saving}
+            errors={fieldErrors}
+            integerPrice={productsMode === "real"}
             photoInput={photoInput}
             onChange={change}
             onImageChange={changeImage}
@@ -178,6 +224,16 @@ export default function AdminPage({
           />
         </div>
       </div>
+
+      {pendingDelete && (
+        <AdminConfirmDialog
+          title="Eliminar producto"
+          message={`¿Eliminar ${pendingDelete.name} del catálogo? Esta acción no se puede deshacer.`}
+          busy={deleting}
+          onCancel={() => setPendingDelete(null)}
+          onConfirm={confirmRemove}
+        />
+      )}
     </div>
   );
 }

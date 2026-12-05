@@ -1,6 +1,9 @@
+import { useState } from "react";
 import { productImageSource } from "../../../data/productImages.js";
 import { formatCLP } from "../../../services/format.js";
 import Icon from "../../../shared/components/Icon.jsx";
+
+const PAGE_SIZE = 8;
 
 export default function AdminProductList({
   products,
@@ -11,6 +14,22 @@ export default function AdminProductList({
   onEdit,
   onRemove,
 }) {
+  const [page, setPage] = useState(1);
+  const pageCount = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const pageItems = items.slice(start, start + PAGE_SIZE);
+
+  const changeFilter = (value) => {
+    setPage(1);
+    onFilterChange(value);
+  };
+
+  const clearFilter = () => {
+    setPage(1);
+    onClearFilter();
+  };
+
   return (
     <section
       className="card admin-card admin-list-card"
@@ -34,7 +53,7 @@ export default function AdminProductList({
                 className="form-control"
                 placeholder="Buscar producto..."
                 value={filter}
-                onChange={(event) => onFilterChange(event.target.value)}
+                onChange={(event) => changeFilter(event.target.value)}
               />
             </div>
           </div>
@@ -52,49 +71,101 @@ export default function AdminProductList({
               <button
                 type="button"
                 className="btn btn-sm btn-outline-primary"
-                onClick={onClearFilter}
+                onClick={clearFilter}
               >
                 Limpiar búsqueda
               </button>
             )}
           </div>
         ) : (
-          <div className="admin-list">
-            {items.map((product) => (
-              <article key={product.id} className="admin-list-item">
-                <img src={productImageSource(product.image)} alt="" />
-                <div className="admin-list-info">
-                  <strong>{product.name}</strong>
-                  <span>
-                    {product.category} · {formatCLP(product.price)}
-                  </span>
-                  {product.featured && (
-                    <span className="badge text-bg-info align-self-start mt-1">
-                      Destacado
-                    </span>
-                  )}
-                </div>
-                <div className="admin-list-actions">
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline-primary"
-                    onClick={() => onEdit(product)}
-                  >
-                    <Icon name="edit" size={16} />
-                    Editar
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline-danger"
-                    onClick={() => onRemove(product)}
-                  >
-                    <Icon name="trash" size={16} />
-                    Eliminar
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
+          <>
+            <div className="admin-table-wrap">
+              <table className="table admin-table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th scope="col">Producto</th>
+                    <th scope="col">Categoría</th>
+                    <th scope="col">Precio</th>
+                    <th scope="col">Stock</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col" className="text-end">
+                      Acciones
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pageItems.map((product) => (
+                    <tr key={product.id} className="admin-list-item">
+                      <td>
+                        <div className="admin-product-cell">
+                          <img src={productImageSource(product.image)} alt="" />
+                          <strong>{product.name}</strong>
+                        </div>
+                      </td>
+                      <td>{product.category}</td>
+                      <td>{formatCLP(product.price)}</td>
+                      <td>{product.stock ?? 100}</td>
+                      <td>
+                        {product.featured ? (
+                          <span className="badge text-bg-info">Destacado</span>
+                        ) : (
+                          <span className="text-secondary">Normal</span>
+                        )}
+                      </td>
+                      <td>
+                        <div className="admin-table-actions">
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-primary"
+                            onClick={() => onEdit(product)}
+                          >
+                            <Icon name="edit" size={16} />
+                            Editar
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-danger"
+                            onClick={() => onRemove(product)}
+                          >
+                            <Icon name="trash" size={16} />
+                            Eliminar
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="admin-pagination">
+              <span className="text-secondary" aria-live="polite">
+                Página {currentPage} de {pageCount} · {items.length} productos
+              </span>
+              <div className="d-flex gap-2">
+                <button
+                  id="admin-prev-page"
+                  type="button"
+                  className="btn btn-sm btn-outline-secondary"
+                  disabled={currentPage === 1}
+                  onClick={() => setPage((value) => Math.max(1, value - 1))}
+                >
+                  Anterior
+                </button>
+                <button
+                  id="admin-next-page"
+                  type="button"
+                  className="btn btn-sm btn-outline-secondary"
+                  disabled={currentPage === pageCount}
+                  onClick={() =>
+                    setPage((value) => Math.min(pageCount, value + 1))
+                  }
+                >
+                  Siguiente
+                </button>
+              </div>
+            </div>
+          </>
         )}
       </div>
     </section>

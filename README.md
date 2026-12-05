@@ -4,7 +4,7 @@ Proyecto de la asignatura **DSY1104 – Desarrollo Fullstack II** (Examen Final 
 
 Tienda online para la distribuidora de gas *Gas El Volcán*, implementada como SPA con **React 18 + Vite 5**, navegación con **React Router 6**, diseño responsivo con **Bootstrap 5** y pruebas unitarias con **Jasmine + Karma**.
 
-> **Estado actual:** SPA con rutas reales, catálogo conectable al backend, autenticación JWT, refresh de sesión, protección de rutas por rol y checkout con pedidos reales. En `VITE_API_MODE=real` usa el backend Spring Boot; en `mock` el catálogo, el carrito y los pedidos simulados siguen en `localStorage`, pero el login no está disponible. El CRUD de productos y usuarios contra la API llega en fases posteriores.
+> **Estado actual:** SPA con rutas reales, catálogo conectable al backend, autenticación JWT, refresh de sesión, protección de rutas por rol, checkout con pedidos reales y administración de productos contra la API. En `VITE_API_MODE=real` usa el backend Spring Boot; en `mock` el catálogo, el carrito y los pedidos simulados siguen en `localStorage`, pero el login no está disponible. El listado de usuarios es de solo lectura hasta que el backend exponga su CRUD completo.
 
 ## Integrantes
 
@@ -49,8 +49,10 @@ No hay TypeScript, axios ni Testing Library instalados. Los tipos compartidos se
 - Sesión con access token en memoria y refresh en cookie `HttpOnly`; al recargar, la sesión se recupera mediante `POST /auth/refresh`.
 - Rutas protegidas por rol: cliente para checkout, administrador para productos y usuarios, y administrador o vendedor para pedidos.
 - Menú de tienda y administración adaptado al rol, con cierre de sesión.
-- Administración de productos con creación, lectura, edición y eliminación sobre datos locales.
-- Selección de fotografías existentes o carga de imágenes JPG, PNG y WEBP, con vista previa, compresión y persistencia local.
+- Administración de productos con creación, lectura, edición y eliminación contra la API en modo `real`, o contra `localStorage` en modo `mock`.
+- Formulario administrativo con validación por campo, control de stock, confirmación propia antes de eliminar y tabla responsiva con búsqueda y paginación.
+- Listado de usuarios en modo solo lectura desde `GET /api/v1/admin/users`.
+- Selección de fotografías existentes o carga de imágenes JPG, PNG y WEBP, con vista previa y compresión; en `mock` se guardan en `localStorage` y en `real` se envían a la API.
 - Persistencia del catálogo mock y del carrito mediante `localStorage`.
 - Accesibilidad básica en diálogos: cierre con Escape, bloqueo del scroll y contención de foco.
 - Páginas `404` y `403`, `ScrollToTop` y `ErrorBoundary`.
@@ -60,7 +62,8 @@ No hay TypeScript, axios ni Testing Library instalados. Los tipos compartidos se
 - El catálogo usa `mock` por defecto. `real` requiere el backend Spring Boot en ejecución; no se verificó contra un backend desplegado en esta entrega.
 - En modo `mock` no hay sesión: las rutas protegidas redirigen a `/login` y el formulario informa que el acceso necesita `VITE_API_MODE=real`. Para probar autenticación y roles hay que usar el backend.
 - La protección de rutas es una defensa de interfaz. La autorización real la aplica el backend en cada endpoint; no se debe confiar solo en ocultar botones o rutas.
-- En modo `real`, el CRUD de productos está deshabilitado con un mensaje: la escritura contra el backend llega en la Fase 4.
+- En modo `real`, el precio del producto debe ser entero porque el backend actual tipifica `price` como `Integer`. Los precios decimales quedan disponibles en `mock` hasta que se implemente `BigDecimal` en el backend.
+- El listado de usuarios es de solo lectura: el backend todavía no expone creación, edición ni eliminación de usuarios.
 - El checkout no procesa pagos reales ni solicita datos de tarjeta. El método `card` solo registra la intención y el pago se coordina fuera del sitio.
 - En modo `mock`, los pedidos se guardan en `localStorage` y el stock se descuenta localmente; no se comparten entre dispositivos ni usuarios.
 - En modo `real`, el stock y los pedidos son responsabilidad del backend; la interfaz solo refleja la respuesta de la API.
@@ -82,10 +85,11 @@ No hay TypeScript, axios ni Testing Library instalados. Los tipos compartidos se
 | `/checkout`, `/checkout/exito`, `/checkout/error` | Checkout con pedido real; requiere rol `CLIENTE` o `ADMIN`. |
 | `/orders/mine` | Historial de pedidos del usuario autenticado. |
 | `/admin` | Panel de administración; requiere rol `ADMIN` o `VENDEDOR`. |
-| `/admin/productos` | CRUD local de productos. |
+| `/admin/productos` | CRUD de productos contra la API en `real` o local en `mock`. |
 | `/admin/productos/nuevo` | Alta de producto. |
 | `/admin/productos/:id/editar` | Edición de producto. |
-| `/admin/usuarios` y `/admin/pedidos` | Secciones provisionales. |
+| `/admin/usuarios` | Listado de usuarios en modo solo lectura. |
+| `/admin/pedidos` | Sección provisional de pedidos. |
 | `/403` | Acceso denegado. |
 | `*` | Página no encontrada. |
 
@@ -162,6 +166,7 @@ CASO-GAS/
 │   │   ├── api.js
 │   │   ├── format.js
 │   │   ├── products.service.js
+│   │   ├── users.service.js
 │   │   └── types.js           # Typedefs JSDoc del contrato v2
 │   ├── shared/
 │   │   ├── components/
@@ -190,15 +195,17 @@ CASO-GAS/
 - `src/app/layouts/AdminLayout.jsx` compone el panel, filtra la navegación por rol y muestra el usuario y el cierre de sesión.
 - `src/app/ScrollToTop.jsx` resuelve el scroll al cambiar de ruta o al abrir un ancla.
 - `src/app/pages/` contiene `404` y `403`; las páginas de tienda y admin viven en `src/features/*/pages/`.
-- `src/services/products.service.js` elige el adaptador `mock` o `real` según `VITE_API_MODE`.
+- `src/services/products.service.js` elige el adaptador `mock` o `real` según `VITE_API_MODE` y expone listado, detalle, alta, edición y eliminación.
+- `src/services/users.service.js` selecciona el adaptador de usuarios y expone el listado de solo lectura.
 - `src/services/api.js` centraliza `fetch`, credenciales, token en memoria, timeout y errores uniformes.
-- `src/services/adapters/real.js` consume `/api/v1/products`; `mock.js` lee el catálogo local.
+- `src/services/adapters/real.js` consume `/api/v1/products`; `mock.js` lee y escribe el catálogo local.
+- `src/features/admin/lib/productValidation.js` valida el formulario y `AdminConfirmDialog` reemplaza a `window.confirm`.
 - `src/data/products.js` contiene el seed y la persistencia local (`gas-el-volcan-products-v2`, `gas-el-volcan-cart-v2`).
 - `src/data/productImages.js` valida, comprime y convierte las imágenes subidas a data URLs.
 - `src/shared/hooks/useDialog.js` centraliza el comportamiento de los diálogos.
 - Los estilos globales se importan en `src/main.jsx`; cada área conserva su CSS en `src/features/*`. No se usan CSS Modules ni Tailwind.
 
-En modo `mock`, el catálogo, el carrito y los pedidos simulados siguen en `localStorage`, pero no hay autenticación. En modo `real`, el catálogo, la sesión y los pedidos se obtienen de la API; el catálogo no se persiste y el CRUD de productos queda bloqueado hasta la Fase 4. El access token se mantiene en memoria; el refresh vive en una cookie `HttpOnly` y nunca se guarda en `localStorage`.
+En modo `mock`, el catálogo, el carrito y los pedidos simulados siguen en `localStorage`, pero no hay autenticación. En modo `real`, el catálogo, la sesión, los pedidos y el CRUD de productos se obtienen de la API; el catálogo no se persiste. El access token se mantiene en memoria; el refresh vive en una cookie `HttpOnly` y nunca se guarda en `localStorage`.
 
 ## Contrato de API y variables de entorno
 
@@ -218,18 +225,18 @@ VITE_API_URL=http://localhost:8080
 
 ## Pruebas
 
-Las 38 pruebas están definidas en `src/tests/components.spec.jsx`. Al 2026-12-04, `npm run test:evaluacion` ejecuta **38/38 correctamente**.
+Las 41 pruebas están definidas en `src/tests/components.spec.jsx`. Al 2026-12-04, `npm run test:evaluacion` ejecuta **41/41 correctamente**.
 
 La cobertura reportada actualmente es:
 
 | Métrica | Cobertura |
 |---|---|
-| Statements | 39.65% |
-| Branches | 29.54% |
-| Functions | 46.56% |
-| Lines | 39.54% |
+| Statements | 39.85% |
+| Branches | 29.93% |
+| Functions | 46.48% |
+| Lines | 39.74% |
 
-Las pruebas 31 a 36 cubren dominios de correo, rango de contraseña, redirección por rol y los tres estados de `ProtectedRoute`. Las pruebas 37 y 38 cubren el total centralizado del carrito y el pedido mock con descuento de stock y error por stock insuficiente.
+Las pruebas 31 a 36 cubren dominios de correo, rango de contraseña, redirección por rol y los tres estados de `ProtectedRoute`. Las pruebas 37 y 38 cubren el total centralizado del carrito y el pedido mock con descuento de stock y error por stock insuficiente. Las pruebas 39 a 41 cubren la validación de precio entero, la paginación administrativa y el diálogo de confirmación.
 
 El reporte HTML se genera en `coverage/html/`. El script `scripts/preparar-pruebas.mjs` empaqueta **solo** `src/tests/components.spec.jsx`; un archivo de pruebas nuevo debe importarse allí o modificar el script.
 
@@ -256,6 +263,6 @@ El workflow `.github/workflows/deploy.yml` se ejecuta al hacer push a `main`:
 
 ## Estado del proyecto
 
-**Implementado:** rutas con React Router, layouts de tienda y administración, páginas de catálogo/detalle/categoría, `404`, `403`, `ScrollToTop`, `ErrorBoundary`, capa HTTP, adaptadores `mock`/`real`, carga del catálogo con estados de carga/error/vacío, autenticación JWT, refresh persistente, cierre de sesión, rutas protegidas por rol, menús por rol, carrito centralizado, checkout con pedidos reales, descuento y refresco de stock, historial `/orders/mine`, ESLint, Prettier, build con `404.html`, tienda responsive, CRUD local de productos en modo mock, carga y compresión de imágenes y pruebas unitarias.
+**Implementado:** rutas con React Router, layouts de tienda y administración, páginas de catálogo/detalle/categoría, `404`, `403`, `ScrollToTop`, `ErrorBoundary`, capa HTTP, adaptadores `mock`/`real`, carga del catálogo con estados de carga/error/vacío, autenticación JWT, refresh persistente, cierre de sesión, rutas protegidas por rol, menús por rol, carrito centralizado, checkout con pedidos reales, descuento y refresco de stock, historial `/orders/mine`, CRUD de productos contra la API, validación por campo, confirmación de eliminación, tabla administrativa con búsqueda y paginación, listado de usuarios de solo lectura, ESLint, Prettier, build con `404.html`, tienda responsive, carga y compresión de imágenes y pruebas unitarias.
 
-**Pendiente:** CRUD de productos y usuarios contra la API, cambio de estado de pedidos, contacto por API, pasarela de pagos, contenido definitivo de ofertas/blog, migraciones y ampliación de la cobertura.
+**Pendiente:** CRUD de usuarios en backend y frontend, cambio de estado de pedidos, contacto por API, pasarela de pagos, contenido definitivo de ofertas/blog, migraciones y ampliación de la cobertura.
