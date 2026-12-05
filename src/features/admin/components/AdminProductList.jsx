@@ -81,6 +81,9 @@ export default function AdminProductList({
           <>
             <div className="admin-table-wrap">
               <table className="table admin-table align-middle mb-0">
+                <caption className="visually-hidden">
+                  Productos del catálogo con acciones de edición y eliminación
+                </caption>
                 <thead>
                   <tr>
                     <th scope="col">Producto</th>
@@ -96,23 +99,23 @@ export default function AdminProductList({
                 <tbody>
                   {pageItems.map((product) => (
                     <tr key={product.id} className="admin-list-item">
-                      <td>
+                      <td data-label="Producto">
                         <div className="admin-product-cell">
                           <img src={productImageSource(product.image)} alt="" />
                           <strong>{product.name}</strong>
                         </div>
                       </td>
-                      <td>{product.category}</td>
-                      <td>{formatCLP(product.price)}</td>
-                      <td>{product.stock ?? 100}</td>
-                      <td>
+                      <td data-label="Categoría">{product.category}</td>
+                      <td data-label="Precio">{formatCLP(product.price)}</td>
+                      <td data-label="Stock">{product.stock ?? 100}</td>
+                      <td data-label="Estado">
                         {product.featured ? (
                           <span className="badge text-bg-info">Destacado</span>
                         ) : (
                           <span className="text-secondary">Normal</span>
                         )}
                       </td>
-                      <td>
+                      <td data-label="Acciones">
                         <div className="admin-table-actions">
                           <button
                             type="button"

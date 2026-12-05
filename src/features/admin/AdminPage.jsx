@@ -2,10 +2,20 @@ import { useRef, useState } from "react";
 import { prepareProductImage } from "../../data/productImages.js";
 import { normalizeText } from "../../services/format.js";
 import { productsMode } from "../../services/products.service.js";
+import { useToast } from "../../shared/feedback/ToastContext.jsx";
 import AdminConfirmDialog from "./components/AdminConfirmDialog.jsx";
 import AdminProductForm from "./components/AdminProductForm.jsx";
 import AdminProductList from "./components/AdminProductList.jsx";
 import { hasErrors, validateProductForm } from "./lib/productValidation.js";
+
+const FIELD_IDS = {
+  name: "admin-name",
+  category: "admin-category",
+  price: "admin-price",
+  stock: "admin-stock",
+  image: "admin-image",
+  description: "admin-description",
+};
 
 const BLANK_PRODUCT = {
   name: "",
@@ -42,7 +52,7 @@ export default function AdminPage({
   const [form, setForm] = useState(() =>
     initialProduct ? formFromProduct(initialProduct) : { ...BLANK_PRODUCT },
   );
-  const [message, setMessage] = useState("");
+  const { notify } = useToast();
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
   const [filter, setFilter] = useState("");
@@ -72,7 +82,6 @@ export default function AdminPage({
     if (photoInput.current) photoInput.current.value = "";
     setEditingId(product.id);
     setForm(formFromProduct(product));
-    setMessage("");
     setError("");
     setFieldErrors({});
     window.setTimeout(() => {
@@ -91,7 +100,8 @@ export default function AdminPage({
 
     if (hasErrors(errors)) {
       setError("Revisa los campos marcados antes de guardar.");
-      setMessage("");
+      const first = Object.keys(FIELD_IDS).find((field) => errors[field]);
+      if (first) document.getElementById(FIELD_IDS[first])?.focus();
       return;
     }
 
@@ -99,7 +109,7 @@ export default function AdminPage({
     setError("");
     try {
       await onSave(form, editingId);
-      setMessage(
+      notify(
         editingId
           ? "Producto actualizado correctamente."
           : "Producto agregado al catálogo.",
@@ -107,7 +117,6 @@ export default function AdminPage({
       reset();
     } catch (reason) {
       setError(reason?.message || "No se pudo guardar el producto.");
-      setMessage("");
     } finally {
       setSaving(false);
     }
@@ -125,11 +134,10 @@ export default function AdminPage({
     try {
       await onDelete(product.id);
       if (editingId === product.id) reset();
-      setMessage("Producto eliminado del catálogo.");
+      notify("Producto eliminado del catálogo.", { tone: "success" });
       setPendingDelete(null);
     } catch (reason) {
       setError(reason?.message || "No se pudo eliminar el producto.");
-      setMessage("");
       setPendingDelete(null);
     } finally {
       setDeleting(false);
@@ -184,11 +192,6 @@ export default function AdminPage({
         </div>
       </div>
 
-      {message && (
-        <div className="alert alert-success" role="status">
-          {message}
-        </div>
-      )}
       {error && (
         <div className="alert alert-danger" role="alert">
           {error}

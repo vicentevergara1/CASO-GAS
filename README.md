@@ -200,9 +200,11 @@ CASO-GAS/
 - `src/services/api.js` centraliza `fetch`, credenciales, token en memoria, timeout y errores uniformes.
 - `src/services/adapters/real.js` consume `/api/v1/products`; `mock.js` lee y escribe el catálogo local.
 - `src/features/admin/lib/productValidation.js` valida el formulario y `AdminConfirmDialog` reemplaza a `window.confirm`.
+- `src/shared/components/FieldError.jsx` muestra errores de formulario con `role="alert"` y se reutiliza en login, checkout y administración.
+- `src/shared/feedback/ToastContext.jsx` gestiona notificaciones accesibles, con pausa al pasar el cursor o enfocar y cierre manual.
+- `src/shared/hooks/useDialog.js` centraliza el comportamiento de los diálogos: foco inicial, contención con `inert`, Escape, bloqueo del scroll y restauración del foco (con respaldo si el disparador quedó oculto en móvil).
 - `src/data/products.js` contiene el seed y la persistencia local (`gas-el-volcan-products-v2`, `gas-el-volcan-cart-v2`).
 - `src/data/productImages.js` valida, comprime y convierte las imágenes subidas a data URLs.
-- `src/shared/hooks/useDialog.js` centraliza el comportamiento de los diálogos.
 - Los estilos globales se importan en `src/main.jsx`; cada área conserva su CSS en `src/features/*`. No se usan CSS Modules ni Tailwind.
 
 En modo `mock`, el catálogo, el carrito y los pedidos simulados siguen en `localStorage`, pero no hay autenticación. En modo `real`, el catálogo, la sesión, los pedidos y el CRUD de productos se obtienen de la API; el catálogo no se persiste. El access token se mantiene en memoria; el refresh vive en una cookie `HttpOnly` y nunca se guarda en `localStorage`.
@@ -225,18 +227,18 @@ VITE_API_URL=http://localhost:8080
 
 ## Pruebas
 
-Las 41 pruebas están definidas en `src/tests/components.spec.jsx`. Al 2026-12-04, `npm run test:evaluacion` ejecuta **41/41 correctamente**.
+Las 44 pruebas están definidas en `src/tests/components.spec.jsx`. Al 2026-12-05, `npm run test:evaluacion` ejecuta **44/44 correctamente**.
 
 La cobertura reportada actualmente es:
 
 | Métrica | Cobertura |
 |---|---|
-| Statements | 39.85% |
-| Branches | 29.93% |
-| Functions | 46.48% |
-| Lines | 39.74% |
+| Statements | 40.68% |
+| Branches | 31.14% |
+| Functions | 47.71% |
+| Lines | 40.53% |
 
-Las pruebas 31 a 36 cubren dominios de correo, rango de contraseña, redirección por rol y los tres estados de `ProtectedRoute`. Las pruebas 37 y 38 cubren el total centralizado del carrito y el pedido mock con descuento de stock y error por stock insuficiente. Las pruebas 39 a 41 cubren la validación de precio entero, la paginación administrativa y el diálogo de confirmación.
+Las pruebas 31 a 36 cubren dominios de correo, rango de contraseña, redirección por rol y los tres estados de `ProtectedRoute`. Las pruebas 37 y 38 cubren el total centralizado del carrito y el pedido mock con descuento de stock y error por stock insuficiente. Las pruebas 39 a 41 cubren la validación de precio entero, la paginación administrativa y el diálogo de confirmación. Las pruebas 42 a 44 cubren la navegación por teclado entre las pestañas de la cuenta, la validación accesible del checkout y el cierre de notificaciones.
 
 El reporte HTML se genera en `coverage/html/`. El script `scripts/preparar-pruebas.mjs` empaqueta **solo** `src/tests/components.spec.jsx`; un archivo de pruebas nuevo debe importarse allí o modificar el script.
 
@@ -263,6 +265,6 @@ El workflow `.github/workflows/deploy.yml` se ejecuta al hacer push a `main`:
 
 ## Estado del proyecto
 
-**Implementado:** rutas con React Router, layouts de tienda y administración, páginas de catálogo/detalle/categoría, `404`, `403`, `ScrollToTop`, `ErrorBoundary`, capa HTTP, adaptadores `mock`/`real`, carga del catálogo con estados de carga/error/vacío, autenticación JWT, refresh persistente, cierre de sesión, rutas protegidas por rol, menús por rol, carrito centralizado, checkout con pedidos reales, descuento y refresco de stock, historial `/orders/mine`, CRUD de productos contra la API, validación por campo, confirmación de eliminación, tabla administrativa con búsqueda y paginación, listado de usuarios de solo lectura, ESLint, Prettier, build con `404.html`, tienda responsive, carga y compresión de imágenes y pruebas unitarias.
+**Implementado:** rutas con React Router, layouts de tienda y administración, páginas de catálogo/detalle/categoría, `404`, `403`, `ScrollToTop`, `ErrorBoundary`, capa HTTP, adaptadores `mock`/`real`, carga del catálogo con estados de carga/error/vacío, autenticación JWT, refresh persistente, cierre de sesión, rutas protegidas por rol, menús por rol, carrito centralizado, checkout con pedidos reales, descuento y refresco de stock, historial `/orders/mine`, CRUD de productos contra la API, validación por campo, confirmación de eliminación, tabla administrativa con búsqueda y paginación, listado de usuarios de solo lectura, ESLint, Prettier, build con `404.html`, tienda responsive, carga y compresión de imágenes, notificaciones accesibles, enlaces para saltar al contenido, errores inline con ARIA, pestañas navegables por teclado, modales con contención de foco y tablas administrativas adaptadas a móvil y pruebas unitarias.
 
 **Pendiente:** CRUD de usuarios en backend y frontend, cambio de estado de pedidos, contacto por API, pasarela de pagos, contenido definitivo de ofertas/blog, migraciones y ampliación de la cobertura.

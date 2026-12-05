@@ -51,7 +51,6 @@ html {
 }
 
 body {
-  min-width: 320px;
   margin: 0;
   font-family:
     Inter,
@@ -92,6 +91,11 @@ a {
 
 a:hover {
   color: var(--brand-800);
+}
+
+a:focus-visible {
+  outline: 3px solid rgba(11, 127, 165, 0.48);
+  outline-offset: 2px;
 }
 
 h1,
@@ -517,6 +521,97 @@ main:focus-visible {
   .btn-lg {
     min-height: 3rem;
     font-size: 0.98rem;
+  }
+}
+
+/* Notificaciones --------------------------------------------------------- */
+.app-toast-region {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 4000;
+  display: grid;
+  gap: 0.6rem;
+  width: min(24rem, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+.app-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.8rem 0.85rem;
+  color: var(--ink-900);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--success);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  pointer-events: auto;
+  animation: toast-in 0.18s ease-out;
+}
+
+.app-toast-error {
+  border-left-color: var(--danger);
+}
+
+.app-toast-icon {
+  flex: 0 0 auto;
+  margin-top: 0.1rem;
+  color: var(--success);
+}
+
+.app-toast-error .app-toast-icon {
+  color: var(--danger);
+}
+
+.app-toast-message {
+  flex: 1;
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.app-toast-close {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.app-toast-close:hover {
+  color: var(--ink-900);
+  background: var(--surface-muted);
+}
+
+.app-toast-close:focus-visible {
+  outline: 3px solid rgba(11, 127, 165, 0.48);
+  outline-offset: 1px;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .app-toast-region {
+    right: 0.75rem;
+    bottom: 0.75rem;
+    left: 0.75rem;
+    width: auto;
   }
 }
 

@@ -13,7 +13,7 @@ export default function AdminConfirmDialog({
   });
 
   return (
-    <div className="admin-confirm-overlay">
+    <div className="admin-confirm-overlay" data-dialog-overlay>
       <div
         className="admin-confirm"
         role="dialog"

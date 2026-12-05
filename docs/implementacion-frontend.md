@@ -81,10 +81,16 @@ src/
 - Los botones y controles comparten estilos en `src/shared/styles/base.css`: primario, secundario, peligro, enlace, deshabilitado y foco visible.
 - Los iconos son SVG locales de `shared/components/Icon.jsx`; no se agregaron dependencias de iconos.
 - El menú móvil se cierra al navegar y la barra de navegación colapsa en tablet y móvil.
-- Carrito y búsqueda usan un hook común (`useDialog`) con cierre con Escape, bloqueo del scroll de fondo, foco inicial y contención del foco.
-- Las preguntas frecuentes se implementaron como acordeón real con `aria-expanded` y `aria-controls`.
-- Los métodos de pago disponibles son tarjeta de débito o crédito, transferencia bancaria y pago contra entrega.
-- Se revisaron anchos de 360 px, 768 px y 1280 px sin desbordamiento horizontal.
+- Ambas interfaces incluyen un enlace “Saltar al contenido principal” como primer elemento enfocable.
+- Carrito, búsqueda y confirmación usan el hook común `useDialog`: Escape, bloqueo del scroll, foco inicial, contención del foco, `inert` sobre el contenido de fondo y restauración del foco. En móvil, si el disparador quedó oculto, el foco vuelve al botón del menú.
+- Las preguntas frecuentes son un acordeón con `aria-expanded` y `aria-controls`.
+- Los formularios de login, registro, checkout y productos muestran errores por campo con `FieldError`, `role="alert"`, `aria-invalid` y `aria-describedby`; al enviar se enfoca el primer campo inválido.
+- Las pestañas de login y registro usan roles ARIA y navegación con flechas, Inicio y Fin.
+- `ToastContext` muestra notificaciones de éxito y error con `role="status"`/`alert`, cierre manual y pausa del temporizador al enfocar o pasar el cursor.
+- Las tablas administrativas conservan etiquetas de columna mediante `data-label` y, en móvil, se presentan como tarjetas.
+- Los métodos de pago disponibles son tarjeta de débito o crédito, transferencia bancaria y pago contra entrega. La tarjeta solo registra la intención: no se solicitan datos sensibles.
+- Se verificaron las rutas principales entre 320 y 1920 px sin desbordamiento horizontal.
+- Lighthouse de accesibilidad: **100** en Home, `/productos` y `/checkout` autenticado.
 
 ## Persistencia y límites
 
@@ -106,8 +112,10 @@ src/
 - `npm run lint`: correcto, sin errores ni warnings.
 - `npm run format:check`: correcto.
 - `npm run build`: compilación de producción correcta, con chunks lazy y `dist/404.html`.
-- `npm run test:evaluacion`: 41 pruebas unitarias aprobadas.
-- Cobertura: 39.85% statements, 29.93% branches, 46.48% functions y 39.74% lines.
+- `npm run test:evaluacion`: 44 pruebas unitarias aprobadas.
+- Cobertura: 40.68% statements, 31.14% branches, 47.71% functions y 40.53% lines.
 - Verificación manual con backend real: login por rol, refresh al recargar, logout, rutas protegidas, creación de pedido, descuento de stock, carrito vacío y pedido visible en `/orders/mine`.
 - Verificación manual de Fase 4 con backend real: creación, edición, aparición en el catálogo y eliminación de un producto; listado de usuarios de solo lectura; un `CLIENTE` que intenta abrir `/admin` termina en `/403`.
-- El producto de prueba y el usuario temporal se eliminaron al cerrar la verificación; el catálogo volvió a 14 productos.
+- Verificación de Fase 5: rutas de tienda y administración sin desbordamiento horizontal en 320, 390, 768 y 1920 px; modales usables en 320×568 con foco contenido y restaurado; tablas administrativas como tarjetas en móvil; checkout real con pedido #4 y carrito vaciado; notificación de éxito visible sin desbordamiento.
+- Lighthouse de accesibilidad en Home, catálogo y checkout autenticado: 100/100.
+- El producto de prueba, el pedido #4 y el usuario temporal se eliminaron al cerrar la verificación; el catálogo volvió a 14 productos y el stock a 100.

@@ -551,7 +551,7 @@
 }
 
 .product-title a:hover {
-  color: var(--brand);
+  color: var(--brand-700);
 }
 
 .product-description {
@@ -905,6 +905,7 @@
 
 .account-tab {
   flex: 1 1 0;
+  min-height: 2.75rem;
   padding: 0.5rem 0.75rem;
   color: var(--brand-800);
   background: transparent;

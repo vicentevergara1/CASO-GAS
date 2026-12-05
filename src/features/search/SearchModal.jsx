@@ -109,7 +109,7 @@ export default function SearchModal({
   };
 
   return (
-    <div className="search-overlay">
+    <div className="search-overlay" data-dialog-overlay>
       <div className="search-backdrop" onClick={onClose} aria-hidden="true" />
       <div
         ref={dialogRef}
@@ -117,13 +117,16 @@ export default function SearchModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="search-title"
+        aria-describedby="search-description"
         tabIndex={-1}
       >
         <header className="search-header">
           <div>
             <span className="search-eyebrow">Tienda Gas El Volcán</span>
             <h2 id="search-title">Busca y compra tus productos</h2>
-            <p>Elige la cantidad y agrégala directamente al carrito.</p>
+            <p id="search-description">
+              Elige la cantidad y agrégala directamente al carrito.
+            </p>
           </div>
           <button
             type="button"

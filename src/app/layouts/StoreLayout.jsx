@@ -65,6 +65,9 @@ export default function StoreLayout({
 
   return (
     <div className="store-shell">
+      <a className="skip-link" href="#contenido-principal">
+        Saltar al contenido principal
+      </a>
       <StoreNavbar
         cartCount={cartCount}
         onCartOpen={openCart}

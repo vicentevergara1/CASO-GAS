@@ -15,7 +15,7 @@ export default function CartDrawer({
   const dialogRef = useDialog(onClose);
 
   return (
-    <div className="cart-overlay">
+    <div className="cart-overlay" data-dialog-overlay>
       <div className="cart-backdrop" onClick={onClose} aria-hidden="true" />
       <aside
         ref={dialogRef}
@@ -23,12 +23,13 @@ export default function CartDrawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby="cart-title"
+        aria-describedby="cart-description"
         tabIndex={-1}
       >
         <header className="cart-header">
           <div>
             <h2 id="cart-title">Tu carrito</h2>
-            <p>Revisa tus productos antes de pagar.</p>
+            <p id="cart-description">Revisa tus productos antes de pagar.</p>
           </div>
           <button
             type="button"

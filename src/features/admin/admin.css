@@ -383,7 +383,7 @@
 }
 
 .admin-table th {
-  color: var(--ink-muted);
+  color: var(--muted);
   font-size: 0.78rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -423,7 +423,7 @@
 }
 
 .admin-pagination p {
-  color: var(--ink-muted);
+  color: var(--muted);
   font-size: 0.85rem;
   margin: 0;
 }
@@ -454,7 +454,7 @@
 }
 
 .admin-confirm p {
-  color: var(--ink-muted);
+  color: var(--muted);
   margin-bottom: 1.25rem;
 }
 
@@ -463,4 +463,101 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   justify-content: flex-end;
+}
+
+.admin-table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+@media (max-width: 767.98px) {
+  .admin-table-wrap {
+    overflow: visible;
+  }
+
+  .admin-table {
+    display: block;
+    min-width: 0;
+  }
+
+  .admin-table thead {
+    display: none;
+  }
+
+  .admin-table tbody {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .admin-table tr {
+    display: block;
+    padding: 0.85rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+
+  .admin-table td {
+    display: grid;
+    grid-template-columns: 6.4rem minmax(0, 1fr);
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.28rem 0;
+    border: 0;
+  }
+
+  .admin-table td::before {
+    color: var(--muted);
+    content: attr(data-label);
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .admin-table td[data-label="Producto"] {
+    display: block;
+    padding-top: 0;
+  }
+
+  .admin-table td[data-label="Producto"]::before {
+    display: block;
+    margin-bottom: 0.35rem;
+  }
+
+  .admin-product-cell {
+    min-width: 0;
+  }
+
+  .admin-product-cell strong {
+    overflow-wrap: anywhere;
+  }
+
+  .admin-table-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 479.98px) {
+  .admin-confirm {
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+  }
+
+  .admin-topbar-inner {
+    gap: 0.55rem;
+  }
+
+  .admin-topbar-inner > .d-flex {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+  }
+
+  .admin-user-name {
+    overflow: hidden;
+    max-width: 100%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }

@@ -44,6 +44,7 @@ import {
   prepareProductImage,
   productImageSource,
 } from "../data/productImages.js";
+import { ToastProvider, useToast } from "../shared/feedback/ToastContext.jsx";
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -609,5 +610,74 @@ describe("Gas El Volcán - pruebas unitarias", () => {
 
     act(() => host.querySelector(".btn-danger").click());
     expect(onConfirm).toHaveBeenCalled();
+  });
+
+  it("42. Las pestañas de la cuenta se navegan con el teclado", () => {
+    render(LoginSection, {});
+    const loginTab = host.querySelector("#account-tab-login");
+    act(() => loginTab.focus());
+    act(() =>
+      loginTab.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+      ),
+    );
+
+    expect(
+      host.querySelector("#account-tab-register").getAttribute("aria-selected"),
+    ).toBe("true");
+    expect(document.activeElement).toBe(
+      host.querySelector("#account-tab-register"),
+    );
+
+    act(() =>
+      host
+        .querySelector("#account-tab-register")
+        .dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Home", bubbles: true }),
+        ),
+    );
+    expect(
+      host.querySelector("#account-tab-login").getAttribute("aria-selected"),
+    ).toBe("true");
+  });
+
+  it("43. Checkout marca los campos inválidos y los asocia con su error", () => {
+    render(CheckoutForm, {
+      items: [{ ...PRODUCTS[0], qty: 1 }],
+      total: 6500,
+      onSubmit: () => {},
+    });
+
+    act(() => host.querySelector('button[type="submit"]').click());
+    expect(
+      host.querySelector("#checkout-name").getAttribute("aria-invalid"),
+    ).toBe("true");
+    expect(host.querySelector("#checkout-name-error")).not.toBeNull();
+    expect(document.activeElement).toBe(host.querySelector("#checkout-name"));
+  });
+
+  function ToastProbe() {
+    const { notify } = useToast();
+    return (
+      <button type="button" onClick={() => notify("Producto guardado")}>
+        Notificar
+      </button>
+    );
+  }
+
+  it("44. Las notificaciones se anuncian y se pueden cerrar", () => {
+    render(() => (
+      <ToastProvider>
+        <ToastProbe />
+      </ToastProvider>
+    ));
+
+    act(() => host.querySelector("button").click());
+    expect(host.querySelector(".app-toast").textContent).toContain(
+      "Producto guardado",
+    );
+
+    act(() => host.querySelector(".app-toast-close").click());
+    expect(host.querySelector(".app-toast")).toBeNull();
   });
 });

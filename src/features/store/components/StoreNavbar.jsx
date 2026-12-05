@@ -53,6 +53,7 @@ export default function StoreNavbar({
           }
           aria-expanded={menuOpen}
           aria-controls="store-navigation"
+          data-dialog-return-focus
           onClick={() => setMenuOpen((current) => !current)}
         >
           <Icon name={menuOpen ? "close" : "menu"} size={22} />

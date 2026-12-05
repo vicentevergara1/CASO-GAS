@@ -31,6 +31,9 @@ export default function AdminLayout() {
 
   return (
     <div className="admin-shell">
+      <a className="skip-link" href="#contenido-principal">
+        Saltar al contenido principal
+      </a>
       <header className="admin-topbar">
         <div className="container admin-topbar-inner">
           <Link className="admin-brand" to={adminHome}>

@@ -87,6 +87,9 @@ export default function AdminUsersPage() {
           ) : (
             <div className="admin-table-wrap">
               <table className="table admin-table align-middle mb-0">
+                <caption className="visually-hidden">
+                  Usuarios registrados y su rol
+                </caption>
                 <thead>
                   <tr>
                     <th scope="col">Nombre</th>

@@ -2,6 +2,7 @@ import {
   isUploadedImage,
   productImageSource,
 } from "../../../data/productImages.js";
+import FieldError from "../../../shared/components/FieldError.jsx";
 import Icon from "../../../shared/components/Icon.jsx";
 import { PRODUCT_CATEGORIES } from "../lib/productValidation.js";
 
@@ -21,15 +22,6 @@ const IMAGES = [
   "tapa-protectora.webp",
   "detector.jpg",
 ];
-
-function FieldError({ id, message }) {
-  if (!message) return null;
-  return (
-    <div id={id} className="invalid-feedback d-block" role="alert">
-      {message}
-    </div>
-  );
-}
 
 export default function AdminProductForm({
   form,
