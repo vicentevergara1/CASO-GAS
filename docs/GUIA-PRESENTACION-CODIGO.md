@@ -1,44 +1,83 @@
-# Presentación y demostración de código - Gas El Volcán
+# Presentación y demostración de código — Gas El Volcán
 
-## Recorrido práctico sugerido
+Esta guía describe el estado real de la aplicación después de las fases 0 a 6. Todos los archivos mencionados existen en `src/`.
 
-1. Mostrar la página principal y el catálogo responsivo. Reducir el ancho de Chrome y señalar las clases de Bootstrap en `src/ProductCatalog.jsx`.
-2. Usar el buscador modal, escoger tres unidades y agregar al carrito. Abrir `src/components/SearchModal.jsx` y explicar el estado `quantity` y el callback `onAdd`.
-3. Abrir `src/main.jsx` y explicar el estado `cart`, el cálculo del total y la persistencia mediante `useEffect`.
-4. Entrar a Administración, seleccionar una foto JPG/PNG/WEBP del computador, verificar la vista previa, guardar el producto y comprobar que la foto aparece en la tienda. Mostrar `src/components/Admin.jsx` y `src/data/productImages.js`. Luego editar el precio y mostrar `createProduct`, `readProducts`, `updateProduct` y `deleteProduct` en `src/data/products.js`.
-5. Recargar la página y demostrar que el catálogo y el carrito siguen presentes por `localStorage`. Aclarar que estos datos están guardados solamente en el navegador local.
-6. Ir al checkout, mostrar un error de validación, luego completar los datos y elegir pago contra entrega para probar el botón Simular pago fallido. Reintentar y mostrar la confirmación.
-7. Abrir `src/tests/components.spec.jsx` para explicar `describe`, `it`, `expect`, mocks y los casos de prueba.
-8. Ejecutar `npm run test:evaluacion` y enseñar el resultado real. No usar porcentajes de un reporte antiguo.
+## Preparación
+
+```bash
+npm ci
+cp .env.example .env
+npm run dev
+```
+
+Para una demostración con backend local:
+
+```bash
+VITE_API_MODE=real \
+VITE_API_URL=http://localhost:8080 \
+npm run dev
+```
+
+El backend debe estar en `http://localhost:8080`, con CORS hacia `http://localhost:5173`, y el frontend se abre en `http://localhost:5173/CASO-GAS/`. No uses `127.0.0.1` para la demo si el backend solo permite `localhost`.
+
+## Recorrido sugerido
+
+1. **Home y catálogo.** Mostrar `src/features/store/pages/HomePage.jsx`, `ProductCatalog.jsx` y `ProductCard.jsx`. Explicar props, filtros y enlace al detalle. El catálogo se carga desde `src/app/App.jsx` mediante `products.service.js`.
+2. **Buscador y carrito.** Abrir `src/features/search/SearchModal.jsx` y `src/features/cart/context/CartContext.jsx`. El carrito centraliza `items`, `count` y `total`; `CartDrawer` solo presenta el estado. El total no se recalcula en cada componente.
+3. **Rutas y layouts.** Abrir `src/main.jsx`, `src/app/App.jsx`, `StoreLayout.jsx` y `AdminLayout.jsx`. Señalar `BrowserRouter` con `basename`, rutas públicas, rutas protegidas y `ScrollToTop`.
+4. **Autenticación.** Abrir `AuthContext.jsx`, `auth.service.js` y `ProtectedRoute.jsx`. Explicar que el access token vive en memoria, el refresh token en cookie `HttpOnly`, y que el backend es quien autoriza realmente.
+5. **Checkout.** Abrir `CheckoutPage.jsx`, `CheckoutForm.jsx` y `orders.service.js`. Mostrar validación por campo, envío a `POST /api/v1/orders`, vaciado del carrito solo tras el éxito y refresco del stock. No se piden datos de tarjeta.
+6. **Administración.** Entrar con un usuario `ADMIN`. Abrir `AdminPage.jsx`, `AdminProductForm.jsx` y `AdminProductList.jsx`. Mostrar validación, creación/edición/borrado contra la API, confirmación propia, tabla paginada y notificaciones. `AdminUsersPage.jsx` es solo lectura.
+7. **Persistencia local.** En modo `mock`, el catálogo, el carrito y los pedidos simulados viven en `localStorage`. Aclarar que no hay autenticación ni datos compartidos entre navegadores.
+8. **Pruebas.** Abrir `src/tests/components.spec.jsx`, `src/tests/services.spec.jsx` y `src/tests/shared.spec.jsx`. Explicar Jasmine, Karma, `fetch` mockeado, `MemoryRouter` y cobertura por capas.
+9. **Calidad y despliegue.** Mostrar `npm run lint`, `npm run test:evaluacion`, `npm run coverage:check` y `npm run build`. El workflow ejecuta lint, formato, pruebas, cobertura y build antes de publicar.
+
+## Archivos clave
+
+| Área | Archivos |
+|---|---|
+| Entrada y rutas | `src/main.jsx`, `src/app/App.jsx`, `src/app/ProtectedRoute.jsx` |
+| Layouts | `src/app/layouts/StoreLayout.jsx`, `AdminLayout.jsx` |
+| Autenticación | `src/features/auth/context/AuthContext.jsx`, `src/services/auth.service.js` |
+| Carrito | `src/features/cart/context/CartContext.jsx`, `CartDrawer.jsx` |
+| Catálogo | `src/services/products.service.js`, `src/services/adapters/*` |
+| Checkout | `src/features/checkout/pages/CheckoutPage.jsx`, `CheckoutForm.jsx` |
+| Administración | `src/features/admin/AdminPage.jsx`, `pages/AdminUsersPage.jsx` |
+| API | `src/services/api.js`, `src/config/env.js` |
+| Pruebas | `src/tests/components.spec.jsx`, `services.spec.jsx`, `shared.spec.jsx` |
+| CI | `.github/workflows/deploy.yml` |
 
 ## Preguntas cortas de defensa
 
-**¿Qué es React?** Es una biblioteca de JavaScript que permite construir la interfaz a partir de componentes reutilizables.
+**¿Qué es React?** Una biblioteca para construir interfaces a partir de componentes reutilizables.
 
-**¿Qué son las props?** Son datos y funciones que recibe un componente desde su padre, por ejemplo los productos y la función `onAdd`.
+**¿Qué son las props?** Datos y callbacks que un componente recibe desde su padre, por ejemplo `products` y `onAdd`.
 
-**¿Qué es useState?** Es un hook que mantiene valores cambiantes como el carrito, el filtro o el formulario de administración.
+**¿Qué es `useState`?** Un hook que mantiene estado local, como el formulario o el filtro de una pantalla.
 
-**¿Por qué el estado está en App?** El catálogo, la búsqueda, la administración y el carrito necesitan usar y actualizar la misma lista de productos.
+**¿Por qué el carrito está en un contexto?** Porque el navbar, el drawer, el checkout y las páginas necesitan el mismo estado y el mismo total.
 
-**¿Dónde se implementa el CRUD?** En `src/data/products.js` se crean, consultan, editan y eliminan productos. `Admin.jsx` permite ejecutar esas operaciones desde la pantalla.
+**¿Dónde se implementa el CRUD?** En el frontend, `AdminPage` valida y llama a `products.service.js`; el adaptador `real` usa la API y el `mock` usa `localStorage`. La persistencia definitiva está en el backend.
 
-**¿Dónde se guarda la información?** En el `localStorage` del navegador. Es persistencia local de prueba, no un backend ni una base de datos compartida.
+**¿Dónde se guarda la información?** En modo `real`, en MySQL a través de Spring Boot. En modo `mock`, solo en `localStorage` y por navegador.
 
-**¿Cómo se sube la fotografía?** `Admin.jsx` recibe el archivo elegido. `prepareProductImage` valida el tipo de imagen y reduce su tamaño antes de guardarlo junto con el producto. `productImageSource` permite mostrar la imagen tanto en el catálogo como en la búsqueda.
+**¿Cómo se sube una fotografía?** `prepareProductImage` valida JPG/PNG/WEBP y la comprime a WebP. En modo real se envía a la API; el backend actual la guarda como texto largo, una limitación pendiente.
 
-**¿La fotografía la verán todos los clientes?** No. Al usar GitHub Pages sin servidor de almacenamiento, la fotografía se conserva solamente en el navegador en que se subió. Para compartirla con todos los usuarios se necesitaría un backend o servicio de archivos.
+**¿La sesión es segura?** El access token no se guarda en `localStorage`; el refresh usa cookie `HttpOnly`. La protección de rutas es de interfaz: la autorización efectiva la aplica el backend con roles.
 
-**¿Cómo se verifica el código?** Jasmine describe las pruebas y sus expectativas; Karma las ejecuta en ChromeHeadless y genera un reporte de cobertura.
+**¿El pago es real?** No. El checkout registra un pedido y un método de pago previsto; no cobra ni solicita datos de tarjeta.
 
-**¿El pago es real?** No. El checkout y el fallo de pago son demostraciones del flujo de la interfaz y no realizan cargos reales.
+**¿Cómo se verifica el código?** Jasmine describe las pruebas, Karma las ejecuta en ChromeHeadless y genera cobertura. El CI exige lint, formato, pruebas, cobertura mínima de `services/` y `shared/`, y build.
 
-**¿La administración tiene seguridad?** No, es una demostración frontend; para producción se requiere autenticación y autorización en el servidor.
+**¿Qué falta?** Vista administrativa de pedidos y cambio de estado, contacto por API, CRUD de usuarios, precio decimal en backend, migraciones versionadas y endurecimiento de CORS/cookies de producción.
 
-## Comprobaciones antes de grabar
+## Comprobaciones antes de presentar
 
-- Ejecutar `npm install`, `npm run dev` y `npm run build`.
-- Ejecutar `npm run test:evaluacion` y verificar cuántas pruebas pasan.
-- Confirmar que las imágenes carguen y que el diseño responda en pantalla móvil.
-- Revisar la publicación real en GitHub Pages, si la entrega exige ese enlace.
-- Actualizar el ERS para que corresponda a las funciones implementadas.
+- `npm run lint`
+- `npm run format:check`
+- `npm run test:evaluacion`
+- `npm run coverage:check`
+- `npm run build`
+- Verificar que `dist/404.html` exista.
+- Probar el flujo con backend real y limpiar los datos de prueba.
+- No presentar los porcentajes de un reporte antiguo: usar la salida de la última ejecución.

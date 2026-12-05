@@ -24,6 +24,17 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run test:evaluacion
+      - run: npm run coverage:check
+      - name: Publicar reporte de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura
+          path: coverage/
+          if-no-files-found: ignore
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

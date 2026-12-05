@@ -106,6 +106,7 @@ npm run dev
 npm run build
 npm run preview
 npm run test:evaluacion
+npm run coverage:check
 npm run lint
 npm run format:check
 ```
@@ -115,6 +116,7 @@ npm run format:check
 - `npm run preview`: sirve localmente la compilación de producción.
 - `npm run test:evaluacion`: empaqueta las pruebas y ejecuta Karma + ChromeHeadless una sola vez.
 - `npm test`: usa el mismo pipeline; la configuración de Karma ya es de ejecución única.
+- `npm run coverage:check`: remapea la cobertura del bundle a los archivos fuente y exige al menos 70% en `src/services/` y `src/shared/`.
 - `npm run lint`: ejecuta ESLint sobre el proyecto.
 - `npm run format`: aplica Prettier.
 - `npm run format:check`: verifica el formato sin escribir.
@@ -136,10 +138,12 @@ CASO-GAS/
 │   └── assets/images/         # Imágenes usadas por la app React
 ├── scripts/
 │   ├── copiar-404.mjs         # Copia index.html a 404.html para GitHub Pages
-│   └── preparar-pruebas.mjs   # Empaqueta el spec para Karma
+│   ├── preparar-pruebas.mjs   # Empaqueta el spec para Karma
+│   └── verificar-cobertura.mjs # Remapea y valida la cobertura de servicios/shared
 ├── docs/
 │   ├── api-contract.md
 │   ├── cobertura-testing.md
+│   ├── GUIA-PRESENTACION-CODIGO.md
 │   └── implementacion-frontend.md
 ├── src/
 │   ├── main.jsx
@@ -227,20 +231,29 @@ VITE_API_URL=http://localhost:8080
 
 ## Pruebas
 
-Las 44 pruebas están definidas en `src/tests/components.spec.jsx`. Al 2026-12-05, `npm run test:evaluacion` ejecuta **44/44 correctamente**.
+Las **68 pruebas** están distribuidas en `src/tests/components.spec.jsx`, `src/tests/services.spec.jsx` y `src/tests/shared.spec.jsx`. Al 2026-12-05, `npm run test:evaluacion` ejecuta **68/68 correctamente**.
 
-La cobertura reportada actualmente es:
+La cobertura global reportada actualmente es:
 
 | Métrica | Cobertura |
 |---|---|
-| Statements | 40.68% |
-| Branches | 31.14% |
-| Functions | 47.71% |
-| Lines | 40.53% |
+| Statements | 42.87% |
+| Branches | 33.05% |
+| Functions | 50.84% |
+| Lines | 42.66% |
 
-Las pruebas 31 a 36 cubren dominios de correo, rango de contraseña, redirección por rol y los tres estados de `ProtectedRoute`. Las pruebas 37 y 38 cubren el total centralizado del carrito y el pedido mock con descuento de stock y error por stock insuficiente. Las pruebas 39 a 41 cubren la validación de precio entero, la paginación administrativa y el diálogo de confirmación. Las pruebas 42 a 44 cubren la navegación por teclado entre las pestañas de la cuenta, la validación accesible del checkout y el cierre de notificaciones.
+La cobertura específica de `src/services/` y `src/shared/`, que es la que exige el gate de Fase 6, es:
 
-El reporte HTML se genera en `coverage/html/`. El script `scripts/preparar-pruebas.mjs` empaqueta **solo** `src/tests/components.spec.jsx`; un archivo de pruebas nuevo debe importarse allí o modificar el script.
+| Métrica | Cobertura |
+|---|---|
+| Statements | 93.48% |
+| Branches | 74.81% |
+| Functions | 90.91% |
+| Lines | 95.97% |
+
+Las pruebas 31 a 36 cubren dominios de correo, rango de contraseña, redirección por rol y los tres estados de `ProtectedRoute`. Las pruebas 37 y 38 cubren el total centralizado del carrito y el pedido mock con descuento de stock y error por stock insuficiente. Las pruebas 39 a 44 cubren validación de precio entero, paginación administrativa, diálogo de confirmación, pestañas con teclado, checkout accesible y notificaciones. Las pruebas 45 a 56 cubren la capa HTTP, autenticación, adaptadores reales, mappers y adaptadores mock. Las pruebas 57 a 59 cubren las validaciones y la persistencia de pedidos mock. Las pruebas 60 a 64 cubren foco, `inert`, teclado y restauración de `useDialog`. Las pruebas 65 y 66 cubren checkout exitoso y fallido de extremo a extremo con el adaptador mock. Las pruebas 67 y 68 cubren el CRUD del adaptador mock y el servicio de usuarios.
+
+El reporte HTML se genera en `coverage/html/` y el JSON en `coverage/coverage-final.json`. `scripts/preparar-pruebas.mjs` importa los tres specs desde `src/tests/components.spec.jsx`; un archivo de pruebas nuevo debe importarse allí o modificar el script.
 
 Los tests que renderizan componentes con `Link` se envuelven en `MemoryRouter`. Durante Karma aparecen advertencias 404 de imágenes por la base `/CASO-GAS/`; no afectan el resultado.
 
@@ -249,6 +262,7 @@ Los tests que renderizan componentes con `Link` se envuelven en `MemoryRouter`. 
 - Contrato de API v2: `docs/api-contract.md`.
 - Cobertura de testing: `docs/cobertura-testing.md`.
 - Notas de implementación del frontend: `docs/implementacion-frontend.md`.
+- Guía de presentación y recorrido de código: `docs/GUIA-PRESENTACION-CODIGO.md`.
 - ERS y material del proyecto: `docs/`.
 
 El plan de trabajo y la bitácora de fases son documentos locales ignorados por Git; no forman parte de la documentación publicada.
@@ -258,13 +272,19 @@ El plan de trabajo y la bitácora de fases son documentos locales ignorados por 
 El workflow `.github/workflows/deploy.yml` se ejecuta al hacer push a `main`:
 
 1. `npm ci`
-2. `npm run build`
-3. Publicación de `dist/` en GitHub Pages.
+2. `npm run lint`
+3. `npm run format:check`
+4. `npm run test:evaluacion`
+5. `npm run coverage:check`
+6. `npm run build`
+7. Publicación de `dist/` en GitHub Pages.
 
-`npm run build` genera también `dist/404.html` para que las rutas de React Router funcionen al recargar. El workflow no ejecuta pruebas, lint ni formato. `vite.config.js` fija `base: '/CASO-GAS/'`; si se renombra el repositorio o se usa un dominio propio, hay que actualizar ese valor y el `basename` se ajusta automáticamente desde `BASE_URL`.
+El reporte de cobertura se adjunta como artefacto de la ejecución. Un fallo de lint, formato, pruebas, cobertura o build detiene el despliegue antes de publicar.
+
+`npm run build` genera también `dist/404.html` para que las rutas de React Router funcionen al recargar. Se verificó el fallback con una ruta profunda: GitHub Pages devuelve `404.html` como documento y React Router renderiza la vista correcta. `vite.config.js` fija `base: '/CASO-GAS/'`; si se renombra el repositorio o se usa un dominio propio, hay que actualizar ese valor y el `basename` se ajusta automáticamente desde `BASE_URL`.
 
 ## Estado del proyecto
 
-**Implementado:** rutas con React Router, layouts de tienda y administración, páginas de catálogo/detalle/categoría, `404`, `403`, `ScrollToTop`, `ErrorBoundary`, capa HTTP, adaptadores `mock`/`real`, carga del catálogo con estados de carga/error/vacío, autenticación JWT, refresh persistente, cierre de sesión, rutas protegidas por rol, menús por rol, carrito centralizado, checkout con pedidos reales, descuento y refresco de stock, historial `/orders/mine`, CRUD de productos contra la API, validación por campo, confirmación de eliminación, tabla administrativa con búsqueda y paginación, listado de usuarios de solo lectura, ESLint, Prettier, build con `404.html`, tienda responsive, carga y compresión de imágenes, notificaciones accesibles, enlaces para saltar al contenido, errores inline con ARIA, pestañas navegables por teclado, modales con contención de foco y tablas administrativas adaptadas a móvil y pruebas unitarias.
+**Implementado:** rutas con React Router, layouts de tienda y administración, páginas de catálogo/detalle/categoría, `404`, `403`, `ScrollToTop`, `ErrorBoundary`, capa HTTP, adaptadores `mock`/`real`, carga del catálogo con estados de carga/error/vacío, autenticación JWT, refresh persistente, cierre de sesión, rutas protegidas por rol, menús por rol, carrito centralizado, checkout con pedidos reales, descuento y refresco de stock, historial `/orders/mine`, CRUD de productos contra la API, validación por campo, confirmación de eliminación, tabla administrativa con búsqueda y paginación, listado de usuarios de solo lectura, ESLint, Prettier, build con `404.html`, fallback de rutas profundas verificado, pipeline de lint/formato/pruebas/cobertura/build, cobertura mínima de 70% en servicios y módulos compartidos, tienda responsive, carga y compresión de imágenes, notificaciones accesibles, enlaces para saltar al contenido, errores inline con ARIA, pestañas navegables por teclado, modales con contención de foco y tablas administrativas adaptadas a móvil y 68 pruebas unitarias y de integración.
 
-**Pendiente:** CRUD de usuarios en backend y frontend, cambio de estado de pedidos, contacto por API, pasarela de pagos, contenido definitivo de ofertas/blog, migraciones y ampliación de la cobertura.
+**Pendiente:** CRUD de usuarios en backend y frontend, cambio de estado de pedidos, contacto por API, pasarela de pagos, contenido definitivo de ofertas/blog, migraciones y ampliación de la cobertura global.

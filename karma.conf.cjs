@@ -14,7 +14,11 @@ module.exports = function (config) {
     reporters: ["progress", "coverage"],
     coverageReporter: {
       dir: "coverage/",
-      reporters: [{ type: "html", subdir: "html" }, { type: "text-summary" }],
+      reporters: [
+        { type: "html", subdir: "html" },
+        { type: "text-summary" },
+        { type: "json", subdir: ".", file: "coverage-final.json" },
+      ],
     },
     browsers: ["ChromeHeadless"],
     singleRun: true,

@@ -1,6 +1,6 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom";
 import Navbar from "../features/store/components/StoreNavbar.jsx";
 import LoginSection from "../features/auth/LoginSection.jsx";
 import { AuthContext } from "../features/auth/context/AuthContext.jsx";
@@ -17,6 +17,8 @@ import ProductCatalog from "../features/store/components/ProductCatalog.jsx";
 import Cart from "../features/cart/CartDrawer.jsx";
 import SearchModal from "../features/search/SearchModal.jsx";
 import CheckoutForm from "../features/checkout/CheckoutForm.jsx";
+import CheckoutPage from "../features/checkout/pages/CheckoutPage.jsx";
+import CheckoutSuccessPage from "../features/checkout/pages/CheckoutSuccessPage.jsx";
 import {
   CartProvider,
   useCart,
@@ -45,6 +47,10 @@ import {
   productImageSource,
 } from "../data/productImages.js";
 import { ToastProvider, useToast } from "../shared/feedback/ToastContext.jsx";
+import * as mockProducts from "../services/adapters/mock.js";
+import { listUsers, usersMode } from "../services/users.service.js";
+import "./services.spec.jsx";
+import "./shared.spec.jsx";
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -679,5 +685,120 @@ describe("Gas El Volcán - pruebas unitarias", () => {
 
     act(() => host.querySelector(".app-toast-close").click());
     expect(host.querySelector(".app-toast")).toBeNull();
+  });
+
+  function renderCheckout({ product, quantity, onOrderPlaced = () => {} }) {
+    saveProducts([product], window.localStorage);
+    saveCart([{ id: product.id, qty: quantity }], window.localStorage);
+    root = createRoot(host);
+    act(() =>
+      root.render(
+        <MemoryRouter initialEntries={["/checkout"]}>
+          <AuthContext.Provider
+            value={{
+              status: "authenticated",
+              user: {
+                name: "Ana Pérez",
+                email: "ana@gmail.com",
+                role: "CLIENTE",
+              },
+            }}
+          >
+            <CartProvider products={[product]}>
+              <Routes>
+                <Route element={<Outlet context={{ onOrderPlaced }} />}>
+                  <Route path="/checkout" element={<CheckoutPage />} />
+                  <Route
+                    path="/checkout/exito"
+                    element={<CheckoutSuccessPage />}
+                  />
+                </Route>
+              </Routes>
+            </CartProvider>
+          </AuthContext.Provider>
+        </MemoryRouter>,
+      ),
+    );
+  }
+
+  it("65. Un checkout exitoso vacía el carrito y descuenta stock", async () => {
+    window.localStorage.clear();
+    const product = { ...PRODUCTS[0], stock: 5 };
+    renderCheckout({ product, quantity: 2 });
+    act(() => {
+      fill("#checkout-phone", "+56912345678");
+      fill("#checkout-address", "Av. Pajaritos 1234");
+      fill("#checkout-commune", "Maipú");
+    });
+    await act(async () => {
+      host.querySelector('button[type="submit"]').click();
+      await new Promise((resolve) => setTimeout(resolve, 30));
+    });
+
+    expect(host.textContent).toContain("Pedido confirmado");
+    expect(readCart(PRODUCTS, window.localStorage)).toEqual([]);
+    expect(readProducts(window.localStorage)[0].stock).toBe(3);
+  });
+
+  it("66. Un checkout fallido conserva el carrito y muestra el error", async () => {
+    window.localStorage.clear();
+    const product = { ...PRODUCTS[0], stock: 1 };
+    renderCheckout({ product, quantity: 2 });
+    act(() => {
+      fill("#checkout-phone", "+56912345678");
+      fill("#checkout-address", "Av. Pajaritos 1234");
+      fill("#checkout-commune", "Maipú");
+    });
+    await act(async () => {
+      host.querySelector('button[type="submit"]').click();
+      await new Promise((resolve) => setTimeout(resolve, 30));
+    });
+
+    expect(host.textContent).toContain("Stock insuficiente");
+    expect(readCart([product], window.localStorage)).toEqual([
+      { id: product.id, qty: 2 },
+    ]);
+  });
+
+  it("67. El adaptador mock completa el ciclo CRUD del catálogo", async () => {
+    window.localStorage.clear();
+    const listed = await mockProducts.listProducts();
+    expect(listed.length).toBe(PRODUCTS.length);
+    expect(listed[0].stock).toBe(100);
+
+    const created = await mockProducts.createProduct({
+      name: "Producto adaptador",
+      category: "Accesorios",
+      price: 5500,
+      stock: 4,
+      image: "detector.jpg",
+      description: "Producto creado desde el adaptador mock.",
+      featured: false,
+    });
+    expect(created.stock).toBe(4);
+    expect(await mockProducts.getProduct(created.id)).not.toBeNull();
+
+    const updated = await mockProducts.updateProduct(created.id, {
+      ...created,
+      price: 7000,
+      stock: 6,
+    });
+    expect(updated.price).toBe(7000);
+    expect(updated.stock).toBe(6);
+
+    await mockProducts.deleteProduct(created.id);
+    expect(await mockProducts.getProduct(created.id)).toBeNull();
+    expect(await mockProducts.getProduct("no-existe")).toBeNull();
+  });
+
+  it("68. El servicio de usuarios usa el adaptador mock", async () => {
+    expect(usersMode).toBe("mock");
+    const users = await listUsers();
+    expect(users.length).toBe(3);
+    expect(users.map((user) => user.role)).toEqual([
+      "ADMIN",
+      "VENDEDOR",
+      "CLIENTE",
+    ]);
   });
 });

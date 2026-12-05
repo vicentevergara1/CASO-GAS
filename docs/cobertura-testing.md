@@ -2,13 +2,13 @@
 
 ## Objetivo
 
-Validar el renderizado, las props, el estado, los eventos, el CRUD y la persistencia del frontend React.
+Validar el renderizado, las props, el estado, los eventos, el CRUD, la persistencia, la capa HTTP y el comportamiento accesible del frontend React.
 
 ## Herramientas
 
 Jasmine, Karma, ChromeHeadless, Karma Coverage, React y Bootstrap 5.
 
-## 44 pruebas definidas
+## 68 pruebas definidas
 
 1. Navbar renderiza El Volcán.
 2. Navbar muestra `cartCount` mediante props.
@@ -54,20 +54,55 @@ Jasmine, Karma, ChromeHeadless, Karma Coverage, React y Bootstrap 5.
 42. Las pestañas de la cuenta se navegan con las flechas del teclado.
 43. El checkout marca el primer campo inválido y mueve el foco.
 44. Las notificaciones se muestran y se cierran manualmente.
+45. `request` construye la URL, adjunta credenciales y token.
+46. `request` serializa JSON, acepta 204 y preserva URLs absolutas.
+47. `request` convierte errores HTTP en `ApiError`.
+48. `request` genera mensajes para errores sin JSON y respuestas de texto.
+49. `request` distingue timeout, cancelación y error de red.
+50. `auth.service` aplica y limpia la sesión.
+51. `refreshSession` es singleton y limpia el token al fallar.
+52. `logout` limpia el token incluso si la petición falla.
+53. Los adaptadores reales envían el payload normalizado.
+54. Los adaptadores reales listan y normalizan productos, pedidos y usuarios.
+55. Los mappers cubren campos faltantes y valores inválidos.
+56. El adaptador mock de usuarios devuelve los roles demo.
+57. `orders.mock` rechaza carritos y cantidades inválidas.
+58. `orders.mock` suma duplicados, guarda el pedido y ordena el historial.
+59. `orders.mock` falla si el almacenamiento no puede guardar.
+60. `useDialog` enfoca el primer control, bloquea el scroll y aplica `inert` al fondo.
+61. `useDialog` contiene el foco con Tab y Shift+Tab.
+62. `useDialog` cierra con Escape y restaura el foco y los atributos del fondo.
+63. `useDialog` usa el botón de respaldo si el disparador ya no es visible.
+64. `useDialog` enfoca el diálogo cuando no hay controles y no actúa si está inactivo.
+65. Un checkout exitoso vacía el carrito y descuenta stock.
+66. Un checkout fallido conserva el carrito y muestra el error.
+67. El adaptador mock completa el ciclo CRUD del catálogo.
+68. El servicio de usuarios usa el adaptador mock.
+
+## Organización
+
+- `src/tests/components.spec.jsx`: componentes, persistencia, autenticación de interfaz, carrito, administración y checkout integrado.
+- `src/tests/services.spec.jsx`: capa HTTP, servicios y adaptadores con `fetch` mockeado.
+- `src/tests/shared.spec.jsx`: hook `useDialog` y comportamiento compartido.
+
+`src/tests/components.spec.jsx` importa los otros dos archivos para que el empaquetado de Karma los incluya.
 
 ## Mocks y preparación
 
-Las pruebas de componentes reemplazan los callbacks por funciones simuladas; las pruebas de persistencia utilizan un objeto de almacenamiento temporal en memoria para no modificar los datos del navegador real.
+Las pruebas de componentes reemplazan los callbacks por funciones simuladas; las pruebas de persistencia utilizan un objeto de almacenamiento temporal en memoria para no modificar los datos del navegador real. Las pruebas de servicios mockean `window.fetch` y lo restauran después de cada caso. Las pruebas de checkout integrado usan los adaptadores mock y un almacenamiento temporal.
 
 ## Ejecución
 
 ```bash
 npm install
 npm run test:evaluacion
+npm run coverage:check
 ```
 
-Karma genera el reporte actualizado en `coverage/html/index.html` cuando se ejecuta correctamente. Los reportes preexistentes son de una versión anterior y no corresponden a estas 44 pruebas. No se deben presentar como cobertura nueva.
+Karma genera el reporte HTML en `coverage/html/index.html`, el resumen en consola y el JSON en `coverage/coverage-final.json`.
 
-Cobertura de la última ejecución: **40.68% statements, 31.14% branches, 47.71% functions y 40.53% lines**.
+Cobertura global de la última ejecución: **42.87% statements, 33.05% branches, 50.84% functions y 42.66% lines**.
 
-Para demostrar calidad durante la defensa, ejecuta la suite actual, verifica que las 44 pruebas terminen correctamente y anota los porcentajes de líneas, funciones y ramas que entrega el nuevo reporte.
+Cobertura específica de `src/services/` y `src/shared/`: **93.48% statements, 74.81% branches, 90.91% functions y 95.97% lines**. `npm run coverage:check` remapea el bundle con su source map, exige un mínimo de 70% en las cuatro métricas y verifica que todos los archivos JavaScript de esas carpetas estén representados.
+
+Para demostrar calidad durante la defensa, ejecuta la suite actual, verifica que las 68 pruebas terminen correctamente y muestra ambos reportes: la cobertura global y la cobertura por capas. No presentes reportes preexistentes como si correspondieran a la última ejecución.

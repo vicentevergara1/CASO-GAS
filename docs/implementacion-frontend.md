@@ -107,13 +107,23 @@ src/
 
 `legacy/`, `assets/` y `src/output.css` pertenecen a la versión HTML anterior y no están conectados al flujo Vite actual. No se editan ni se eliminan sin una petición explícita. La aplicación React usa las imágenes de `public/assets/images/` mediante `import.meta.env.BASE_URL`.
 
+## Pruebas, cobertura y CI
+
+- Las pruebas se dividen en `src/tests/components.spec.jsx` (componentes y flujos de interfaz), `src/tests/services.spec.jsx` (capa HTTP, servicios y adaptadores con `fetch` mockeado) y `src/tests/shared.spec.jsx` (hook `useDialog`).
+- `src/tests/components.spec.jsx` importa los otros specs para que el empaquetado de Karma los incluya.
+- `karma.conf.cjs` genera reporte HTML y un JSON de cobertura en `coverage/coverage-final.json`.
+- `scripts/verificar-cobertura.mjs` remapea el bundle con su source map y exige un mínimo de 70% de statements, branches, functions y lines en `src/services/` y `src/shared/`.
+- El workflow de GitHub Pages ejecuta `npm ci`, `npm run lint`, `npm run format:check`, `npm run test:evaluacion`, `npm run coverage:check` y `npm run build`. La cobertura se publica como artefacto y cualquier fallo bloquea el despliegue.
+
 ## Verificaciones
 
 - `npm run lint`: correcto, sin errores ni warnings.
 - `npm run format:check`: correcto.
 - `npm run build`: compilación de producción correcta, con chunks lazy y `dist/404.html`.
-- `npm run test:evaluacion`: 44 pruebas unitarias aprobadas.
-- Cobertura: 40.68% statements, 31.14% branches, 47.71% functions y 40.53% lines.
+- `npm run test:evaluacion`: 68 pruebas aprobadas (componentes, servicios, adaptadores, checkout integrado y `useDialog`).
+- Cobertura global: 42.87% statements, 33.05% branches, 50.84% functions y 42.66% lines.
+- Cobertura de `src/services/` y `src/shared/`: 93.48% statements, 74.81% branches, 90.91% functions y 95.97% lines; `npm run coverage:check` correcto.
+- Se verificó el fallback de GitHub Pages con una ruta profunda: el servidor devuelve `404.html` y React Router renderiza el detalle del producto.
 - Verificación manual con backend real: login por rol, refresh al recargar, logout, rutas protegidas, creación de pedido, descuento de stock, carrito vacío y pedido visible en `/orders/mine`.
 - Verificación manual de Fase 4 con backend real: creación, edición, aparición en el catálogo y eliminación de un producto; listado de usuarios de solo lectura; un `CLIENTE` que intenta abrir `/admin` termina en `/403`.
 - Verificación de Fase 5: rutas de tienda y administración sin desbordamiento horizontal en 320, 390, 768 y 1920 px; modales usables en 320×568 con foco contenido y restaurado; tablas administrativas como tarjetas en móvil; checkout real con pedido #4 y carrito vaciado; notificación de éxito visible sin desbordamiento.
