@@ -16,7 +16,7 @@ export default function StoreOverlays({
           onDecrease={(id) => onQuantityChange(id, -1, products.find((product) => product.id === id))}
           onRemove={onRemove} onCheckout={onCheckout} />
       )}
-      {checkoutOpen && (
+      {checkoutOpen && canShop && (
         <Checkout items={cart} user={user} onClose={onCheckoutClose} onFinish={onFinish} />
       )}
       {searchOpen && canShop && (
