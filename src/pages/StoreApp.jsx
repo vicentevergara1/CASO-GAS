@@ -1,17 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Navbar from "../components/Navbar.jsx";
+import StoreContent from "../components/StoreContent.jsx";
+import StoreOverlays from "../components/StoreOverlays.jsx";
 import ProductCatalog from "../ProductCatalog.jsx";
-import Cart from "../components/Cart.jsx";
-import SearchModal from "../components/SearchModal.jsx";
-import Checkout from "../components/Checkout.jsx";
-import Admin from "../components/Admin.jsx";
-import OrdersPanel from "../components/OrdersPanel.jsx";
-import MyOrders from "../components/MyOrders.jsx";
 import Login from "../Login.jsx";
-import AdminUsers from "../components/AdminUsers.jsx";
-import DispatchDashboard from "../components/DispatchDashboard.jsx";
-import DriverDashboard from "../components/DriverDashboard.jsx";
-import StoreHome from "./StoreHome.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useCart } from "../hooks/useCart.js";
 import { useCatalog } from "../hooks/useCatalog.js";
@@ -42,7 +34,6 @@ export default function StoreApp() {
   const role = user?.role;
   const isSeller = role === "VENDEDOR";
   const isAdmin = role === "ADMIN";
-  const isClient = role === "CLIENTE";
   const isOperator = role === "OPERADORA";
   const isDriver = role === "REPARTIDOR";
   const canPlaceOrders = user?.role === "CLIENTE" || isAdmin;
@@ -147,34 +138,6 @@ export default function StoreApp() {
       ? <div className="container py-5"><p role="status">Cargando catálogo desde el backend…</p></div>
       : <ProductCatalog products={products} categories={categories} onAdd={addToCart} readOnly={isSeller} />;
 
-  let content;
-  if (isOperator) {
-    content = <DispatchDashboard onBack={() => navigate("dispatch")} />;
-  } else if (isDriver) {
-    content = <DriverDashboard onBack={() => navigate("driver")} />;
-  } else if (view === "users" && isAdmin) {
-    content = <AdminUsers onBack={() => navigate("store")} />;
-  } else if (view === "dispatch" && isAdmin) {
-    content = <DispatchDashboard onBack={() => navigate("store")} />;
-  } else if (isSeller) {
-    content = view === "orders"
-      ? <OrdersPanel onBack={() => navigate("products")} />
-      : <main id="inicio" className="store-main" style={{ paddingTop: 84 }}>
-          <section className="py-4 bg-light border-bottom">
-            <div className="container"><span className="badge text-bg-info mb-2">Vista de vendedor</span><h1 className="h2 fw-bold mb-1">Productos</h1><p className="text-secondary mb-0">Consulta el catálogo y el detalle de cada producto.</p></div>
-          </section>
-          {catalog}
-        </main>;
-  } else if (view === "admin" && isAdmin) {
-    content = <main style={{ paddingTop: 84 }}><Admin products={products} categories={categories} onSave={saveProduct} onDelete={removeProduct} onClose={() => navigate("store")} /></main>;
-  } else if (view === "my-orders" && isClient) {
-    content = <MyOrders onBack={() => navigate("store")} />;
-  } else if (view === "orders" && isAdmin) {
-    content = <main style={{ paddingTop: 84 }}><OrdersPanel onBack={() => navigate("store")} /></main>;
-  } else {
-    content = <StoreHome products={products} catalog={catalog} user={user} authLoading={authLoading} handleLogin={handleLogin} handleRegister={handleRegister} handleLogout={handleLogout} accountPrompt={accountPrompt} />;
-  }
-
   return (
     <>
       <Navbar
@@ -186,13 +149,20 @@ export default function StoreApp() {
         onSearch={() => { setView("store"); setSearchOpen(true); }}
         onLogout={handleLogout}
       />
-      {content}
-      {cartOpen && !isSeller && !isOperator && !isDriver && <Cart items={currentCart} onClose={() => setCartOpen(false)} onIncrease={(id) => changeQuantity(id, 1, products.find((product) => product.id === id))} onDecrease={(id) => changeQuantity(id, -1, products.find((product) => product.id === id))} onRemove={removeFromCart} onCheckout={beginCheckout} />}
-      {checkoutOpen && <Checkout items={currentCart} user={user} onClose={() => setCheckoutOpen(false)} onFinish={placeOrder} />}
-      {searchOpen && !isSeller && !isOperator && !isDriver && <>
-        <div className="modal-backdrop show" onClick={() => { setSearchOpen(false); setQuery(""); }} />
-        <SearchModal products={products} query={query} setQuery={setQuery} onAdd={addToCart} onClose={() => { setSearchOpen(false); setQuery(""); }} />
-      </>}
+      <StoreContent role={role} view={view} catalog={catalog} products={products}
+        categories={categories} user={user} authLoading={authLoading}
+        navigate={navigate} saveProduct={saveProduct} removeProduct={removeProduct}
+        handleLogin={handleLogin} handleRegister={handleRegister}
+        handleLogout={handleLogout} accountPrompt={accountPrompt} />
+      <StoreOverlays cartOpen={cartOpen} checkoutOpen={checkoutOpen}
+        searchOpen={searchOpen} canShop={!isSeller && !isOperator && !isDriver}
+        cart={currentCart} products={products} user={user}
+        query={query} setQuery={setQuery}
+        onCartClose={() => setCartOpen(false)}
+        onCheckoutClose={() => setCheckoutOpen(false)}
+        onSearchClose={() => { setSearchOpen(false); setQuery(""); }}
+        onQuantityChange={changeQuantity} onRemove={removeFromCart}
+        onCheckout={beginCheckout} onFinish={placeOrder} onAdd={addToCart} />
     </>
   );
 }
