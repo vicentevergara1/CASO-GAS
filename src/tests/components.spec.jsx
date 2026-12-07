@@ -353,4 +353,14 @@ describe("Gas El Volcan - pruebas unitarias", () => {
     expect(host.textContent).not.toContain("Registrar pedido");
   });
 
+  it("36. Checkout se cierra para perfiles que no pueden comprar", () => {
+    render(StoreOverlays, {
+      cartOpen: false, checkoutOpen: true, searchOpen: false, canShop: false,
+      cart: [{ ...PRODUCTS[0], qty: 1 }], products: PRODUCTS,
+      user: { role: "REPARTIDOR" },
+    });
+    expect(host.textContent).not.toContain("Registrar pedido");
+    expect(host.querySelector(".checkout-overlay")).toBeNull();
+  });
+
 });
