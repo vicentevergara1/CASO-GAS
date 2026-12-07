@@ -40,12 +40,12 @@ export default function StoreApp() {
 
   useEffect(() => {
     setView(initialViewForRole(role));
-    if (isSeller) {
+    if (isSeller || isOperator || isDriver) {
       setCartOpen(false);
       setSearchOpen(false);
       setCheckoutOpen(false);
     }
-  }, [role, isSeller]);
+  }, [role, isSeller, isOperator, isDriver]);
 
   function navigate(nextView) {
     if (!canNavigateTo(role, nextView)) return;
