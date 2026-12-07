@@ -4,6 +4,8 @@ import Navbar from "../components/Navbar.jsx";
 import ProductCard from "../components/ProductCard.jsx";
 import ProductCatalog from "../ProductCatalog.jsx";
 import Cart from "../components/Cart.jsx";
+import StoreContent from "../components/StoreContent.jsx";
+import StoreOverlays from "../components/StoreOverlays.jsx";
 import SearchModal from "../components/SearchModal.jsx";
 import Checkout from "../components/Checkout.jsx";
 import {
@@ -329,6 +331,26 @@ describe("Gas El Volcan - pruebas unitarias", () => {
 
   it("33. Inicio de sesión no bloquea cuentas preexistentes", () => {
     expect(validateAccountForm({ mode: "login", email: "admin@empresa.cl", password: "clave" })).toBe("");
+  });
+
+  it("34. Vendedor ve el catálogo sin herramientas administrativas", () => {
+    render(StoreContent, {
+      role: "VENDEDOR", view: "products",
+      catalog: <div data-testid="catalogo-solo-lectura">Catálogo disponible</div>,
+      products: PRODUCTS, categories: [],
+    });
+    expect(host.textContent).toContain("Vista de vendedor");
+    expect(host.textContent).toContain("Catálogo disponible");
+    expect(host.textContent).not.toContain("Administrar usuarios");
+  });
+
+  it("35. Los modales se ocultan para perfiles sin permiso de compra", () => {
+    render(StoreOverlays, {
+      cartOpen: true, checkoutOpen: false, searchOpen: false, canShop: false,
+      cart: [{ ...PRODUCTS[0], qty: 1 }], products: PRODUCTS,
+    });
+    expect(host.querySelector(".cart-overlay")).toBeNull();
+    expect(host.textContent).not.toContain("Registrar pedido");
   });
 
 });
