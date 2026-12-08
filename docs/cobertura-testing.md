@@ -8,7 +8,7 @@ Validar el renderizado, las props, el estado, los eventos, el CRUD, la persisten
 
 Jasmine, Karma, ChromeHeadless, Karma Coverage, React y Bootstrap 5.
 
-## 78 pruebas definidas
+## 79 pruebas definidas
 
 1. Navbar renderiza El Volcán.
 2. Navbar muestra `cartCount` mediante props.
@@ -86,6 +86,7 @@ Jasmine, Karma, ChromeHeadless, Karma Coverage, React y Bootstrap 5.
 74. La página de nosotros muestra el contenido con un `h1`.
 75. La página de preguntas frecuentes usa un `h1` y conserva el acordeón.
 76. El navbar y el pie de página enlazan la ruta `/faq`.
+77. El botón Volver arriba hace scroll al inicio y enfoca el contenido principal.
 
 ## Organización
 
@@ -109,8 +110,8 @@ npm run coverage:check
 
 Karma genera el reporte HTML en `coverage/html/index.html`, el resumen en consola y el JSON en `coverage/coverage-final.json`.
 
-Cobertura global de la última ejecución: **43.77% statements, 33.82% branches, 51.98% functions y 43.53% lines**.
+Cobertura global de la última ejecución: **43.82% statements, 33.83% branches, 52.09% functions y 43.58% lines**.
 
 Cobertura específica de `src/services/` y `src/shared/`: **93.29% statements, 74.59% branches, 91.00% functions y 95.42% lines**. `npm run coverage:check` remapea el bundle con su source map, exige un mínimo de 70% en las cuatro métricas y verifica que todos los archivos JavaScript de esas carpetas estén representados.
 
-Para demostrar calidad durante la defensa, ejecuta la suite actual, verifica que las 78 pruebas terminen correctamente y muestra ambos reportes: la cobertura global y la cobertura por capas. No presentes reportes preexistentes como si correspondieran a la última ejecución.
+Para demostrar calidad durante la defensa, ejecuta la suite actual, verifica que las 79 pruebas terminen correctamente y muestra ambos reportes: la cobertura global y la cobertura por capas. No presentes reportes preexistentes como si correspondieran a la última ejecución.

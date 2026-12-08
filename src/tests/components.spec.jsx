@@ -989,4 +989,29 @@ describe("Gas El Volcán - pruebas unitarias", () => {
     expect(faqLinks.length).toBe(2);
     faqLinks.forEach((link) => expect(link.getAttribute("href")).toBe("/faq"));
   });
+
+  it("77. El botón Volver arriba enfoca el contenido y hace scroll al inicio", () => {
+    const scrollSpy = spyOn(window, "scrollTo");
+    render(() => (
+      <>
+        <main id="contenido-principal" tabIndex={-1} />
+        <Contact />
+      </>
+    ));
+    const topButton = [...host.querySelectorAll("button")].find(
+      (button) => button.textContent.trim() === "Volver arriba",
+    );
+    expect(topButton).not.toBeUndefined();
+
+    act(() => topButton.click());
+
+    expect(document.activeElement).toBe(
+      host.querySelector("#contenido-principal"),
+    );
+    expect(scrollSpy).toHaveBeenCalledWith({
+      top: 0,
+      left: 0,
+      behavior: "smooth",
+    });
+  });
 });

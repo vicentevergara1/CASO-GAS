@@ -1,6 +1,12 @@
 import { Link } from "react-router-dom";
 import Icon from "../../../shared/components/Icon.jsx";
 
+function goToTop() {
+  const main = document.getElementById("contenido-principal");
+  main?.focus({ preventScroll: true });
+  window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+}
+
 export default function Contact() {
   return (
     <footer id="contacto" className="contact-section">
@@ -77,7 +83,9 @@ export default function Contact() {
             © {new Date().getFullYear()} Gas El Volcán. Todos los derechos
             reservados.
           </span>
-          <Link to="/">Volver arriba</Link>
+          <button type="button" className="contact-top" onClick={goToTop}>
+            Volver arriba
+          </button>
         </div>
       </div>
     </footer>

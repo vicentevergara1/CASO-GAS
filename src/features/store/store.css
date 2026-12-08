@@ -1163,9 +1163,29 @@
   font-size: 0.78rem;
 }
 
-.contact-bottom a {
+.contact-bottom a,
+.contact-top {
   color: #d7e9f0;
   font-weight: 600;
+}
+
+.contact-top {
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.contact-top:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.contact-top:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  border-radius: 0.2rem;
 }
 
 @media (max-width: 575.98px) {

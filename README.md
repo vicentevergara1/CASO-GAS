@@ -228,16 +228,16 @@ VITE_API_URL=http://localhost:8080
 
 ## Pruebas
 
-Las **78 pruebas** están distribuidas en `src/tests/components.spec.jsx`, `src/tests/services.spec.jsx` y `src/tests/shared.spec.jsx`. Al 2026-12-08, `npm run test:evaluacion` ejecuta **78/78 correctamente** (usar `VITE_API_MODE=mock` si el `.env` local está en modo real).
+Las **79 pruebas** están distribuidas en `src/tests/components.spec.jsx`, `src/tests/services.spec.jsx` y `src/tests/shared.spec.jsx`. Al 2026-12-08, `npm run test:evaluacion` ejecuta **79/79 correctamente** (usar `VITE_API_MODE=mock` si el `.env` local está en modo real).
 
 La cobertura global reportada actualmente es:
 
 | Métrica | Cobertura |
 |---|---|
-| Statements | 43.77% |
-| Branches | 33.82% |
-| Functions | 51.98% |
-| Lines | 43.53% |
+| Statements | 43.82% |
+| Branches | 33.83% |
+| Functions | 52.09% |
+| Lines | 43.58% |
 
 La cobertura específica de `src/services/` y `src/shared/`, que es la que exige el gate de Fase 6, es:
 
@@ -282,6 +282,6 @@ El reporte de cobertura se adjunta como artefacto de la ejecución. Un fallo de 
 
 ## Estado del proyecto
 
-**Implementado:** rutas con React Router, layouts de tienda y administración, páginas de catálogo/detalle/categoría, `404`, `403`, `ScrollToTop`, `ErrorBoundary`, capa HTTP, adaptadores `mock`/`real`, carga del catálogo con estados de carga/error/vacío, autenticación JWT, refresh persistente, cierre de sesión, rutas protegidas por rol, menús por rol, carrito centralizado, checkout con pedidos reales, descuento y refresco de stock, historial `/orders/mine`, CRUD de productos contra la API, validación por campo, confirmación de eliminación, tabla administrativa con búsqueda y paginación, listado de usuarios de solo lectura, formulario público de contacto, bandeja administrativa de mensajes de solo lectura, ESLint, Prettier, build con `404.html`, fallback de rutas profundas verificado, pipeline de lint/formato/pruebas/cobertura/build, cobertura mínima de 70% en servicios y módulos compartidos, tienda responsive, carga y compresión de imágenes, notificaciones accesibles, enlaces para saltar al contenido, errores inline con ARIA, pestañas navegables por teclado, modales con contención de foco y tablas administrativas adaptadas a móvil, páginas separadas de `/nosotros` y `/faq` y 78 pruebas unitarias y de integración.
+**Implementado:** rutas con React Router, layouts de tienda y administración, páginas de catálogo/detalle/categoría, `404`, `403`, `ScrollToTop`, `ErrorBoundary`, capa HTTP, adaptadores `mock`/`real`, carga del catálogo con estados de carga/error/vacío, autenticación JWT, refresh persistente, cierre de sesión, rutas protegidas por rol, menús por rol, carrito centralizado, checkout con pedidos reales, descuento y refresco de stock, historial `/orders/mine`, CRUD de productos contra la API, validación por campo, confirmación de eliminación, tabla administrativa con búsqueda y paginación, listado de usuarios de solo lectura, formulario público de contacto, bandeja administrativa de mensajes de solo lectura, ESLint, Prettier, build con `404.html`, fallback de rutas profundas verificado, pipeline de lint/formato/pruebas/cobertura/build, cobertura mínima de 70% en servicios y módulos compartidos, tienda responsive, carga y compresión de imágenes, notificaciones accesibles, enlaces para saltar al contenido, errores inline con ARIA, pestañas navegables por teclado, modales con contención de foco y tablas administrativas adaptadas a móvil, páginas separadas de `/nosotros` y `/faq`, botón accesible para volver al inicio y 79 pruebas unitarias y de integración.
 
 **Pendiente:** CRUD de usuarios en backend y frontend, cambio de estado de pedidos, respuesta/SMTP de contacto, pasarela de pagos, contenido definitivo de ofertas/blog, migraciones y ampliación de la cobertura global.
