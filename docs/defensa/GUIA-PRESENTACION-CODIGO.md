@@ -1,50 +1,25 @@
-# Guía para presentar el código — Gas El Volcán
+# Defensa individual · Gas El Volcán
 
-## Recorrido funcional
+DSY1104 · EFT · Forma C
 
-1. Iniciar Spring Boot y MariaDB; luego abrir el frontend con `npm run dev`.
-2. Mostrar que productos y categorías llegan desde el backend.
-3. Abrir el detalle de un producto para explicar la consulta `GET /api/v1/products/{id}`.
-4. Iniciar sesión con una cuenta ADMIN de prueba, modificar stock o precio y comprobar el cambio en la tienda.
-5. Cerrar sesión y entrar con una cuenta VENDEDOR. Mostrar que su navegación solo presenta productos y pedidos; abrir un pedido y revisar sus líneas.
-6. Entrar con una cuenta CLIENTE, agregar al carrito, recargar y comprobar que se conservan IDs y cantidades.
-7. Enviar un pedido válido y mostrar el ID y estado que devuelve el backend.
-8. Probar una cantidad mayor al stock y explicar el mensaje de error que devuelve la API.
-9. Ejecutar `npm run test:evaluacion` y `npm run build`; presentar únicamente resultados obtenidos en ese momento.
+El Anexo 1 indica 15 minutos de presentación del equipo y 5 de preguntas. Abre el código y muestra el recorrido con una cuenta de ensayo por rol. Comprueba el entorno de la demostración antes de exponer.
 
-## Archivos que conviene explicar
+| Pregunta | Respuesta para explicar | Archivo que puedes abrir |
+|---|---|---|
+| ¿Cómo se organiza React? | main.jsx monta la aplicación. App.jsx instala el proveedor de sesión y StoreApp.jsx elige entre acceso y tienda. Los hooks manejan carrito y catálogo. Los componentes reciben datos y acciones por props. | [main.jsx](../../src/main.jsx), [App.jsx](../../src/App.jsx), [StoreApp.jsx](../../src/pages/StoreApp.jsx) |
+| ¿Dónde se ve HTML5, CSS y Bootstrap? | La SPA usa etiquetas semánticas, navegación, imágenes y video. Bootstrap adapta columnas y menú, y styles.css define el diseño del proyecto. | [StoreHome.jsx](../../src/pages/StoreHome.jsx), [Navbar.jsx](../../src/components/Navbar.jsx), [styles.css](../../src/styles.css) |
+| ¿Cómo validas formularios? | Las etiquetas se asocian a cada entrada. La validación JavaScript entrega mensajes antes de enviar. Spring valida de nuevo los DTO y el servidor comprueba stock y totales. | [Checkout.jsx](../../src/components/Checkout.jsx), [checkoutValidation.js](../../src/validation/checkoutValidation.js), [ApiModels.java](https://github.com/vicentevergara1/backend-caso-gas/blob/main/src/main/java/cl/duoc/gaselvolcan/dto/ApiModels.java) |
+| ¿Qué es un endpoint? | Es una operación identificada por método HTTP y ruta, por ejemplo GET /api/v1/products/{id}. Devuelve datos o un código de error según las reglas del recurso. | [ProductController.java](https://github.com/vicentevergara1/backend-caso-gas/blob/main/src/main/java/cl/duoc/gaselvolcan/controller/ProductController.java) |
+| ¿Cómo funciona REST y CRUD? | React envía JSON a rutas de recursos. GET consulta, POST crea, PUT actualiza y DELETE elimina. PATCH cambia parte del recurso, por ejemplo el estado de un despacho. Las anotaciones GetMapping, PostMapping, PutMapping, PatchMapping y DeleteMapping mapean esos métodos en Spring. | [productService.js](../../src/services/productService.js), [ProductController.java](https://github.com/vicentevergara1/backend-caso-gas/blob/main/src/main/java/cl/duoc/gaselvolcan/controller/ProductController.java), [DispatchController.java](https://github.com/vicentevergara1/backend-caso-gas/blob/main/despachos/src/main/java/cl/duoc/gaselvolcan/dispatch/DispatchController.java) |
+| ¿Qué hace cada capa? | Controller recibe HTTP, Service aplica las reglas, Repository consulta y persiste mediante JPA, y Entity representa datos y relaciones de tablas. | [Paquetes del principal](https://github.com/vicentevergara1/backend-caso-gas/tree/main/src/main/java/cl/duoc/gaselvolcan) |
+| ¿Cómo se garantiza el stock? | OrderService bloquea cada producto al comprar, verifica cantidad, calcula el total en el servidor y guarda la boleta junto al descuento en una transacción. | [OrderService.java](https://github.com/vicentevergara1/backend-caso-gas/blob/main/src/main/java/cl/duoc/gaselvolcan/services/OrderService.java), [ProductRepository.java](https://github.com/vicentevergara1/backend-caso-gas/blob/main/src/main/java/cl/duoc/gaselvolcan/repository/ProductRepository.java) |
+| ¿Qué es JWT? | Tiene encabezado, carga y firma. El encabezado indica el algoritmo, la carga lleva sujeto, roles y vencimiento, y la firma permite detectar alteraciones. Spring valida HS256, emisor, expiración y permisos de la cuenta. | [AuthenticationService.java](https://github.com/vicentevergara1/backend-caso-gas/blob/main/src/main/java/cl/duoc/gaselvolcan/services/AuthenticationService.java), [SecurityConfig.java](https://github.com/vicentevergara1/backend-caso-gas/blob/main/src/main/java/cl/duoc/gaselvolcan/config/SecurityConfig.java) |
+| ¿Qué ocurre al recargar o cerrar sesión? | El token de acceso vive en memoria. La recarga usa la cookie HttpOnly para pedir otro token. El backend guarda el hash del token de renovación, lo rota y lo invalida al cerrar sesión. | [AuthContext.jsx](../../src/context/AuthContext.jsx), [api.js](../../src/services/api.js), [AuthController.java](https://github.com/vicentevergara1/backend-caso-gas/blob/main/src/main/java/cl/duoc/gaselvolcan/controller/AuthController.java) |
+| ¿Dónde se aplican roles y propiedad? | React muestra la navegación adecuada. Spring restringe cada operación. Los servicios verifican que el cliente sea dueño del pedido y que el repartidor esté asignado antes de actualizar. | [storeNavigation.js](../../src/utils/storeNavigation.js), [OrderService.java](https://github.com/vicentevergara1/backend-caso-gas/blob/main/src/main/java/cl/duoc/gaselvolcan/services/OrderService.java), [DispatchService.java](https://github.com/vicentevergara1/backend-caso-gas/blob/main/despachos/src/main/java/cl/duoc/gaselvolcan/dispatch/DispatchService.java) |
+| ¿Cómo se ejecuta el testing? | npm run test:evaluacion prepara el código instrumentado y Karma ejecuta Jasmine en Chromium. La suite comprueba DOM, eventos y props. El reporte separa sentencias, ramas, funciones y líneas. | [karma.conf.cjs](../../karma.conf.cjs), [components.spec.jsx](../../src/tests/components.spec.jsx), [Cobertura](../entrega/cobertura-testing.md) |
+| ¿Qué presenta Swagger? | Lee el contrato OpenAPI generado desde los controladores. Muestra métodos, parámetros y respuestas. Caddy deja al principal en la raíz y a despachos bajo /dispatch, incluido su Swagger. | [OpenApiConfig.java](https://github.com/vicentevergara1/backend-caso-gas/blob/main/src/main/java/cl/duoc/gaselvolcan/config/OpenApiConfig.java), [DispatchOpenApi.java](https://github.com/vicentevergara1/backend-caso-gas/blob/main/despachos/src/main/java/cl/duoc/gaselvolcan/dispatch/DispatchOpenApi.java) |
+| ¿Cómo se conectan GitHub Pages, Caddy, EC2 y datos? | Pages entrega la SPA. El navegador llama por HTTPS a Caddy en EC2. Caddy envía al puerto interno del servicio adecuado, y cada servicio usa su esquema MariaDB. | [deploy.yml](../../.github/workflows/deploy.yml), [Caddyfile de ejemplo](https://github.com/vicentevergara1/backend-caso-gas/blob/main/despliegue/Caddyfile.EFT.ejemplo), [docker-compose.yml](https://github.com/vicentevergara1/backend-caso-gas/blob/main/docker-compose.yml) |
+| ¿Cómo se comunican los microservicios? | Despachos consulta el pedido y personal autorizado vía REST con el JWT del actor. Las transiciones se sincronizan con el principal mediante una operación interna que valida la identidad y una clave de servicio. | [DispatchService.java](https://github.com/vicentevergara1/backend-caso-gas/blob/main/despachos/src/main/java/cl/duoc/gaselvolcan/dispatch/DispatchService.java), [OrderController.java](https://github.com/vicentevergara1/backend-caso-gas/blob/main/src/main/java/cl/duoc/gaselvolcan/controller/OrderController.java) |
+| ¿Por qué se pide sesión antes del catálogo? | El Anexo 1 presenta una tienda pública y Forma C §0.2 exige autenticación salvo en acceso y registro. Para el caso se aplicó la regla explícita de privacidad. | [AccessGate.jsx](../../src/components/AccessGate.jsx), [ERS](../entrega/ERS.md#diferencias-entre-documentos) |
 
-- `src/main.jsx`: inicia React; no contiene validaciones de formularios ni llamadas a la API.
-- `src/App.jsx`: monta el proveedor de autenticación y la aplicación.
-- `src/pages/StoreApp.jsx`: coordina navegación, roles de interfaz, carrito y pedidos.
-- `src/hooks/useCatalog.js`: consulta GET de productos y categorías.
-- `src/hooks/useCart.js` y `src/data/cartStorage.js`: carrito y persistencia local.
-- `src/validation/accountValidation.js`: validación de login y registro.
-- `src/validation/productValidation.js`: validación del formulario de administración.
-- `src/validation/checkoutValidation.js`: validación de los campos de entrega.
-- `src/services/productService.js` y `src/services/orderService.js`: operaciones de productos y pedidos.
-- `src/services/api.js`: agrega el JWT, incluye cookies, renueva la sesión cuando recibe `401` y traduce errores HTTP.
-- `src/context/AuthContext.jsx`: realiza login/registro/logout y restaura al recargar mediante la cookie HttpOnly.
-- `src/components/Admin.jsx`: formulario y acciones de administración que llaman al backend.
-- `src/components/OrdersPanel.jsx`: lista y detalle de pedidos disponibles para ADMIN y VENDEDOR.
-- `src/components/Checkout.jsx`: valida los datos antes de enviar el pedido.
-- `src/ProductCatalog.jsx`: filtros y detalle con consulta a la API.
-
-## Preguntas de defensa
-
-**¿Dónde queda el JWT?** El access token queda en memoria de JavaScript y se envía como `Authorization: Bearer`. El refresh token lo administra Spring Boot en una cookie `HttpOnly`; React no puede leerla.
-
-**¿Qué pasa al recargar?** React solicita `/api/v1/auth/refresh`. El backend valida la cookie y devuelve un access token nuevo y los datos de la cuenta.
-
-**¿Cómo se limitan los roles?** React oculta funciones que el rol no debe usar, pero Spring Security también valida cada endpoint. La protección del servidor es la que impide accesos directos.
-
-**¿Quién calcula el precio final del pedido?** El backend. El frontend envía IDs y cantidades; el servidor vuelve a leer precios y stock desde la base de datos.
-
-**¿El pago es real?** No. El backend entregado registra un pedido pendiente y un método seleccionado; no contiene una pasarela ni procesa tarjetas.
-
-## Antes de exponer
-
-- Completar la prueba local con MariaDB y guardar capturas reales de login, roles, producto y pedido.
-- Revisar Swagger y la configuración del origen CORS.
-- No mostrar contraseñas ni valores reales de variables de entorno.
-- El material recibido para el manual y la documentación de APIs contiene ejemplos de Pokémon Go; reemplázalos por evidencia de Gas El Volcán.
+Demuestra en orden. Cliente registra el pedido, operadora lo asigna, repartidor comparte ubicación y confirma pago, cliente verifica la entrega. Señala en cada paso el método REST, el rol y la tabla que corresponde. En el informe distingue la demostración local del estado publicado de la API. [APIs e Integración](../entrega/INTEGRACION_EVALUACION_3.md)

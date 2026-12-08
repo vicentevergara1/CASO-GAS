@@ -1,81 +1,131 @@
-# Manual de usuario — Gas El Volcán
+# Manual de usuario · Gas El Volcán
 
-Registro de una revisión anterior. El [README principal](../../README.md) describe la versión vigente.
+DSY1104 · EFT · Forma C
 
+Capturas de Chromium con la aplicación conectada a los dos servicios Spring Boot, Caddy y MariaDB de ensayo. Los pedidos, cuentas y datos de contacto son sintéticos. La sección de integración registra el estado de la API publicada.
 
-**Versión:** Evaluación Final Transversal — revisión frontend  
-**Público:** clientes, vendedores y administradores de la tienda.
+## Ingresar o crear cuenta
 
-> Para la entrega académica, agrega capturas tomadas con el backend conectado donde se indica. No se incluyen capturas ficticias.
+Abre [Gas El Volcán](https://vicentevergara1.github.io/CASO-GAS/). Selecciona **Ingresar** con una cuenta existente. Para registrarte como cliente, selecciona **Crear cuenta** y completa nombre, correo y contraseña.
 
-## Requisitos
+**Figura 1**
 
-- Navegador actualizado.
-- Frontend iniciado con `npm run dev` o publicado en un servidor web.
-- Backend Spring Boot y base de datos disponibles.
-- URL de la API configurada en `VITE_API_BASE_URL`.
+*Pantalla de acceso*
 
-## Ingresar o crear una cuenta
+![Pantalla de acceso](capturas/01-acceso.png)
 
-1. Abre la tienda y selecciona **Cuenta**.
-2. Para ingresar, escribe el correo y contraseña configurados en el backend.
-3. Para registrarte como cliente, selecciona **Crear cuenta**, escribe tu nombre, correo y una contraseña de al menos ocho caracteres.
-4. Si los datos son correctos, la cuenta y su rol se muestran en el panel de cuenta.
+**Nota.** El catálogo se habilita tras autenticar la cuenta.
 
-La aplicación conserva la sesión mediante una cookie HttpOnly emitida por el backend. Al recargar la página, verifica la sesión antes de mostrar las opciones correspondientes al rol.
+## Cliente · Catálogo, pedido y seguimiento
 
-**Captura 1 — Inicio de sesión o registro:** pendiente de tomar con el backend activo.
+Busca un producto o filtra por categoría. Abre **Ver detalle** para revisar stock y precio. Selecciona **Agregar**, ajusta el carrito y abre **Registrar pedido**. Completa teléfono, dirección y comuna. El pago se realiza en efectivo al recibir el pedido. En **Mis pedidos** revisa estado y seguimiento.
 
-## Comprar como cliente
+**Figura 2**
 
-1. Usa el catálogo para filtrar por categoría o buscar un producto.
-2. Selecciona **Ver detalle** para consultar información actualizada del producto.
-3. Agrega productos al carrito y ajusta las cantidades.
-4. Inicia sesión como CLIENTE si aún no lo has hecho.
-5. En el checkout, completa los datos de entrega y selecciona el método de pago.
-6. Presiona **Registrar pedido**. El backend vuelve a comprobar el precio y el stock.
-7. La confirmación muestra el número, estado y total devueltos por la API.
+*Detalle de un cilindro*
 
-No se procesa un pago real. No ingreses ni compartas datos de tarjeta: el backend registra el método seleccionado y crea un pedido pendiente.
+![Detalle de un cilindro](capturas/02-detalle.png)
 
-**Captura 2 — Catálogo y detalle de producto:** pendiente de tomar con el backend activo.  
-**Captura 3 — Carrito y validación del checkout:** pendiente de tomar con el backend activo.  
-**Captura 4 — Pedido confirmado con ID y estado:** pendiente de tomar con el backend activo.
+**Nota.** El producto y su disponibilidad se consultan al backend.
 
-## Consultar productos y pedidos como vendedor
+**Figura 3**
 
-1. Inicia sesión con una cuenta VENDEDOR creada por el administrador del backend.
-2. La barra de navegación muestra únicamente **Productos**, **Pedidos** y **Cerrar sesión**.
-3. En **Productos**, revisa el catálogo y abre el detalle de cada artículo.
-4. En **Pedidos**, consulta la lista y selecciona **Ver detalle** para obtener sus datos.
+*Datos de entrega y resumen de compra*
 
-El rol vendedor no muestra carrito, checkout ni acciones para modificar productos.
+![Datos de entrega y resumen de compra](capturas/03-checkout.png)
 
-**Captura 5 — Vista restringida del vendedor:** pendiente de tomar con el backend activo.  
-**Captura 6 — Lista y detalle de pedidos:** pendiente de tomar con el backend activo.
+**Nota.** La pantalla indica el total y el método de pago contra entrega.
 
-## Administrar productos
+**Figura 4**
 
-1. Inicia sesión con una cuenta ADMIN.
-2. Abre **Administración**.
-3. Completa o modifica nombre, categoría, precio, stock, imagen y descripción.
-4. Guarda el formulario. La aplicación utiliza los endpoints protegidos del backend para crear o actualizar el producto.
-5. Para eliminar un producto, selecciona **Eliminar** y confirma. Si el backend rechaza la operación, se muestra el error.
-6. Abre **Pedidos** para revisar ventas y detalles.
+*Pedido registrado*
 
-**Captura 7 — CRUD de productos como administrador:** pendiente de tomar con el backend activo.
+![Pedido registrado](capturas/04-pedido.png)
 
-## Video informativo
+**Nota.** La confirmación muestra el identificador generado por el servidor.
 
-En la página de inicio, revisa la sección **Cómo registrar un pedido**. El video usa un recurso local del proyecto y explica el flujo sin realizar compras ni pagos reales.
+**Figura 5**
 
-## Cerrar sesión y errores
+*Seguimiento en camino*
 
-- Selecciona **Cerrar sesión** para invalidar la cookie de renovación en el backend y eliminar el access token de memoria.
-- Si no se conecta el catálogo, confirma que Spring Boot está activo y que `VITE_API_BASE_URL` corresponde a su origen.
-- Si aparece “No tienes permisos”, revisa la cuenta y el rol. Los permisos efectivos los aplica Spring Security en el backend.
-- Si un pedido falla por stock, corrige la cantidad o consulta al administrador.
+![Seguimiento en camino](capturas/07-seguimiento.png)
 
-## Evidencia pendiente antes de entregar
+**Nota.** El mapa muestra el destino y la última ubicación enviada con permiso. La posición GPS se configuró en el navegador de ensayo.
 
-Reemplaza los avisos de captura por pantallazos reales del sistema integrado, documentados con número, título, imagen y nota, como pide la plantilla oficial. No uses datos de acceso reales en las capturas.
+**Figura 6**
+
+*Vista del catálogo en tableta*
+
+![Vista del catálogo en tableta](capturas/09-tienda-tableta.png)
+
+**Nota.** Captura de la tienda autenticada a 768 px.
+
+## Operadora · Asignación
+
+En **Despachos**, selecciona un pedido pendiente y un repartidor activo. Marca el destino en el mapa y pulsa **Asignar**. En **Mapa de despachos del día** revisa las entregas que ya tienen coordenadas.
+
+**Figura 7**
+
+*Selección de pedido, repartidor y punto de entrega*
+
+![Selección de pedido, repartidor y punto de entrega](capturas/05-asignar.png)
+
+**Nota.** El panel de la derecha muestra entregas previamente asignadas.
+
+## Repartidor · GPS y confirmación de entrega
+
+Abre **Mis entregas** e inicia el trayecto. Usa **Enviar ubicación ahora** o **Compartir ubicación en vivo** y permite el acceso a la ubicación. Al recibir el efectivo marca la casilla de confirmación y pulsa **Confirmar entrega**.
+
+**Figura 8**
+
+*Ruta activa desde un teléfono*
+
+![Ruta activa desde un teléfono](capturas/06-reparto-movil.png)
+
+**Nota.** La captura a 360 px muestra el pedido EN_CAMINO.
+
+**Figura 9**
+
+*Entrega y pago registrados*
+
+![Entrega y pago registrados](capturas/08-pago-entrega.png)
+
+**Nota.** El aviso aparece después de que el microservicio guarda la confirmación.
+
+## Administración · Usuarios y productos
+
+Abre **Usuarios** para crear cuentas, editar sus datos, asignar roles o desactivarlas. En **Administración** busca un producto, crea uno nuevo o edita el precio y stock. Comprueba los datos antes de eliminar un producto.
+
+**Figura 10**
+
+*Panel de administración de usuarios*
+
+![Panel de administración de usuarios](capturas/10-usuarios.png)
+
+**Nota.** Los correos pertenecen a cuentas sintéticas del entorno de ensayo.
+
+**Figura 11**
+
+*Administración del catálogo*
+
+![Administración del catálogo](capturas/11-productos-admin.png)
+
+**Nota.** El formulario y el listado corresponden a productos de MariaDB.
+
+## Vendedor · Consulta
+
+Selecciona **Productos** o **Pedidos** y abre el detalle del elemento que quieres consultar.
+
+**Figura 12**
+
+*Listado de pedidos de vendedor*
+
+![Listado de pedidos de vendedor](capturas/12-vendedor.png)
+
+**Nota.** El menú muestra las dos vistas disponibles para el perfil VENDEDOR.
+
+## Cerrar sesión y reintentar
+
+Pulsa **Cerrar sesión** desde el menú. Si falla una consulta, revisa el mensaje en pantalla y vuelve a actualizar. Si un pedido ya recibió un número, búscalo en **Mis pedidos** antes de volver a registrarlo.
+
+[APIs e Integración](INTEGRACION_EVALUACION_3.md)

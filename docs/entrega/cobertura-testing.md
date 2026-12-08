@@ -1,65 +1,34 @@
-# Pruebas del frontend — Gas El Volcán
+# Documento de cobertura del testing · Gas El Volcán
 
-Registro de una revisión anterior. El [README principal](../../README.md) describe la versión vigente.
+DSY1104 · Evaluación Final Transversal · indicador IE2.3.1
 
+## Ejecuciones
 
-## Objetivo
+| Comando o escenario | Resultado | Alcance |
+|---|---|---|
+| npm ci | Correcto | Instalación del lockfile. |
+| npm run test:verificaciones | 58/58 | Validaciones, permisos de vistas, stock, configuración y cliente REST. Usa mocks y verificaciones de código donde corresponde. |
+| npm run test:evaluacion | 37/37 | Jasmine y Karma en Chromium. Renderizado, props, interacciones del DOM y lógica de componentes. |
+| npm run build | Correcto | CSS y JavaScript de producción generados por Vite. Validación del origen compilado aprobada. |
+| mvn -B -f pom.xml verify | 9/9 | JUnit, MockMvc, H2 y empaquetado del servicio principal. Incluye CRUD, CORS, autenticación, renovación y catálogo por rol. |
+| mvn -B -f despachos/pom.xml verify | 14/14 | JUnit, MockMvc, H2 y empaquetado de despachos. Incluye roles, transiciones, GPS y comunicación simulada con el principal. |
+| Chromium, Caddy, Spring Boot y MariaDB | Correcto en ensayo | Registro, login, recarga, logout, checkout, stock, CRUD, asignación, GPS, seguimiento y pago. Sin errores de JavaScript observados. |
+| Responsive | Correcto en las vistas recorridas | Comprobación de navegación y ancho a 360, 768 y 1280 px. |
+| API fuera de ensayo | Pendiente | El workflow remoto no pudo establecer conexión con EC2. |
 
-Validar el renderizado, las props, el estado, los eventos, las utilidades del carrito/productos y la validación de formularios React.
+## Medición de Istanbul en Jasmine/Karma
 
-## Herramientas
+| Métrica | Cobertura | Elementos ejercitados |
+|---|---|---|
+| Sentencias | 24,25 % | 259/1068 |
+| Ramas | 30,56 % | 195/638 |
+| Funciones | 23,78 % | 78/328 |
+| Líneas | 27,81 % | 237/852 |
 
-Jasmine, Karma, ChromeHeadless, Karma Coverage, React y Bootstrap 5.
+Los porcentajes corresponden al código instrumentado por la suite Jasmine/Karma. El recorrido con navegador y las pruebas Node tienen evidencia independiente. Maven registra casos aprobados y no genera un porcentaje Java en esta configuración.
 
-## 33 pruebas definidas
+## Reproducción
 
-1. Navbar renderiza El Volcán.
-2. Navbar muestra `cartCount` mediante props.
-3. ProductCard muestra nombre y precio recibidos.
-4. ProductCard ejecuta `onAdd`.
-5. ProductCatalog muestra todos los productos.
-6. ProductCatalog cambia el filtro por categoría.
-7. Cart calcula el total y muestra Registrar pedido.
-8. Checkout muestra los datos de entrega y el resumen.
-9. SearchModal muestra coincidencias.
-10. SearchModal muestra el mensaje sin resultados.
-11. SearchModal muestra imagen, precio y controles de carrito.
-12. SearchModal agrega la cantidad elegida.
-13. SearchModal aplica un filtro por categoría.
-14. `readProducts` entrega el catálogo inicial sin datos almacenados.
-15. `createProduct` crea un producto con ID único.
-16. `updateProduct` cambia el precio sin mutar el original.
-17. `deleteProduct` elimina un producto por ID.
-18. `createProduct` rechaza precios inválidos.
-19. `saveProducts` y `readProducts` guardan y recuperan el catálogo.
-20. `saveCart` y `readCart` guardan y recuperan cantidades.
-21. `readCart` ignora los productos eliminados.
-22. Admin permite seleccionar un producto para editar.
-23. Checkout exige los datos obligatorios antes de enviar un pedido.
-24. La ruta de las imágenes existentes se conserva.
-25. ProductCard muestra las fotografías subidas guardadas como datos de imagen.
-26. El procesamiento de fotografías rechaza archivos no compatibles.
-27. La persistencia conserva la fotografía cargada.
-28. Admin acepta fotografías JPG/PNG/WEBP y muestra la vista previa al editar.
-29. Navbar limita el menú de VENDEDOR a productos, pedidos y cierre de sesión.
-30. ProductCard oculta la opción de compra en modo de solo lectura.
-31. Registro valida correo y contraseña según la API actual.
-32. Administración impide guardar productos con datos inválidos.
-33. Inicio de sesión no bloquea cuentas preexistentes con correos empresariales.
+En el frontend ejecuta npm ci, npm run test:verificaciones, npm run test:evaluacion y npm run build. Karma genera el reporte navegable en coverage/html y los datos LCOV en coverage/lcov.info. Se puede indicar Chromium con CHROME_BIN. En el backend ejecuta ambos comandos Maven con Java 17. La cobertura mejora al agregar casos de interfaz por rol, errores de los servicios y opciones del checkout a Jasmine.
 
-## Mocks y preparación
-
-Las pruebas de componentes reemplazan los callbacks por funciones simuladas; las pruebas de persistencia usan un almacenamiento temporal en memoria. Esta suite no prueba la conexión HTTP, JWT, CORS, MariaDB ni los permisos reales del backend: eso requiere levantar ambos proyectos y hacer pruebas de integración aparte.
-
-## Ejecución
-
-```bash
-npm install
-npm run test:evaluacion
-```
-
-Karma genera el reporte actualizado en `coverage/html/index.html` cuando se ejecuta correctamente. Los reportes preexistentes son de una versión anterior y no corresponden a las 33 pruebas enumeradas. No se deben presentar como cobertura nueva.
-
-La versión EFT incorpora además comprobaciones Node de configuración, estructura, formulario y cliente HTTP (`npm run test:verificaciones`). Estas pruebas no sustituyen Jasmine/Karma ni representan cobertura de componentes React. En la revisión EFT actual pasaron 44/44 verificaciones Node; la suite Jasmine/Karma y su cobertura siguen pendientes de ejecución en navegador.
-
-Para demostrar calidad durante la defensa, ejecuta la suite actual y anota únicamente los resultados y porcentajes que genere en ese momento. No uses reportes preexistentes como prueba de la versión actual.
+[Pruebas Jasmine](../../src/tests/components.spec.jsx) · [Configuración Karma](../../karma.conf.cjs) · [Actions frontend](https://github.com/vicentevergara1/CASO-GAS/actions) · [Actions backend](https://github.com/vicentevergara1/backend-caso-gas/actions) · [Comprobación de AWS](https://github.com/vicentevergara1/CASO-GAS/actions/runs/47960745101/job/147122571906)
