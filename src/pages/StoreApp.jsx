@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import Login from "../Login.jsx";
+import AccessGate from "../components/AccessGate.jsx";
 import Navbar from "../components/Navbar.jsx";
 import StoreContent from "../components/StoreContent.jsx";
 import StoreOverlays from "../components/StoreOverlays.jsx";
@@ -16,15 +16,7 @@ export default function StoreApp() {
   const { user, loading, login, register, logout } = useAuth();
 
   if (loading || !user) {
-    return (
-      <main className="container py-4">
-        <header className="text-center">
-          <img src={`${import.meta.env.BASE_URL}assets/images/logo.png`} alt="" width="72" height="72" />
-          <h1>Gas El Volcán</h1>
-        </header>
-        <Login loading={loading} onLogin={login} onRegister={register} />
-      </main>
-    );
+    return <AccessGate loading={loading} onLogin={login} onRegister={register} />;
   }
 
   return <AuthenticatedStore key={user.id} user={user} logout={logout} />;

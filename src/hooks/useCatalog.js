@@ -26,7 +26,11 @@ export function useCatalog(onProductsLoaded, enabled = true) {
   }, [onProductsLoaded]);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      setProducts([]);
+      setCategories([]);
+      return;
+    }
     refreshProducts();
     getCategories()
       .then((data) => setCategories(Array.isArray(data) ? data : []))

@@ -64,7 +64,8 @@ test("el catálogo antiguo queda reservado para pruebas", () => {
 test("Forma C exige una sesión antes de montar la tienda y solicitar el catálogo", () => {
   const app = source("src/pages/StoreApp.jsx");
   assert.match(app, /if \(loading \|\| !user\) \{/);
-  assert.match(app, /<Login loading=\{loading\}/);
+  assert.match(app, /<AccessGate loading=\{loading\}/);
+  assert.match(source("src/components/AccessGate.jsx"), /<Login loading=/);
   assert.match(app, /return <AuthenticatedStore key=\{user.id\}/);
   assert.match(app, /useCatalog\(restoreCart, canShop \|\| isSeller\)/);
   assert.doesNotMatch(source(".env.production"), /VITE_REQUIRE_LOGIN/);
