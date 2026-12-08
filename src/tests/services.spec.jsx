@@ -189,7 +189,8 @@ describe("Servicios HTTP y adaptadores", () => {
       }),
     );
     await register({
-      name: "Ana",
+      firstName: "Ana",
+      lastName: "",
       email: "ana@gmail.com",
       password: "clave123",
     });

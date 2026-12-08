@@ -46,9 +46,9 @@
  *
  * @typedef {Object} User
  * @property {number} id
- * @property {string} run
+ * @property {string | null} run RUN opcional; `null` si no se registró.
  * @property {string} firstName
- * @property {string} lastName
+ * @property {string} lastName Puede ser una cadena vacía.
  * @property {string} email
  * @property {string | null} birthDate Fecha ISO `YYYY-MM-DD`, o `null`.
  * @property {string | null} region
@@ -77,9 +77,9 @@
  * Datos de registro público. El backend siempre crea un `CLIENTE`.
  *
  * @typedef {Object} RegisterRequest
- * @property {string} run
+ * @property {string | null} [run] RUN opcional.
  * @property {string} firstName
- * @property {string} lastName
+ * @property {string} lastName Puede ser una cadena vacía.
  * @property {string} email
  * @property {string} password
  * @property {string | null} [birthDate]
@@ -92,9 +92,9 @@
  * Datos para crear un usuario desde el panel de administración.
  *
  * @typedef {Object} AdminUserRequest
- * @property {string} run
+ * @property {string | null} [run] RUN opcional.
  * @property {string} firstName
- * @property {string} lastName
+ * @property {string} lastName Puede ser una cadena vacía.
  * @property {string} email
  * @property {string} password
  * @property {string | null} [birthDate]
@@ -108,9 +108,9 @@
  * Datos para actualizar un usuario. Si se omite `password`, se conserva.
  *
  * @typedef {Object} AdminUserUpdateRequest
- * @property {string} run
+ * @property {string | null} [run] RUN opcional.
  * @property {string} firstName
- * @property {string} lastName
+ * @property {string} lastName Puede ser una cadena vacía.
  * @property {string} email
  * @property {string} [password]
  * @property {string | null} [birthDate]

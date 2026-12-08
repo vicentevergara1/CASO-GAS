@@ -195,7 +195,13 @@ export default function LoginSection({
     setOk("");
     setSubmitting(true);
     try {
-      await onRegister({ name, email, password: register.password });
+      const [firstName, ...rest] = name.split(/\s+/);
+      await onRegister({
+        firstName,
+        lastName: rest.join(" "),
+        email,
+        password: register.password,
+      });
       setOk("¡Cuenta creada correctamente! Ya puedes iniciar sesión.");
       setLogin({ email, password: "" });
       setRegister(EMPTY_REGISTER);
