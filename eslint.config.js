@@ -5,14 +5,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 
 export default [
   {
-    ignores: [
-      "dist/**",
-      "coverage/**",
-      "node_modules/**",
-      ".karma-build/**",
-      "legacy/**",
-      "assets/**",
-    ],
+    ignores: ["dist/**", "coverage/**", "node_modules/**", ".karma-build/**"],
   },
   {
     files: ["**/*.{js,jsx,mjs,cjs}"],

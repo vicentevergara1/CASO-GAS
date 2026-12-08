@@ -103,9 +103,9 @@ src/
 - El checkout no procesa pagos reales ni solicita datos de tarjeta.
 - Los datos locales y los pedidos mock no se comparten entre navegadores, dispositivos ni visitantes del sitio.
 
-## Páginas heredadas
+## Recursos estáticos
 
-`legacy/`, `assets/` y `src/output.css` pertenecen a la versión HTML anterior y no están conectados al flujo Vite actual. No se editan ni se eliminan sin una petición explícita. La aplicación React usa las imágenes de `public/assets/images/` mediante `import.meta.env.BASE_URL`.
+La aplicación React usa las imágenes de `public/assets/images/` mediante `import.meta.env.BASE_URL`.
 
 ## Pruebas, cobertura y CI
 

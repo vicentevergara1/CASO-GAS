@@ -178,12 +178,9 @@ CASO-GAS/
 │   │   └── styles/
 │   └── tests/
 │       └── components.spec.jsx
-├── assets/                    # Material del sitio HTML anterior
-├── legacy/                    # Sitio HTML histórico, ignorado por Git
-└── src/output.css             # CSS del sitio anterior, no usado por React
 ```
 
-`assets/`, `legacy/` y `src/output.css` pertenecen a la versión HTML anterior y no participan del build React. No se arreglan sus enlaces. La app React usa `public/assets/images/` mediante `import.meta.env.BASE_URL`.
+La app React usa `public/assets/images/` mediante `import.meta.env.BASE_URL`.
 
 ## Arquitectura y estado
 
