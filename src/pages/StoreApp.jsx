@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import AccessGate from "../components/AccessGate.jsx";
 import Navbar from "../components/Navbar.jsx";
 import StoreContent from "../components/StoreContent.jsx";
 import StoreOverlays from "../components/StoreOverlays.jsx";
@@ -20,7 +21,7 @@ export default function StoreApp() {
   const [query, setQuery] = useState("");
   const [accountPrompt, setAccountPrompt] = useState("");
   const { cart, restoreCart, addToCart: addCartItem, changeQuantity, removeFromCart, clearCart } = useCart();
-  const { products, categories, productsLoading, productsError, refreshProducts } = useCatalog(restoreCart);
+  const { products, categories, productsLoading, productsError, refreshProducts } = useCatalog(restoreCart, Boolean(user));
   const currentCart = useMemo(() => cart.flatMap((item) => {
     const product = products.find((candidate) => candidate.id === item.id);
     if (!product) return [];
@@ -108,16 +109,19 @@ export default function StoreApp() {
   async function handleLogin(credentials) {
     const signedInUser = await login(credentials);
     setAccountPrompt("");
-    await refreshProducts();
     return signedInUser;
   }
 
   async function handleRegister(account) {
     const newUser = await register(account);
     setAccountPrompt("");
-    await refreshProducts();
     return newUser;
   }
+
+  if (authLoading) {
+    return <main className="container py-5" style={{ paddingTop: 84 }}><p role="status">Comprobando sesión…</p></main>;
+  }
+  if (!user) return <AccessGate onLogin={handleLogin} onRegister={handleRegister} />;
 
   const catalog = productsError
     ? <div className="container"><div className="alert alert-danger" role="alert">{productsError}<div><button type="button" className="btn btn-sm btn-outline-danger mt-2" onClick={refreshProducts}>Reintentar conexión</button></div></div></div>
