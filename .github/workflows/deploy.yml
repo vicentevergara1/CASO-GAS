@@ -35,7 +35,11 @@ jobs:
           name: cobertura
           path: coverage/
           if-no-files-found: ignore
-      - run: npm run build
+      - name: Construir para Pages con backend real
+        run: npm run build
+        env:
+          VITE_API_MODE: real
+          VITE_API_URL: "${{ vars.VITE_API_URL || 'https://gas-el-volcan.tail776eb3.ts.net' }}"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
