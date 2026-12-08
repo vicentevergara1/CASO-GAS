@@ -1,42 +1,83 @@
-# Guía para presentar el código — Gas El Volcán
+# Presentación y demostración de código — Gas El Volcán
 
-## Recorrido funcional
+Esta guía describe el estado real de la aplicación después de las fases 0 a 6. Todos los archivos mencionados existen en `src/`.
 
-1. Iniciar Spring Boot y MySQL; luego abrir el frontend con `npm run dev`.
-2. Mostrar que productos y categorías llegan desde el backend.
-3. Abrir el detalle de un producto para explicar la consulta `GET /api/v1/products/{id}`.
-4. Iniciar sesión con una cuenta ADMIN de prueba, modificar stock o precio y comprobar el cambio en la tienda.
-5. Cerrar sesión y entrar con una cuenta VENDEDOR. Mostrar que su navegación solo presenta productos y pedidos; abrir un pedido y revisar sus líneas.
-6. Entrar con una cuenta CLIENTE, agregar al carrito, recargar y comprobar que se conservan IDs y cantidades.
-7. Enviar un pedido válido y mostrar el ID y estado que devuelve el backend.
-8. Probar una cantidad mayor al stock y explicar el mensaje de error que devuelve la API.
-9. Ejecutar `npm run test:evaluacion` y `npm run build`; presentar únicamente resultados obtenidos en ese momento.
+## Preparación
 
-## Archivos que conviene explicar
+```bash
+npm ci
+cp .env.example .env
+npm run dev
+```
 
-- `src/main.jsx`: obtiene los datos, mantiene carrito y navegación, y conecta tienda con checkout.
-- `src/services/api.js`: agrega el JWT, incluye cookies, renueva la sesión cuando recibe `401` y traduce errores HTTP.
-- `src/context/AuthContext.jsx`: realiza login/registro/logout y restaura al recargar mediante la cookie HttpOnly.
-- `src/components/Admin.jsx`: formulario y acciones de administración que llaman al backend.
-- `src/components/OrdersPanel.jsx`: lista y detalle de pedidos disponibles para ADMIN y VENDEDOR.
-- `src/components/Checkout.jsx`: valida los datos antes de enviar el pedido.
-- `src/components/ProductCatalog.jsx`: filtros y detalle con consulta a la API.
+Para una demostración con backend local:
 
-## Preguntas de defensa
+```bash
+VITE_API_MODE=real \
+VITE_API_URL=http://localhost:8080 \
+npm run dev
+```
 
-**¿Dónde queda el JWT?** El access token queda en memoria de JavaScript y se envía como `Authorization: Bearer`. El refresh token lo administra Spring Boot en una cookie `HttpOnly`; React no puede leerla.
+El backend debe estar en `http://localhost:8080`, con CORS hacia `http://localhost:5173`, y el frontend se abre en `http://localhost:5173/CASO-GAS/`. No uses `127.0.0.1` para la demo si el backend solo permite `localhost`.
 
-**¿Qué pasa al recargar?** React solicita `/api/v1/auth/refresh`. El backend valida la cookie y devuelve un access token nuevo y los datos de la cuenta.
+## Recorrido sugerido
 
-**¿Cómo se limitan los roles?** React oculta funciones que el rol no debe usar, pero Spring Security también valida cada endpoint. La protección del servidor es la que impide accesos directos.
+1. **Home y catálogo.** Mostrar `src/features/store/pages/HomePage.jsx`, `ProductCatalog.jsx` y `ProductCard.jsx`. Explicar props, filtros y enlace al detalle. El catálogo se carga desde `src/app/App.jsx` mediante `products.service.js`.
+2. **Buscador y carrito.** Abrir `src/features/search/SearchModal.jsx` y `src/features/cart/context/CartContext.jsx`. El carrito centraliza `items`, `count` y `total`; `CartDrawer` solo presenta el estado. El total no se recalcula en cada componente.
+3. **Rutas y layouts.** Abrir `src/main.jsx`, `src/app/App.jsx`, `StoreLayout.jsx` y `AdminLayout.jsx`. Señalar `BrowserRouter` con `basename`, rutas públicas, rutas protegidas y `ScrollToTop`.
+4. **Autenticación.** Abrir `AuthContext.jsx`, `auth.service.js` y `ProtectedRoute.jsx`. Explicar que el access token vive en memoria, el refresh token en cookie `HttpOnly`, y que el backend es quien autoriza realmente.
+5. **Checkout.** Abrir `CheckoutPage.jsx`, `CheckoutForm.jsx` y `orders.service.js`. Mostrar validación por campo, envío a `POST /api/v1/orders`, vaciado del carrito solo tras el éxito y refresco del stock. No se piden datos de tarjeta.
+6. **Administración.** Entrar con un usuario `ADMIN`. Abrir `AdminPage.jsx`, `AdminProductForm.jsx` y `AdminProductList.jsx`. Mostrar validación, creación/edición/borrado contra la API, confirmación propia, tabla paginada y notificaciones. `AdminUsersPage.jsx` es solo lectura.
+7. **Persistencia local.** En modo `mock`, el catálogo, el carrito y los pedidos simulados viven en `localStorage`. Aclarar que no hay autenticación ni datos compartidos entre navegadores.
+8. **Pruebas.** Abrir `src/tests/components.spec.jsx`, `src/tests/services.spec.jsx` y `src/tests/shared.spec.jsx`. Explicar Jasmine, Karma, `fetch` mockeado, `MemoryRouter` y cobertura por capas.
+9. **Calidad y despliegue.** Mostrar `npm run lint`, `npm run test:evaluacion`, `npm run coverage:check` y `npm run build`. El workflow ejecuta lint, formato, pruebas, cobertura y build antes de publicar.
 
-**¿Quién calcula el precio final del pedido?** El backend. El frontend envía IDs y cantidades; el servidor vuelve a leer precios y stock desde la base de datos.
+## Archivos clave
 
-**¿El pago es real?** No. El backend entregado registra un pedido pendiente y un método seleccionado; no contiene una pasarela ni procesa tarjetas.
+| Área | Archivos |
+|---|---|
+| Entrada y rutas | `src/main.jsx`, `src/app/App.jsx`, `src/app/ProtectedRoute.jsx` |
+| Layouts | `src/app/layouts/StoreLayout.jsx`, `AdminLayout.jsx` |
+| Autenticación | `src/features/auth/context/AuthContext.jsx`, `src/services/auth.service.js` |
+| Carrito | `src/features/cart/context/CartContext.jsx`, `CartDrawer.jsx` |
+| Catálogo | `src/services/products.service.js`, `src/services/adapters/*` |
+| Checkout | `src/features/checkout/pages/CheckoutPage.jsx`, `CheckoutForm.jsx` |
+| Administración | `src/features/admin/AdminPage.jsx`, `pages/AdminUsersPage.jsx` |
+| API | `src/services/api.js`, `src/config/env.js` |
+| Pruebas | `src/tests/components.spec.jsx`, `services.spec.jsx`, `shared.spec.jsx` |
+| CI | `.github/workflows/deploy.yml` |
 
-## Antes de exponer
+## Preguntas cortas de defensa
 
-- Completar la prueba local con MySQL y guardar capturas reales de login, roles, producto y pedido.
-- Revisar Swagger y la configuración del origen CORS.
-- No mostrar contraseñas ni valores reales de variables de entorno.
-- El material recibido para el manual y la documentación de APIs contiene ejemplos de Pokémon Go; reemplázalos por evidencia de Gas El Volcán.
+**¿Qué es React?** Una biblioteca para construir interfaces a partir de componentes reutilizables.
+
+**¿Qué son las props?** Datos y callbacks que un componente recibe desde su padre, por ejemplo `products` y `onAdd`.
+
+**¿Qué es `useState`?** Un hook que mantiene estado local, como el formulario o el filtro de una pantalla.
+
+**¿Por qué el carrito está en un contexto?** Porque el navbar, el drawer, el checkout y las páginas necesitan el mismo estado y el mismo total.
+
+**¿Dónde se implementa el CRUD?** En el frontend, `AdminPage` valida y llama a `products.service.js`; el adaptador `real` usa la API y el `mock` usa `localStorage`. La persistencia definitiva está en el backend.
+
+**¿Dónde se guarda la información?** En modo `real`, en MySQL a través de Spring Boot. En modo `mock`, solo en `localStorage` y por navegador.
+
+**¿Cómo se sube una fotografía?** `prepareProductImage` valida JPG/PNG/WEBP y la comprime a WebP. En modo real se envía a la API; el backend actual la guarda como texto largo, una limitación pendiente.
+
+**¿La sesión es segura?** El access token no se guarda en `localStorage`; el refresh usa cookie `HttpOnly`. La protección de rutas es de interfaz: la autorización efectiva la aplica el backend con roles.
+
+**¿El pago es real?** No. El checkout registra un pedido y un método de pago previsto; no cobra ni solicita datos de tarjeta.
+
+**¿Cómo se verifica el código?** Jasmine describe las pruebas, Karma las ejecuta en ChromeHeadless y genera cobertura. El CI exige lint, formato, pruebas, cobertura mínima de `services/` y `shared/`, y build.
+
+**¿Qué falta?** Vista administrativa de pedidos y cambio de estado, contacto por API, CRUD de usuarios, precio decimal en backend, migraciones versionadas y endurecimiento de CORS/cookies de producción.
+
+## Comprobaciones antes de presentar
+
+- `npm run lint`
+- `npm run format:check`
+- `npm run test:evaluacion`
+- `npm run coverage:check`
+- `npm run build`
+- Verificar que `dist/404.html` exista.
+- Probar el flujo con backend real y limpiar los datos de prueba.
+- No presentar los porcentajes de un reporte antiguo: usar la salida de la última ejecución.

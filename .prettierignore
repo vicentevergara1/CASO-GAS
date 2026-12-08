@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.karma-build/
+legacy/
+assets/
+src/output.css
+package-lock.json
+docs/
+README.md
+.github/
+index.html
+.playwright-mcp/

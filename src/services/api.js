@@ -1,14 +1,15 @@
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8080").replace(/\/+$/, "");
+import { env } from "../config/env.js";
 
+const DEFAULT_TIMEOUT = 12000;
 let accessToken = null;
-let refreshPromise = null;
-let unauthorizedHandler = null;
 
 export class ApiError extends Error {
-  constructor(message, status = 0) {
+  constructor(message, { status = 0, code = "API_ERROR", cause } = {}) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.code = code;
+    this.cause = cause;
   }
 }
 
@@ -20,108 +21,113 @@ export function clearAccessToken() {
   accessToken = null;
 }
 
-export function setUnauthorizedHandler(handler) {
-  unauthorizedHandler = handler;
+export function getAccessToken() {
+  return accessToken;
 }
 
-function messageFromBody(body, fallback) {
-  if (typeof body === "string" && body.trim()) return body;
-  return body?.detail || body?.error || body?.message || fallback;
-}
-
-async function readBody(response) {
+async function parseResponse(response) {
   if (response.status === 204) return null;
-  const contentType = response.headers.get("content-type") || "";
-  if (contentType.includes("json")) {
-    try {
-      return await response.json();
-    } catch {
-      return null;
-    }
+  const text = await response.text();
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
   }
-  const text = await response.text().catch(() => "");
-  return text || null;
 }
 
-export async function refreshAccessToken() {
-  if (refreshPromise) return refreshPromise;
-
-  refreshPromise = (async () => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
-        method: "POST",
-        credentials: "include",
-        headers: { Accept: "application/json" },
-      });
-      if (!response.ok) {
-        clearAccessToken();
-        return null;
-      }
-      const session = await readBody(response);
-      if (!session?.accessToken || !session?.user) {
-        clearAccessToken();
-        return null;
-      }
-      setAccessToken(session.accessToken);
-      return session;
-    } catch {
-      clearAccessToken();
-      return null;
-    } finally {
-      refreshPromise = null;
-    }
-  })();
-
-  return refreshPromise;
+function buildUrl(path) {
+  if (/^https?:\/\//i.test(path)) return path;
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  return `${env.apiUrl}/api/v1${normalized}`;
 }
 
-export async function apiRequest(path, options = {}) {
+/**
+ * Cliente HTTP mínimo del contrato v2.
+ *
+ * El access token vive en memoria y se adjunta solo si existe. El refresh token
+ * viaja en la cookie HttpOnly, por eso todas las peticiones usan credentials.
+ *
+ * @param {string} path Ruta relativa a `/api/v1` o URL absoluta.
+ * @param {RequestInit & { timeout?: number }} [options]
+ * @returns {Promise<any>}
+ */
+export async function request(path, options = {}) {
   const {
     method = "GET",
     body,
-    auth = true,
-    retryAuth = true,
     headers = {},
+    signal,
+    timeout = DEFAULT_TIMEOUT,
+    ...rest
   } = options;
-  const requestHeaders = { Accept: "application/json", ...headers };
-  const requestOptions = {
-    method,
-    credentials: "include",
-    headers: requestHeaders,
-  };
 
-  if (body !== undefined) {
-    requestHeaders["Content-Type"] = "application/json";
-    requestOptions.body = JSON.stringify(body);
-  }
-  if (auth && accessToken) {
-    requestHeaders.Authorization = `Bearer ${accessToken}`;
-  }
+  const controller = new AbortController();
+  let timedOut = false;
+  const timeoutId = window.setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeout);
+  const abortFromCaller = () => controller.abort();
 
-  let response;
+  if (signal?.aborted) controller.abort();
+  else signal?.addEventListener("abort", abortFromCaller, { once: true });
+
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, requestOptions);
-  } catch {
-    throw new ApiError(`No fue posible conectar con ${API_BASE_URL}. Comprueba la dirección publicada, HTTPS, conexión a Internet o bloqueos de red; revisa F12 > Network para identificar CORS u otros errores.`);
-  }
+    const response = await fetch(buildUrl(path), {
+      ...rest,
+      method,
+      credentials: "include",
+      headers: {
+        Accept: "application/json",
+        ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        ...headers,
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: controller.signal,
+    });
 
-  const result = await readBody(response);
-  if (response.status === 401 && auth && retryAuth && !path.startsWith("/api/v1/auth/")) {
-    const refreshed = await refreshAccessToken();
-    if (refreshed) return apiRequest(path, { ...options, retryAuth: false });
-    clearAccessToken();
-    unauthorizedHandler?.();
-  }
+    const data = await parseResponse(response);
 
-  if (!response.ok) {
-    const fallback = response.status === 403
-      ? "No tienes permisos para realizar esta acción."
-      : `La solicitud no se completó (${response.status}).`;
-    throw new ApiError(messageFromBody(result, fallback), response.status);
-  }
-  return result;
-}
+    if (!response.ok) {
+      const message =
+        data && typeof data === "object" && data.error
+          ? data.error
+          : `La solicitud falló con estado ${response.status}.`;
+      throw new ApiError(message, {
+        status: response.status,
+        code: response.status === 401 ? "UNAUTHORIZED" : "HTTP_ERROR",
+      });
+    }
 
-export function getApiBaseUrl() {
-  return API_BASE_URL;
+    return data;
+  } catch (reason) {
+    if (reason instanceof ApiError) throw reason;
+
+    if (timedOut) {
+      throw new ApiError("La solicitud tardó demasiado. Intenta nuevamente.", {
+        code: "TIMEOUT",
+        cause: reason,
+      });
+    }
+
+    if (signal?.aborted) {
+      throw new ApiError("La solicitud fue cancelada.", {
+        code: "ABORTED",
+        cause: reason,
+      });
+    }
+
+    throw new ApiError(
+      "No se pudo conectar con el servidor. Revisa tu conexión.",
+      {
+        code: "NETWORK_ERROR",
+        cause: reason,
+      },
+    );
+  } finally {
+    window.clearTimeout(timeoutId);
+    signal?.removeEventListener("abort", abortFromCaller);
+  }
 }

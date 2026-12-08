@@ -24,13 +24,22 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - name: Probar configuración de publicación
-        run: node --test scripts/validar-config-publica.test.mjs
-      - name: Validar HTTPS, catálogo, categorías y CORS de la API
-        run: node scripts/validar-api-publica.mjs
-      - run: npm run build
-      - name: Comprobar host incluido en los archivos compilados
-        run: node scripts/validar-build-publico.mjs
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run test:evaluacion
+      - run: npm run coverage:check
+      - name: Publicar reporte de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura
+          path: coverage/
+          if-no-files-found: ignore
+      - name: Construir para Pages con backend real
+        run: npm run build
+        env:
+          VITE_API_MODE: real
+          VITE_API_URL: "${{ vars.VITE_API_URL || 'https://gas-el-volcan.tail776eb3.ts.net' }}"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

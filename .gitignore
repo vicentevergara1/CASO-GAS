@@ -2,7 +2,16 @@ node_modules/
 dist/
 coverage/
 .karma-build/
+.playwright-mcp/
 .env
 .env.*
 !.env.example
-!.env.production
+AGENTS.md
+docs/pdf/
+docs/intrucciones-md
+/legacy
+docs/PLAN-FRONTEND.md
+docs/PLAN-BACKEND.md
+docs/El-volcan-contexto
+docs/PROGRESO-FRONTEND.md
+docs/DESPLIEGUE-AWS.md
