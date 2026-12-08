@@ -26,7 +26,6 @@ html{scroll-behavior:smooth;scroll-padding-top:76px}
   .checkout-summary{position:static}
 }
 @media (max-width:575.98px){
-  .container{--bs-gutter-x:1.25rem}
   .hero{padding-top:2rem!important;padding-bottom:2rem!important}
   .hero .display-4{font-size:2rem}
   .hero .btn{width:100%}
@@ -310,12 +309,6 @@ section[id], footer[id] { scroll-margin-top: 90px; }
 .about-link { display: inline-flex; align-items: center; gap: .7rem; }
 
 .faq-section { padding: 5.2rem 0; background: #fff; }
-.faq-accordion { max-width: 790px; }
-.faq-accordion .accordion-item { overflow: hidden; margin-bottom: .75rem; border: 1px solid var(--volcan-line); border-radius: 13px !important; }
-.faq-accordion .accordion-button { padding: 1.15rem 1.25rem; color: var(--volcan-ink); font-weight: 720; box-shadow: none; background: #fff; }
-.faq-accordion .accordion-button:not(.collapsed) { color: var(--volcan-teal); background: #f4f8f5; }
-.faq-accordion .accordion-button:focus { box-shadow: inset 0 0 0 1px rgba(14,107,103,.15); }
-.faq-accordion .accordion-body { color: var(--volcan-muted); line-height: 1.7; }
 
 .store-footer { padding: 3rem 0 1.3rem; background: #142b38; color: #fff; }
 .footer-main { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding-bottom: 2.6rem; }
@@ -725,14 +718,14 @@ textarea.form-control::placeholder {
   letter-spacing: .105em;
 }
 
-.faq-item summary, .faq-accordion .accordion-button {
+.faq-item summary {
   font-size: .96rem;
   font-weight: 650;
   line-height: 1.48;
   letter-spacing: -.005em;
 }
 
-.faq-item p, .faq-accordion .accordion-body {
+.faq-item p {
   font-size: .9rem;
   line-height: 1.72;
 }
