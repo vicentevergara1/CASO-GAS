@@ -3,7 +3,6 @@ import Navbar from "../components/Navbar.jsx";
 import StoreContent from "../components/StoreContent.jsx";
 import StoreOverlays from "../components/StoreOverlays.jsx";
 import ProductCatalog from "../ProductCatalog.jsx";
-import Login from "../Login.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useCart } from "../hooks/useCart.js";
 import { useCatalog } from "../hooks/useCatalog.js";
@@ -21,8 +20,7 @@ export default function StoreApp() {
   const [query, setQuery] = useState("");
   const [accountPrompt, setAccountPrompt] = useState("");
   const { cart, restoreCart, addToCart: addCartItem, changeQuantity, removeFromCart, clearCart } = useCart();
-  const protectedStore = import.meta.env.VITE_REQUIRE_LOGIN !== "false";
-  const { products, categories, productsLoading, productsError, refreshProducts } = useCatalog(restoreCart, !!user || !protectedStore);
+  const { products, categories, productsLoading, productsError, refreshProducts } = useCatalog(restoreCart);
   const currentCart = useMemo(() => cart.flatMap((item) => {
     const product = products.find((candidate) => candidate.id === item.id);
     if (!product) return [];
@@ -110,26 +108,15 @@ export default function StoreApp() {
   async function handleLogin(credentials) {
     const signedInUser = await login(credentials);
     setAccountPrompt("");
+    await refreshProducts();
     return signedInUser;
   }
 
   async function handleRegister(account) {
     const newUser = await register(account);
     setAccountPrompt("");
+    await refreshProducts();
     return newUser;
-  }
-
-  if (authLoading) {
-    return <main className="d-flex min-vh-100 align-items-center justify-content-center" role="status">Verificando sesión…</main>;
-  }
-
-  if (protectedStore && !user) {
-    return <main className="min-vh-100 bg-light py-5" style={{ paddingTop: 80 }}>
-      <div className="container pt-4"><h1 className="h3 text-center">Gas El Volcán</h1>
-        <p className="text-center text-secondary">Inicia sesión o crea tu cuenta para acceder al sistema de pedidos.</p>
-        <Login onLogin={handleLogin} onRegister={handleRegister} onLogout={handleLogout} loading={authLoading} user={user}/>
-      </div>
-    </main>;
   }
 
   const catalog = productsError
