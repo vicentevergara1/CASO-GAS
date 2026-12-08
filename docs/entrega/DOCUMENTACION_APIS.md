@@ -2,7 +2,7 @@
 
 DSY1104 · Evaluación Final Transversal · Forma C
 
-En la defensa, el servicio principal usa http://localhost:8080 y despachos usa http://localhost:8081. Los dos exponen rutas bajo /api/v1. El archivo local .env.defensa habilita Swagger en [principal](http://localhost:8080/swagger-ui/index.html) y [despachos](http://localhost:8081/swagger-ui/index.html).
+En local, el principal escucha en el puerto 8080 y despachos en el 8081. Los dos usan el prefijo `/api/v1`. La configuración de `.env.defensa` abre la documentación de cada servicio. [Swagger principal](http://localhost:8080/swagger-ui/index.html) · [Swagger despachos](http://localhost:8081/swagger-ui/index.html)
 
 ## API principal
 
@@ -27,7 +27,7 @@ En la defensa, el servicio principal usa http://localhost:8080 y despachos usa h
 | PUT /api/v1/admin/users/{id} | ADMIN | name, email, password, role y enabled → 200. |
 | PATCH /api/v1/admin/users/{id}/deactivate | ADMIN | 200, cuenta desactivada. |
 
-La sincronización de estados usa el principal por la red interna de Docker. Esa operación exige la identidad del actor y la clave de servicio.
+Para actualizar el estado de un pedido, despachos llama al principal por la red de Docker. Esa llamada lleva el JWT del usuario y la clave de servicio.
 
 ## API de despachos
 
@@ -40,6 +40,6 @@ La sincronización de estados usa el principal por la red interna de Docker. Esa
 | PATCH /api/v1/deliveries/{id}/status | Repartidor asignado, OPERADORA, ADMIN | status, paymentConfirmed → 200. ENTREGADO exige confirmar el pago. |
 | GET /api/v1/deliveries/order/{orderId} | CLIENTE propietario, repartidor asignado, ADMIN, OPERADORA | 200, estado, destino y última ubicación. El correo del repartidor se oculta al cliente. |
 
-El frontend envía JSON y Authorization: Bearer en las rutas protegidas. Los errores de aplicación usan un atributo error. Los códigos comunes son 400 para datos inválidos, 401 para sesión ausente o inválida, 403 para permisos insuficientes, 404 para recurso no visible y 409 para conflictos.
+Las peticiones envían JSON y las rutas protegidas esperan `Authorization: Bearer <token>`. El detalle de cada error viene en el campo `error`. La API responde 400 si los datos son inválidos, 401 si falta la sesión o venció, 403 si el perfil carece de permiso, 404 si el recurso no está disponible para el usuario y 409 si la operación entra en conflicto con su estado.
 
 [Controladores y DTO del principal](https://github.com/vicentevergara1/backend-caso-gas/tree/main/src/main/java/cl/duoc/gaselvolcan) · [Controlador y DTO de despachos](https://github.com/vicentevergara1/backend-caso-gas/tree/main/despachos/src/main/java/cl/duoc/gaselvolcan/dispatch) · [Servicios React](../../src/services)

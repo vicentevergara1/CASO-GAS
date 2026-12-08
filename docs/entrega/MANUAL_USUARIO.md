@@ -2,11 +2,11 @@
 
 DSY1104 · EFT · Forma C
 
-Capturas de Chromium con la aplicación conectada a los dos servicios Spring Boot y MariaDB local con datos de ensayo. Los pedidos, cuentas y datos de contacto son sintéticos. Para la defensa, inicia [el entorno local](../../README.md#defensa-con-datos-locales).
+Las capturas se tomaron con la tienda conectada a MariaDB local. Las cuentas y los pedidos son de prueba. [Cómo iniciar la tienda](../../README.md#defensa-con-datos-locales)
 
 ## Ingresar o crear cuenta
 
-Abre [Gas El Volcán en localhost](http://localhost:5173/CASO-GAS/). Selecciona **Ingresar** con una cuenta existente. Para registrarte como cliente, selecciona **Crear cuenta** y completa nombre, correo y contraseña.
+Si ya tienes cuenta, escribe tu correo y contraseña y pulsa **Ingresar**. Para registrarte como cliente, pulsa **Crear cuenta** y completa tus datos. [Abrir Gas El Volcán](http://localhost:5173/CASO-GAS/)
 
 **Figura 1**
 
@@ -14,11 +14,13 @@ Abre [Gas El Volcán en localhost](http://localhost:5173/CASO-GAS/). Selecciona 
 
 ![Pantalla de acceso](capturas/01-acceso.png)
 
-**Nota.** El catálogo se habilita tras autenticar la cuenta.
+**Nota.** La tienda abre después de iniciar sesión.
 
 ## Cliente · Catálogo, pedido y seguimiento
 
-Busca un producto o filtra por categoría. Abre **Ver detalle** para revisar stock y precio. Selecciona **Agregar**, ajusta el carrito y abre **Registrar pedido**. Completa teléfono, dirección y comuna. El pago se realiza en efectivo al recibir el pedido. En **Mis pedidos** revisa estado y seguimiento.
+Busca el producto o elige una categoría. Con **Ver detalle** puedes revisar el precio y el stock antes de pulsar **Agregar**.
+
+Abre el carrito, ajusta las cantidades y pulsa **Registrar pedido**. Completa tu teléfono, dirección y comuna. Paga en efectivo cuando llegue el pedido. Para seguir la entrega, entra a **Mis pedidos**.
 
 **Figura 2**
 
@@ -26,7 +28,7 @@ Busca un producto o filtra por categoría. Abre **Ver detalle** para revisar sto
 
 ![Detalle de un cilindro](capturas/02-detalle.png)
 
-**Nota.** El producto y su disponibilidad se consultan al backend.
+**Nota.** El detalle muestra el precio y el stock disponible.
 
 **Figura 3**
 
@@ -42,7 +44,7 @@ Busca un producto o filtra por categoría. Abre **Ver detalle** para revisar sto
 
 ![Pedido registrado](capturas/04-pedido.png)
 
-**Nota.** La confirmación muestra el identificador generado por el servidor.
+**Nota.** Anota el número de pedido si quieres buscarlo más tarde.
 
 **Figura 5**
 
@@ -50,7 +52,7 @@ Busca un producto o filtra por categoría. Abre **Ver detalle** para revisar sto
 
 ![Seguimiento en camino](capturas/07-seguimiento.png)
 
-**Nota.** El mapa muestra el destino y la última ubicación enviada con permiso. La posición GPS se configuró en el navegador de ensayo.
+**Nota.** El mapa muestra el destino y la última ubicación que compartió el repartidor. En esta prueba se simuló la posición GPS desde el navegador.
 
 **Figura 6**
 
@@ -74,13 +76,13 @@ En **Despachos**, selecciona un pedido pendiente y un repartidor activo. Marca e
 
 ## Repartidor · GPS y confirmación de entrega
 
-Abre **Mis entregas** e inicia el trayecto. Usa **Enviar ubicación ahora** o **Compartir ubicación en vivo** y permite el acceso a la ubicación. Al recibir el efectivo marca la casilla de confirmación y pulsa **Confirmar entrega**.
+En **Mis entregas**, marca que vas en camino. Pulsa **Enviar ubicación ahora** o **Compartir ubicación en vivo** y acepta el permiso del navegador. Cuando recibas el efectivo, marca la casilla y pulsa **Confirmar entrega**.
 
 **Figura 8**
 
-*Ruta activa desde un teléfono*
+*Ruta activa en vista móvil*
 
-![Ruta activa desde un teléfono](capturas/06-reparto-movil.png)
+![Ruta activa en vista móvil](capturas/06-reparto-movil.png)
 
 **Nota.** La captura a 360 px muestra el pedido EN_CAMINO.
 
@@ -90,7 +92,7 @@ Abre **Mis entregas** e inicia el trayecto. Usa **Enviar ubicación ahora** o **
 
 ![Entrega y pago registrados](capturas/08-pago-entrega.png)
 
-**Nota.** El aviso aparece después de que el microservicio guarda la confirmación.
+**Nota.** Al confirmar, el pedido pasa a **ENTREGADO** y queda registrado el pago.
 
 ## Administración · Usuarios y productos
 
@@ -102,7 +104,7 @@ Abre **Usuarios** para crear cuentas, editar sus datos, asignar roles o desactiv
 
 ![Panel de administración de usuarios](capturas/10-usuarios.png)
 
-**Nota.** Los correos pertenecen a cuentas sintéticas del entorno de ensayo.
+**Nota.** Los correos que aparecen son de cuentas de prueba.
 
 **Figura 11**
 
@@ -110,7 +112,7 @@ Abre **Usuarios** para crear cuentas, editar sus datos, asignar roles o desactiv
 
 ![Administración del catálogo](capturas/11-productos-admin.png)
 
-**Nota.** El producto de prueba se creó y editó desde React. El precio actualizado se conservó al recargar.
+**Nota.** Se cambió el precio del producto de prueba. Al recargar, la tienda volvió a mostrar el precio guardado.
 
 ## Vendedor · Consulta
 
@@ -126,6 +128,6 @@ Selecciona **Productos** o **Pedidos** y abre el detalle del elemento que quiere
 
 ## Cerrar sesión y reintentar
 
-Pulsa **Cerrar sesión** desde el menú. Si falla una consulta, revisa el mensaje en pantalla y vuelve a actualizar. Si un pedido ya recibió un número, búscalo en **Mis pedidos** antes de volver a registrarlo.
+Usa **Cerrar sesión** en el menú. Si una consulta falla, revisa el mensaje y vuelve a cargar la vista. Si el pedido ya tiene un número, búscalo en **Mis pedidos** antes de enviarlo otra vez.
 
 [APIs e Integración](INTEGRACION_EVALUACION_3.md)
