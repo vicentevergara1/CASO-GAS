@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import Icon from "../../../shared/components/Icon.jsx";
 
 const QUESTIONS = [
@@ -24,56 +25,70 @@ const QUESTIONS = [
   },
 ];
 
-export default function Faq() {
+export default function Faq({ headingLevel = 2, backToHome = false }) {
   const [openIndex, setOpenIndex] = useState(0);
+  const Heading = `h${headingLevel}`;
+  const QuestionHeading = `h${headingLevel + 1}`;
 
   return (
     <section id="faq" className="section faq-section">
       <div className="container">
-        <div className="section-heading">
-          <span className="section-eyebrow">Ayuda</span>
-          <h2 className="section-title">Preguntas frecuentes</h2>
-          <p className="section-lead">
-            Respuestas breves sobre el catálogo, el carrito y el proceso de
-            compra.
-          </p>
-        </div>
+        <div className="faq-content">
+          {backToHome && (
+            <Link
+              className="btn btn-outline-secondary btn-sm faq-back-link"
+              to="/"
+            >
+              <Icon name="arrowLeft" size={18} />
+              Volver al inicio
+            </Link>
+          )}
 
-        <div className="faq-list">
-          {QUESTIONS.map((item, index) => {
-            const isOpen = openIndex === index;
-            const panelId = `faq-panel-${index}`;
-            const buttonId = `faq-button-${index}`;
-            return (
-              <div
-                className={`faq-item ${isOpen ? "is-open" : ""}`}
-                key={item.question}
-              >
-                <h3>
-                  <button
-                    id={buttonId}
-                    type="button"
-                    className="faq-question"
-                    aria-expanded={isOpen}
-                    aria-controls={panelId}
-                    onClick={() => setOpenIndex(isOpen ? -1 : index)}
-                  >
-                    <span>{item.question}</span>
-                    <Icon name="chevronDown" />
-                  </button>
-                </h3>
+          <div className="section-heading">
+            <span className="section-eyebrow">Ayuda</span>
+            <Heading className="section-title">Preguntas frecuentes</Heading>
+            <p className="section-lead">
+              Respuestas breves sobre el catálogo, el carrito y el proceso de
+              compra.
+            </p>
+          </div>
+
+          <div className="faq-list">
+            {QUESTIONS.map((item, index) => {
+              const isOpen = openIndex === index;
+              const panelId = `faq-panel-${index}`;
+              const buttonId = `faq-button-${index}`;
+              return (
                 <div
-                  id={panelId}
-                  className="faq-answer"
-                  role="region"
-                  aria-labelledby={buttonId}
-                  hidden={!isOpen}
+                  className={`faq-item ${isOpen ? "is-open" : ""}`}
+                  key={item.question}
                 >
-                  <p>{item.answer}</p>
+                  <QuestionHeading className="faq-question-heading">
+                    <button
+                      id={buttonId}
+                      type="button"
+                      className="faq-question"
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => setOpenIndex(isOpen ? -1 : index)}
+                    >
+                      <span>{item.question}</span>
+                      <Icon name="chevronDown" />
+                    </button>
+                  </QuestionHeading>
+                  <div
+                    id={panelId}
+                    className="faq-answer"
+                    role="region"
+                    aria-labelledby={buttonId}
+                    hidden={!isOpen}
+                  >
+                    <p>{item.answer}</p>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

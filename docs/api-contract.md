@@ -132,6 +132,7 @@ corresponda.
 | `PUT` | `/admin/users/{id}` | `ADMIN` | `200` | Actualiza un usuario. |
 | `DELETE` | `/admin/users/{id}` | `ADMIN` | `204` | Elimina un usuario. |
 | `POST` | `/contact` | Público | `201` | Registra una consulta de contacto. |
+| `GET` | `/admin/contact` | `ADMIN` | `200` | Lista las consultas de contacto, solo lectura. |
 
 ---
 
@@ -524,6 +525,43 @@ Público.
 ```
 
 **Errores:** `400`, `500`.
+
+### 7.2 `GET /admin/contact`
+
+Requiere `ADMIN`.
+
+**Query**
+
+| Parámetro | Valor |
+|---|---|
+| `page` | Número de página, base 0. |
+| `size` | Tamaño de página, por defecto 20. |
+
+**Response `200`**
+
+```json
+{
+  "content": [
+    {
+      "id": 7,
+      "name": "Juan Pérez",
+      "email": "juan@gmail.com",
+      "comment": "Consulta por cilindro de 15 kg",
+      "createdAt": "2026-12-04T18:30:00Z",
+      "status": "NUEVO"
+    }
+  ],
+  "number": 0,
+  "size": 20,
+  "totalElements": 1,
+  "totalPages": 1
+}
+```
+
+Es una bandeja de solo lectura: no hay endpoints para responder, editar ni
+eliminar mensajes.
+
+**Errores:** `401`, `403`, `500`.
 
 ---
 

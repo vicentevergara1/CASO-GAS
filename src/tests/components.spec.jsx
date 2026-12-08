@@ -3,6 +3,10 @@ import { createRoot } from "react-dom/client";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom";
 import Navbar from "../features/store/components/StoreNavbar.jsx";
 import LoginSection from "../features/auth/LoginSection.jsx";
+import HomePage from "../features/store/pages/HomePage.jsx";
+import AboutPage from "../features/store/pages/AboutPage.jsx";
+import FaqPage from "../features/store/pages/FaqPage.jsx";
+import Contact from "../features/store/components/Contact.jsx";
 import { AuthContext } from "../features/auth/context/AuthContext.jsx";
 import ProtectedRoute, {
   homeForRole,
@@ -40,6 +44,8 @@ import {
 import Admin from "../features/admin/AdminPage.jsx";
 import AdminConfirmDialog from "../features/admin/components/AdminConfirmDialog.jsx";
 import AdminProductList from "../features/admin/components/AdminProductList.jsx";
+import AdminContactList from "../features/admin/components/AdminContactList.jsx";
+import ContactForm from "../features/contact/components/ContactForm.jsx";
 import { validateProductForm } from "../features/admin/lib/productValidation.js";
 import {
   isUploadedImage,
@@ -82,6 +88,16 @@ describe("Gas El Volcán - pruebas unitarias", () => {
     const input = host.querySelector(selector);
     const setter = Object.getOwnPropertyDescriptor(
       window.HTMLInputElement.prototype,
+      "value",
+    ).set;
+    setter.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+
+  const fillTextarea = (selector, value) => {
+    const input = host.querySelector(selector);
+    const setter = Object.getOwnPropertyDescriptor(
+      window.HTMLTextAreaElement.prototype,
       "value",
     ).set;
     setter.call(input, value);
@@ -800,5 +816,177 @@ describe("Gas El Volcán - pruebas unitarias", () => {
       "VENDEDOR",
       "CLIENTE",
     ]);
+  });
+
+  it("69. El formulario de contacto valida campos obligatorios y dominio", () => {
+    const onSubmit = jasmine.createSpy("onSubmit");
+    render(ContactForm, { onSubmit });
+    act(() => host.querySelector('button[type="submit"]').click());
+    expect(host.textContent).toContain("Ingresa tu nombre.");
+    expect(host.textContent).toContain("Ingresa tu correo electrónico.");
+    expect(host.textContent).toContain("Escribe tu consulta.");
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    act(() => fill("#contact-email", "ana@outlook.com"));
+    act(() => host.querySelector('button[type="submit"]').click());
+    expect(host.textContent).toContain(
+      "Ingresa un correo @duoc.cl, @profesor.duoc.cl o @gmail.com.",
+    );
+  });
+
+  it("70. El formulario de contacto envía y confirma la consulta", async () => {
+    const onSubmit = jasmine
+      .createSpy("onSubmit")
+      .and.resolveTo({ id: 7, status: "NUEVO" });
+    render(ContactForm, { onSubmit });
+    act(() => {
+      fill("#contact-name", "Ana Pérez");
+      fill("#contact-email", "ANA@GMAIL.COM");
+      fillTextarea("#contact-comment", "Consulta por cilindro");
+    });
+    await act(async () => {
+      host.querySelector('button[type="submit"]').click();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+
+    expect(onSubmit).toHaveBeenCalled();
+    expect(onSubmit.calls.mostRecent().args[0]).toEqual({
+      name: "Ana Pérez",
+      email: "ana@gmail.com",
+      comment: "Consulta por cilindro",
+    });
+    expect(host.textContent).toContain("Consulta enviada");
+    expect(host.textContent).toContain("#7");
+  });
+
+  it("71. La bandeja admin muestra los mensajes en solo lectura", () => {
+    render(AdminContactList, {
+      data: {
+        content: [
+          {
+            id: 1,
+            name: "Ana Pérez",
+            email: "ana@gmail.com",
+            comment: "Consulta por cilindro",
+            createdAt: "2026-12-08T03:00:00Z",
+            status: "NUEVO",
+          },
+        ],
+        page: 0,
+        totalPages: 1,
+        totalElements: 1,
+      },
+      loading: false,
+      error: "",
+      onRetry: () => {},
+      onPageChange: () => {},
+    });
+    expect(host.textContent).toContain("Ana Pérez");
+    expect(host.textContent).toContain("ana@gmail.com");
+    expect(host.textContent).toContain("Consulta por cilindro");
+    expect(host.textContent).toContain("NUEVO");
+  });
+
+  it("72. La portada oculta el formulario de cuenta cuando hay sesión", () => {
+    const outletContext = {
+      products: [],
+      loading: false,
+      error: null,
+      onRetry: () => {},
+      add: () => {},
+      openSearch: () => {},
+    };
+    const view = (status) => (
+      <MemoryRouter>
+        <AuthContext.Provider value={{ status }}>
+          <Routes>
+            <Route element={<Outlet context={outletContext} />}>
+              <Route index element={<HomePage />} />
+            </Route>
+          </Routes>
+        </AuthContext.Provider>
+      </MemoryRouter>
+    );
+
+    root = createRoot(host);
+    act(() => root.render(view("authenticated")));
+    expect(host.textContent).not.toContain("Ingresa a tu cuenta");
+
+    act(() => root.render(view("anonymous")));
+    expect(host.textContent).toContain("Ingresa a tu cuenta");
+  });
+
+  it("73. La portada muestra la tarjeta de ayuda y no repite las secciones", () => {
+    const outletContext = {
+      products: [],
+      loading: false,
+      error: null,
+      onRetry: () => {},
+      add: () => {},
+      openSearch: () => {},
+    };
+
+    root = createRoot(host);
+    act(() =>
+      root.render(
+        <MemoryRouter>
+          <AuthContext.Provider value={{ status: "authenticated" }}>
+            <Routes>
+              <Route element={<Outlet context={outletContext} />}>
+                <Route index element={<HomePage />} />
+              </Route>
+            </Routes>
+          </AuthContext.Provider>
+        </MemoryRouter>,
+      ),
+    );
+
+    expect(host.querySelector("#nosotros")).toBeNull();
+    expect(host.querySelector("#faq")).toBeNull();
+    expect(host.querySelector("#home-help-title").textContent).toContain(
+      "¿Tienes dudas?",
+    );
+    const hrefs = [...host.querySelectorAll("a")].map((link) =>
+      link.getAttribute("href"),
+    );
+    expect(hrefs).toContain("/faq");
+    expect(hrefs).toContain("/contacto");
+  });
+
+  it("74. La página de nosotros muestra el contenido con un h1", () => {
+    render(AboutPage);
+    expect(host.querySelector("h1").textContent).toContain(
+      "Sobre Gas El Volcán",
+    );
+    expect(host.querySelector("#nosotros")).not.toBeNull();
+  });
+
+  it("75. La página de preguntas frecuentes usa un h1 y conserva el acordeón", () => {
+    render(FaqPage);
+    expect(host.querySelector("h1").textContent).toContain(
+      "Preguntas frecuentes",
+    );
+    expect(host.querySelectorAll(".faq-item").length).toBe(4);
+    expect(
+      host.querySelector(".faq-question").getAttribute("aria-expanded"),
+    ).toBe("true");
+    const backLink = host.querySelector(".faq-back-link");
+    expect(backLink).not.toBeNull();
+    expect(backLink.textContent).toContain("Volver al inicio");
+    expect(backLink.getAttribute("href")).toBe("/");
+  });
+
+  it("76. El navbar y el pie de página enlazan la ruta /faq", () => {
+    render(() => (
+      <>
+        <Navbar cartCount={0} onCartOpen={() => {}} onSearch={() => {}} />
+        <Contact />
+      </>
+    ));
+    const faqLinks = [...host.querySelectorAll("a")].filter(
+      (link) => link.textContent.trim() === "Preguntas frecuentes",
+    );
+    expect(faqLinks.length).toBe(2);
+    faqLinks.forEach((link) => expect(link.getAttribute("href")).toBe("/faq"));
   });
 });

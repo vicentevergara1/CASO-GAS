@@ -67,7 +67,7 @@ No hay TypeScript, axios ni Testing Library instalados. Los tipos compartidos se
 - El checkout no procesa pagos reales ni solicita datos de tarjeta. El método `card` solo registra la intención y el pago se coordina fuera del sitio.
 - En modo `mock`, los pedidos se guardan en `localStorage` y el stock se descuenta localmente; no se comparten entre dispositivos ni usuarios.
 - En modo `real`, el stock y los pedidos son responsabilidad del backend; la interfaz solo refleja la respuesta de la API.
-- Las páginas de ofertas, blog, nosotros y contacto son provisionales; el contenido definitivo se implementa en fases posteriores.
+- Las páginas de ofertas, blog y nosotros son provisionales; el contenido definitivo se implementa en fases posteriores.
 
 ## Rutas
 
@@ -231,16 +231,16 @@ VITE_API_URL=http://localhost:8080
 
 ## Pruebas
 
-Las **68 pruebas** están distribuidas en `src/tests/components.spec.jsx`, `src/tests/services.spec.jsx` y `src/tests/shared.spec.jsx`. Al 2026-12-05, `npm run test:evaluacion` ejecuta **68/68 correctamente**.
+Las **78 pruebas** están distribuidas en `src/tests/components.spec.jsx`, `src/tests/services.spec.jsx` y `src/tests/shared.spec.jsx`. Al 2026-12-08, `npm run test:evaluacion` ejecuta **78/78 correctamente** (usar `VITE_API_MODE=mock` si el `.env` local está en modo real).
 
 La cobertura global reportada actualmente es:
 
 | Métrica | Cobertura |
 |---|---|
-| Statements | 42.87% |
-| Branches | 33.05% |
-| Functions | 50.84% |
-| Lines | 42.66% |
+| Statements | 43.75% |
+| Branches | 33.6% |
+| Functions | 51.98% |
+| Lines | 43.51% |
 
 La cobertura específica de `src/services/` y `src/shared/`, que es la que exige el gate de Fase 6, es:
 
@@ -251,7 +251,7 @@ La cobertura específica de `src/services/` y `src/shared/`, que es la que exige
 | Functions | 90.91% |
 | Lines | 95.97% |
 
-Las pruebas 31 a 36 cubren dominios de correo, rango de contraseña, redirección por rol y los tres estados de `ProtectedRoute`. Las pruebas 37 y 38 cubren el total centralizado del carrito y el pedido mock con descuento de stock y error por stock insuficiente. Las pruebas 39 a 44 cubren validación de precio entero, paginación administrativa, diálogo de confirmación, pestañas con teclado, checkout accesible y notificaciones. Las pruebas 45 a 56 cubren la capa HTTP, autenticación, adaptadores reales, mappers y adaptadores mock. Las pruebas 57 a 59 cubren las validaciones y la persistencia de pedidos mock. Las pruebas 60 a 64 cubren foco, `inert`, teclado y restauración de `useDialog`. Las pruebas 65 y 66 cubren checkout exitoso y fallido de extremo a extremo con el adaptador mock. Las pruebas 67 y 68 cubren el CRUD del adaptador mock y el servicio de usuarios.
+Las pruebas 31 a 36 cubren dominios de correo, rango de contraseña, redirección por rol y los tres estados de `ProtectedRoute`. Las pruebas 37 y 38 cubren el total centralizado del carrito y el pedido mock con descuento de stock y error por stock insuficiente. Las pruebas 39 a 44 cubren validación de precio entero, paginación administrativa, diálogo de confirmación, pestañas con teclado, checkout accesible y notificaciones. Las pruebas 45 a 56 cubren la capa HTTP, autenticación, adaptadores reales, mappers y adaptadores mock. Las pruebas 57 a 59 cubren las validaciones y la persistencia de pedidos mock. Las pruebas 60 y 61 cubren los adaptadores de contacto real y mock. Las pruebas 60 a 64 de `shared` cubren foco, `inert`, teclado y restauración de `useDialog`. Las pruebas 65 y 66 cubren checkout exitoso y fallido de extremo a extremo con el adaptador mock. Las pruebas 67 y 68 cubren el CRUD del adaptador mock y el servicio de usuarios. Las pruebas 69 a 71 cubren validación del formulario de contacto, envío exitoso y bandeja administrativa de solo lectura. Las pruebas 72 a 76 cubren el login condicional de la portada, la tarjeta de ayuda con enlaces a `/faq` y `/contacto`, las páginas `/nosotros` y `/faq` con `h1`, y los enlaces de navbar/footer.
 
 El reporte HTML se genera en `coverage/html/` y el JSON en `coverage/coverage-final.json`. `scripts/preparar-pruebas.mjs` importa los tres specs desde `src/tests/components.spec.jsx`; un archivo de pruebas nuevo debe importarse allí o modificar el script.
 
@@ -285,6 +285,6 @@ El reporte de cobertura se adjunta como artefacto de la ejecución. Un fallo de 
 
 ## Estado del proyecto
 
-**Implementado:** rutas con React Router, layouts de tienda y administración, páginas de catálogo/detalle/categoría, `404`, `403`, `ScrollToTop`, `ErrorBoundary`, capa HTTP, adaptadores `mock`/`real`, carga del catálogo con estados de carga/error/vacío, autenticación JWT, refresh persistente, cierre de sesión, rutas protegidas por rol, menús por rol, carrito centralizado, checkout con pedidos reales, descuento y refresco de stock, historial `/orders/mine`, CRUD de productos contra la API, validación por campo, confirmación de eliminación, tabla administrativa con búsqueda y paginación, listado de usuarios de solo lectura, ESLint, Prettier, build con `404.html`, fallback de rutas profundas verificado, pipeline de lint/formato/pruebas/cobertura/build, cobertura mínima de 70% en servicios y módulos compartidos, tienda responsive, carga y compresión de imágenes, notificaciones accesibles, enlaces para saltar al contenido, errores inline con ARIA, pestañas navegables por teclado, modales con contención de foco y tablas administrativas adaptadas a móvil y 68 pruebas unitarias y de integración.
+**Implementado:** rutas con React Router, layouts de tienda y administración, páginas de catálogo/detalle/categoría, `404`, `403`, `ScrollToTop`, `ErrorBoundary`, capa HTTP, adaptadores `mock`/`real`, carga del catálogo con estados de carga/error/vacío, autenticación JWT, refresh persistente, cierre de sesión, rutas protegidas por rol, menús por rol, carrito centralizado, checkout con pedidos reales, descuento y refresco de stock, historial `/orders/mine`, CRUD de productos contra la API, validación por campo, confirmación de eliminación, tabla administrativa con búsqueda y paginación, listado de usuarios de solo lectura, formulario público de contacto, bandeja administrativa de mensajes de solo lectura, ESLint, Prettier, build con `404.html`, fallback de rutas profundas verificado, pipeline de lint/formato/pruebas/cobertura/build, cobertura mínima de 70% en servicios y módulos compartidos, tienda responsive, carga y compresión de imágenes, notificaciones accesibles, enlaces para saltar al contenido, errores inline con ARIA, pestañas navegables por teclado, modales con contención de foco y tablas administrativas adaptadas a móvil, páginas separadas de `/nosotros` y `/faq` y 78 pruebas unitarias y de integración.
 
-**Pendiente:** CRUD de usuarios en backend y frontend, cambio de estado de pedidos, contacto por API, pasarela de pagos, contenido definitivo de ofertas/blog, migraciones y ampliación de la cobertura global.
+**Pendiente:** CRUD de usuarios en backend y frontend, cambio de estado de pedidos, respuesta/SMTP de contacto, pasarela de pagos, contenido definitivo de ofertas/blog, migraciones y ampliación de la cobertura global.

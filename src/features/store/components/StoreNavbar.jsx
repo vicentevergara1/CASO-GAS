@@ -6,7 +6,7 @@ const LINKS = [
   ["Productos", "/productos"],
   ["Servicios", "/#servicios"],
   ["Nosotros", "/nosotros"],
-  ["Preguntas frecuentes", "/#faq"],
+  ["Preguntas frecuentes", "/faq"],
   ["Contacto", "/contacto"],
 ];
 

@@ -1,0 +1,22 @@
+.contact-form {
+  max-width: 46rem;
+}
+
+.contact-form .form-text {
+  font-size: 0.8rem;
+}
+
+.contact-success {
+  padding: 1rem 1.1rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.contact-success h2 {
+  font-weight: 750;
+}
+
+.contact-success p:last-child {
+  margin-bottom: 0;
+}

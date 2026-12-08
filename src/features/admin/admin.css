@@ -425,6 +425,13 @@
   white-space: nowrap;
 }
 
+.admin-contact-comment {
+  margin: 0;
+  max-width: 28rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 .admin-pagination {
   align-items: center;
   display: flex;

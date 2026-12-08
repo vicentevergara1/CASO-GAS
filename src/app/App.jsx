@@ -18,7 +18,10 @@ import ProductsPage from "../features/store/pages/ProductsPage.jsx";
 import ProductDetailPage from "../features/store/pages/ProductDetailPage.jsx";
 import CategoryPage from "../features/store/pages/CategoryPage.jsx";
 import AccountPage from "../features/store/pages/AccountPage.jsx";
+import AboutPage from "../features/store/pages/AboutPage.jsx";
+import FaqPage from "../features/store/pages/FaqPage.jsx";
 import InfoPage from "../features/store/pages/InfoPage.jsx";
+import ContactPage from "../features/contact/pages/ContactPage.jsx";
 import CheckoutPage from "../features/checkout/pages/CheckoutPage.jsx";
 import CheckoutSuccessPage from "../features/checkout/pages/CheckoutSuccessPage.jsx";
 import CheckoutErrorPage from "../features/checkout/pages/CheckoutErrorPage.jsx";
@@ -37,6 +40,9 @@ const AdminUsersPage = lazy(
 );
 const AdminOrdersPage = lazy(
   () => import("../features/admin/pages/AdminOrdersPage.jsx"),
+);
+const AdminMessagesPage = lazy(
+  () => import("../features/admin/pages/AdminMessagesPage.jsx"),
 );
 
 function RouteFallback() {
@@ -140,22 +146,8 @@ export default function App() {
               </InfoPage>
             }
           />
-          <Route
-            path="nosotros"
-            element={
-              <InfoPage
-                eyebrow="Nosotros"
-                title="Gas El Volcán"
-                lead="Distribución de gas con atención cercana."
-              >
-                <p className="mb-0">
-                  Somos una distribuidora local de cilindros, mangueras,
-                  reguladores y accesorios. Esta sección se ampliará con la
-                  historia del negocio.
-                </p>
-              </InfoPage>
-            }
-          />
+          <Route path="nosotros" element={<AboutPage />} />
+          <Route path="faq" element={<FaqPage />} />
           <Route
             path="blog"
             element={
@@ -176,25 +168,7 @@ export default function App() {
               />
             }
           />
-          <Route
-            path="contacto"
-            element={
-              <InfoPage
-                eyebrow="Contacto"
-                title="Hablemos"
-                lead="Cuéntanos qué necesitas y te orientamos."
-              >
-                <p>
-                  Escríbenos a{" "}
-                  <a href="mailto:contacto@gaselvolcan.cl">
-                    contacto@gaselvolcan.cl
-                  </a>
-                  . El formulario conectado a la API se implementará en una fase
-                  posterior.
-                </p>
-              </InfoPage>
-            }
-          />
+          <Route path="contacto" element={<ContactPage />} />
           <Route
             path="login"
             element={
@@ -325,6 +299,14 @@ export default function App() {
             element={
               <ProtectedRoute roles={["ADMIN", "VENDEDOR"]}>
                 {withSuspense(<AdminOrdersPage />)}
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="mensajes"
+            element={
+              <ProtectedRoute roles={["ADMIN"]}>
+                {withSuspense(<AdminMessagesPage />)}
               </ProtectedRoute>
             }
           />

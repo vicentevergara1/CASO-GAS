@@ -5,6 +5,7 @@ const LINKS = [
   { label: "Panel", to: "/admin", end: true, roles: ["ADMIN"] },
   { label: "Productos", to: "/admin/productos", end: false, roles: ["ADMIN"] },
   { label: "Usuarios", to: "/admin/usuarios", end: false, roles: ["ADMIN"] },
+  { label: "Mensajes", to: "/admin/mensajes", end: false, roles: ["ADMIN"] },
   {
     label: "Pedidos",
     to: "/admin/pedidos",

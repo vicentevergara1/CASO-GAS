@@ -22,6 +22,15 @@ import {
 } from "../services/adapters/real.js";
 import { listMyOrders, placeOrder } from "../services/adapters/orders.real.js";
 import { listUsers } from "../services/adapters/users.real.js";
+import {
+  sendContact as sendRealContact,
+  listContactMessages as listRealContactMessages,
+} from "../services/adapters/contact.real.js";
+import {
+  CONTACT_STORAGE_KEY,
+  sendContact as sendMockContact,
+  listContactMessages as listMockContactMessages,
+} from "../services/adapters/contact.mock.js";
 import { normalizeProduct } from "../services/adapters/productMapper.js";
 import { normalizeOrder } from "../services/adapters/orderMapper.js";
 import { normalizeUser } from "../services/adapters/userMapper.js";
@@ -402,6 +411,79 @@ describe("Servicios HTTP y adaptadores", () => {
     const orders = await listMockOrders({ storage: store });
     expect(orders.length).toBe(1);
     expect(orders[0].id).toBe(1);
+  });
+
+  it("60. el adaptador real de contacto envía el payload y lista la bandeja admin", async () => {
+    fetchSpy.and.resolveTo(
+      response({
+        id: 7,
+        createdAt: "2026-12-08T03:00:00Z",
+        status: "NUEVO",
+      }),
+    );
+
+    const created = await sendRealContact({
+      name: "  Ana Pérez  ",
+      email: "  ANA@GMAIL.COM ",
+      comment: "  Consulta por cilindro  ",
+    });
+    expect(created.id).toBe(7);
+    const [url, options] = fetchSpy.calls.mostRecent().args;
+    expect(url).toBe(`${env.apiUrl}/api/v1/contact`);
+    expect(options.method).toBe("POST");
+    expect(JSON.parse(options.body)).toEqual({
+      name: "Ana Pérez",
+      email: "ana@gmail.com",
+      comment: "Consulta por cilindro",
+    });
+
+    fetchSpy.and.resolveTo(
+      response({
+        content: [
+          {
+            id: 7,
+            name: "Ana Pérez",
+            email: "ana@gmail.com",
+            comment: "Consulta por cilindro",
+            createdAt: "2026-12-08T03:00:00Z",
+            status: "NUEVO",
+          },
+        ],
+        number: 0,
+        size: 20,
+        totalElements: 1,
+        totalPages: 1,
+      }),
+    );
+    const page = await listRealContactMessages({ page: 0, size: 20 });
+    expect(fetchSpy.calls.mostRecent().args[0]).toBe(
+      `${env.apiUrl}/api/v1/admin/contact?page=0&size=20`,
+    );
+    expect(page.content[0].email).toBe("ana@gmail.com");
+    expect(page.totalPages).toBe(1);
+  });
+
+  it("61. el adaptador mock de contacto guarda y pagina mensajes", async () => {
+    window.localStorage.clear();
+    const created = await sendMockContact({
+      name: "  Ana  ",
+      email: "ANA@GMAIL.COM",
+      comment: "  Hola  ",
+    });
+    expect(created.id).toBe(1);
+    expect(created.email).toBe("ana@gmail.com");
+
+    await sendMockContact({
+      name: "Luis",
+      email: "luis@gmail.com",
+      comment: "Segundo mensaje",
+    });
+    expect(window.localStorage.getItem(CONTACT_STORAGE_KEY)).toContain("Luis");
+
+    const page = await listMockContactMessages({ page: 0, size: 1 });
+    expect(page.content.length).toBe(1);
+    expect(page.totalElements).toBe(2);
+    expect(page.totalPages).toBe(2);
   });
 
   it("59. orders.mock falla si el almacenamiento no puede guardar", async () => {

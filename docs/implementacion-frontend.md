@@ -99,7 +99,7 @@ src/
 - En `VITE_API_MODE=real`, el catálogo, la sesión y los pedidos se obtienen del backend y el catálogo no se persiste.
 - En `VITE_API_MODE=mock` no hay autenticación: las rutas protegidas redirigen a `/login` y el formulario indica que se necesita el modo real.
 - La protección de rutas es una defensa de interfaz. La autorización efectiva la aplica el backend en cada endpoint.
-- El listado de usuarios es de solo lectura; el CRUD completo, el cambio de estado de pedidos y el contacto por API siguen pendientes.
+- El listado de usuarios es de solo lectura; el CRUD completo, el cambio de estado de pedidos y la respuesta/SMTP de contacto siguen pendientes.
 - El checkout no procesa pagos reales ni solicita datos de tarjeta.
 - Los datos locales y los pedidos mock no se comparten entre navegadores, dispositivos ni visitantes del sitio.
 
@@ -120,8 +120,8 @@ src/
 - `npm run lint`: correcto, sin errores ni warnings.
 - `npm run format:check`: correcto.
 - `npm run build`: compilación de producción correcta, con chunks lazy y `dist/404.html`.
-- `npm run test:evaluacion`: 68 pruebas aprobadas (componentes, servicios, adaptadores, checkout integrado y `useDialog`).
-- Cobertura global: 42.87% statements, 33.05% branches, 50.84% functions y 42.66% lines.
+- `npm run test:evaluacion`: 78 pruebas aprobadas (componentes, servicios, adaptadores, contacto, checkout integrado y `useDialog`).
+- Cobertura global: 43.75% statements, 33.6% branches, 51.98% functions y 43.51% lines.
 - Cobertura de `src/services/` y `src/shared/`: 93.48% statements, 74.81% branches, 90.91% functions y 95.97% lines; `npm run coverage:check` correcto.
 - Se verificó el fallback de GitHub Pages con una ruta profunda: el servidor devuelve `404.html` y React Router renderiza el detalle del producto.
 - Verificación manual con backend real: login por rol, refresh al recargar, logout, rutas protegidas, creación de pedido, descuento de stock, carrito vacío y pedido visible en `/orders/mine`.

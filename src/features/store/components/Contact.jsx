@@ -38,7 +38,7 @@ export default function Contact() {
                 <Link to="/nosotros">Nosotros</Link>
               </li>
               <li>
-                <Link to="/#faq">Preguntas frecuentes</Link>
+                <Link to="/faq">Preguntas frecuentes</Link>
               </li>
             </ul>
           </div>

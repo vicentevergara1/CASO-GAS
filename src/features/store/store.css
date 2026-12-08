@@ -738,7 +738,7 @@
   color: #8fdcec;
 }
 
-.about-highlight h3 {
+.about-highlight .about-highlight-title {
   margin: 0.7rem 0 0.45rem;
   color: #fff;
   font-size: 1.1rem;
@@ -753,6 +753,22 @@
 /* Preguntas frecuentes -------------------------------------------------- */
 .faq-section {
   background: var(--surface-alt);
+}
+
+.faq-content {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.faq-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 1.25rem;
+}
+
+.faq-back-link .icon {
+  flex: 0 0 auto;
 }
 
 .faq-list {
@@ -773,7 +789,7 @@
   border-color: #a9d7e2;
 }
 
-.faq-item h3 {
+.faq-item .faq-question-heading {
   margin: 0;
 }
 
@@ -819,6 +835,76 @@
   margin: 0;
   color: var(--muted);
   font-size: 0.93rem;
+}
+
+/* Ayuda en la portada --------------------------------------------------- */
+.home-help-section {
+  padding-top: 0;
+}
+
+.home-help-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: linear-gradient(135deg, var(--brand-50), #fff 70%);
+  border: 1px solid #cde8ef;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.home-help-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  max-width: 48rem;
+}
+
+.home-help-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 3rem;
+  height: 3rem;
+  color: var(--brand-700);
+  background: #fff;
+  border: 1px solid #cde8ef;
+  border-radius: 0.85rem;
+}
+
+.home-help-title {
+  margin: 0 0 0.35rem;
+  font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+  font-weight: 780;
+}
+
+.home-help-copy p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.home-help-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+@media (max-width: 767.98px) {
+  .home-help-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .home-help-actions {
+    width: 100%;
+  }
+
+  .home-help-actions .btn {
+    flex: 1 1 12rem;
+  }
 }
 
 /* Cuenta ---------------------------------------------------------------- */

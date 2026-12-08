@@ -8,7 +8,7 @@ Validar el renderizado, las props, el estado, los eventos, el CRUD, la persisten
 
 Jasmine, Karma, ChromeHeadless, Karma Coverage, React y Bootstrap 5.
 
-## 68 pruebas definidas
+## 78 pruebas definidas
 
 1. Navbar renderiza El Volcán.
 2. Navbar muestra `cartCount` mediante props.
@@ -78,6 +78,14 @@ Jasmine, Karma, ChromeHeadless, Karma Coverage, React y Bootstrap 5.
 66. Un checkout fallido conserva el carrito y muestra el error.
 67. El adaptador mock completa el ciclo CRUD del catálogo.
 68. El servicio de usuarios usa el adaptador mock.
+69. El formulario de contacto valida campos y dominio.
+70. El formulario de contacto envía y confirma la consulta.
+71. La bandeja admin muestra los mensajes en solo lectura.
+72. La portada oculta el formulario de cuenta cuando hay sesión.
+73. La portada muestra la tarjeta de ayuda y no repite las secciones.
+74. La página de nosotros muestra el contenido con un `h1`.
+75. La página de preguntas frecuentes usa un `h1` y conserva el acordeón.
+76. El navbar y el pie de página enlazan la ruta `/faq`.
 
 ## Organización
 
@@ -101,8 +109,8 @@ npm run coverage:check
 
 Karma genera el reporte HTML en `coverage/html/index.html`, el resumen en consola y el JSON en `coverage/coverage-final.json`.
 
-Cobertura global de la última ejecución: **42.87% statements, 33.05% branches, 50.84% functions y 42.66% lines**.
+Cobertura global de la última ejecución: **43.75% statements, 33.6% branches, 51.98% functions y 43.51% lines**.
 
 Cobertura específica de `src/services/` y `src/shared/`: **93.48% statements, 74.81% branches, 90.91% functions y 95.97% lines**. `npm run coverage:check` remapea el bundle con su source map, exige un mínimo de 70% en las cuatro métricas y verifica que todos los archivos JavaScript de esas carpetas estén representados.
 
-Para demostrar calidad durante la defensa, ejecuta la suite actual, verifica que las 68 pruebas terminen correctamente y muestra ambos reportes: la cobertura global y la cobertura por capas. No presentes reportes preexistentes como si correspondieran a la última ejecución.
+Para demostrar calidad durante la defensa, ejecuta la suite actual, verifica que las 78 pruebas terminen correctamente y muestra ambos reportes: la cobertura global y la cobertura por capas. No presentes reportes preexistentes como si correspondieran a la última ejecución.

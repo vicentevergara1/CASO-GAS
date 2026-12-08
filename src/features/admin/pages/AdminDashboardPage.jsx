@@ -11,6 +11,11 @@ const CARDS = [
     "/admin/usuarios",
     "Revisar y administrar las cuentas registradas.",
   ],
+  [
+    "Mensajes",
+    "/admin/mensajes",
+    "Revisar las consultas enviadas desde el formulario público.",
+  ],
   ["Pedidos", "/admin/pedidos", "Consultar pedidos y actualizar su estado."],
 ];
 

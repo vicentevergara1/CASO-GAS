@@ -6,7 +6,10 @@ const POINTS = [
   "Checkout con datos de entrega y resumen del pedido antes de confirmar.",
 ];
 
-export default function About() {
+export default function About({ headingLevel = 2 }) {
+  const Heading = `h${headingLevel}`;
+  const HighlightHeading = `h${headingLevel + 1}`;
+
   return (
     <section id="nosotros" className="section about-section">
       <div className="container">
@@ -14,7 +17,7 @@ export default function About() {
           <div className="row align-items-center g-4 g-lg-5">
             <div className="col-12 col-lg-7">
               <span className="section-eyebrow">Nosotros</span>
-              <h2 className="section-title">Sobre Gas El Volcán</h2>
+              <Heading className="section-title">Sobre Gas El Volcán</Heading>
               <p className="section-lead">
                 Una propuesta digital para facilitar la consulta y compra de
                 productos de gas, con una experiencia clara tanto en computador
@@ -32,7 +35,9 @@ export default function About() {
             <div className="col-12 col-lg-5">
               <div className="about-highlight">
                 <Icon name="truck" size={26} />
-                <h3>Compra simple y atención cercana</h3>
+                <HighlightHeading className="about-highlight-title">
+                  Compra simple y atención cercana
+                </HighlightHeading>
                 <p>
                   Elige tus productos, confirma tu pedido y coordina el
                   despacho. Te acompañamos durante todo el proceso de compra.

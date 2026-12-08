@@ -2,13 +2,14 @@ import { useOutletContext } from "react-router-dom";
 import Hero from "../components/Hero.jsx";
 import ProductCatalog from "../components/ProductCatalog.jsx";
 import Services from "../components/Services.jsx";
-import About from "../components/About.jsx";
-import Faq from "../components/Faq.jsx";
+import HomeHelpCard from "../components/HomeHelpCard.jsx";
 import LoginSection from "../../auth/LoginSection.jsx";
+import { useAuth } from "../../auth/context/AuthContext.jsx";
 
 export default function HomePage() {
   const { products, loading, error, onRetry, add, openSearch } =
     useOutletContext();
+  const { status } = useAuth();
 
   return (
     <>
@@ -21,9 +22,8 @@ export default function HomePage() {
         onAdd={add}
       />
       <Services />
-      <About />
-      <Faq />
-      <LoginSection />
+      {status === "anonymous" && <LoginSection />}
+      <HomeHelpCard />
     </>
   );
 }

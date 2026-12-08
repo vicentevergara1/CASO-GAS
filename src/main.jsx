@@ -5,6 +5,7 @@ import "./features/cart/cart.css";
 import "./features/checkout/checkout.css";
 import "./features/search/search.css";
 import "./features/admin/admin.css";
+import "./features/contact/contact.css";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./app/App.jsx";
