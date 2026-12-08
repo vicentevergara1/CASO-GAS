@@ -98,7 +98,7 @@ export default function AdminProductList({
                 </thead>
                 <tbody>
                   {pageItems.map((product) => (
-                    <tr key={product.id} className="admin-list-item">
+                    <tr key={product.id}>
                       <td data-label="Producto">
                         <div className="admin-product-cell">
                           <img src={productImageSource(product.image)} alt="" />

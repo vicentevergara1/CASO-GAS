@@ -319,7 +319,7 @@ describe("Gas El Volcán - pruebas unitarias", () => {
     });
     expect(host.textContent).toContain("Administración del catálogo");
     expect(host.textContent).toContain(PRODUCTS[0].name);
-    act(() => host.querySelector(".admin-list-item button").click());
+    act(() => host.querySelector(".admin-table tbody tr button").click());
     expect(host.querySelector("#admin-name").value).toBe(PRODUCTS[0].name);
     expect(host.querySelector("#admin-price").value).toBe(
       String(PRODUCTS[0].price),
@@ -383,7 +383,7 @@ describe("Gas El Volcán - pruebas unitarias", () => {
     expect(
       host.querySelector("#admin-upload").getAttribute("accept"),
     ).toContain("image/png");
-    act(() => host.querySelector(".admin-list-item button").click());
+    act(() => host.querySelector(".admin-table tbody tr button").click());
     expect(host.querySelector("#admin-image").value).toBe("uploaded");
     expect(host.querySelector(".admin-image-preview").getAttribute("src")).toBe(
       uploaded,
