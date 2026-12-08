@@ -2,7 +2,7 @@
 
 Tienda React/Vite responsive para DSY1104, conectada a los microservicios Spring Boot del backend (principal y despachos). El acceso exige iniciar sesión: sin sesión solo se muestran el inicio de sesión y el registro.
 
-## Integrantes
+## Aportes registrados en el repositorio
 
 | Nombre | GitHub |
 | --- | --- |
@@ -47,17 +47,19 @@ docs/
   historial/          notas de trabajo anteriores
 ```
 
-## Instalar y ejecutar
+## Defensa con datos locales
 
-Requisitos: Node.js 18 o superior y Google Chrome (para Karma). El backend y MariaDB deben estar en marcha.
+Primero inicia [Spring Boot y MariaDB local con Docker Compose](https://github.com/vicentevergara1/backend-caso-gas#defensa-con-datos-locales). Cuando ambos Swagger carguen, abre otra terminal en la raíz del frontend.
 
-```bash
+~~~powershell
 npm ci
-cp .env.example .env     # en PowerShell: Copy-Item .env.example .env
-npm run dev
-```
+if (-not (Test-Path .env.development.local)) { Copy-Item .env.example .env.development.local }
+npm run dev -- --host localhost --port 5173 --strictPort
+~~~
 
-Ajusta `VITE_API_BASE_URL` (y `VITE_DISPATCH_API_BASE_URL`) al origen de la API. El backend debe permitir el origen `http://localhost:5173`.
+En Linux o macOS usa cp -n .env.example .env.development.local para copiar la configuración. Abre [la tienda local](http://localhost:5173/CASO-GAS/) y consulta la cuenta de administración en el archivo .env.defensa del backend. El mapa base carga teselas de OpenStreetMap cuando hay conexión. La tienda llama a localhost:8080 para la API principal y a localhost:8081 para despachos. Si cambiaste un puerto en Docker, ajusta la URL correspondiente en .env.development.local.
+
+[Guía de defensa y recorrido local](docs/defensa/GUIA-PRESENTACION-CODIGO.md)
 
 ## Pruebas y compilación
 

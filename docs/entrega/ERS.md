@@ -30,7 +30,7 @@ La aplicación permite que clientes registren pedidos a domicilio, que la operad
 | RNF-03 | Seguridad | BCrypt, JWT firmado y con vencimiento, renovación HttpOnly, permisos por rol, propiedad y HTTPS. |
 | RNF-04 | Datos e integración | Dos servicios Spring Boot independientes, REST JSON, esquemas MariaDB separados y contratos Swagger. |
 | RNF-05 | Pruebas | Jasmine/Karma para componentes, verificaciones Node, Maven e integración con navegador y base de datos. |
-| RNF-06 | Operación | Distribución local con Docker, frontend en GitHub Pages y servicios en AWS EC2 detrás de Caddy. Recuperar la API pública. |
+| RNF-06 | Operación | Ejecutar React, dos servicios Spring Boot y MariaDB con datos de ensayo en el computador de la defensa. Entregar los dos repositorios GitHub públicos y sus ZIP. |
 | RNF-07 | Conectividad | Informar los errores de conexión y permitir reintentar. GPS con permiso del navegador y la vista activa. |
 
 ## Diferencias entre documentos
@@ -39,6 +39,6 @@ La aplicación permite que clientes registren pedidos a domicilio, que la operad
 - El Anexo 1, pp. 19 y 32, presenta ADMIN, VENDEDOR y CLIENTE. Forma C exige OPERADORA y REPARTIDOR. La aplicación conserva los cinco perfiles.
 - El Anexo 1, pp. 16–19, describe dominios de correo, contraseñas de 4–10 caracteres, RUN y precios decimales o cero. El sistema admite correo válido, contraseñas de registro de 8–72 caracteres y precios enteros positivos en CLP. El catálogo de Forma C distingue precios residenciales y comerciales y enumera zonas. La aplicación usa una tarifa por artículo y no aplica automáticamente convenios ni agenda por zona.
 - Forma C §0.1 lista MySQL, PostgreSQL y Oracle. El proyecto usa MariaDB, compatible con el ecosistema MySQL. La prueba de integración se hizo con MariaDB. La aceptación del motor corresponde a la docencia.
-- La pauta principal indica máximo dos integrantes y el Anexo 1 p. 1 indica máximo tres. El repositorio acredita a tres integrantes. La composición de la presentación se confirma con la docencia.
+- La pauta principal y el correo de detalles indican máximo dos estudiantes por equipo. El Anexo 1 p. 1 menciona tres. El historial conserva los aportes al repositorio. La composición del equipo de defensa se confirma con la docencia.
 
 [Resumen de la pauta](README-EVALUACION.md) · [Cobertura](cobertura-testing.md) · [APIs e Integración](INTEGRACION_EVALUACION_3.md)

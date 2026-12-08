@@ -2,11 +2,11 @@
 
 DSY1104 · EFT · Forma C
 
-Capturas de Chromium con la aplicación conectada a los dos servicios Spring Boot, Caddy y MariaDB de ensayo. Los pedidos, cuentas y datos de contacto son sintéticos. La sección de integración registra el estado de la API publicada.
+Capturas de Chromium con la aplicación conectada a los dos servicios Spring Boot y MariaDB local con datos de ensayo. Los pedidos, cuentas y datos de contacto son sintéticos. Para la defensa, inicia [el entorno local](../../README.md#defensa-con-datos-locales).
 
 ## Ingresar o crear cuenta
 
-Abre [Gas El Volcán](https://vicentevergara1.github.io/CASO-GAS/). Selecciona **Ingresar** con una cuenta existente. Para registrarte como cliente, selecciona **Crear cuenta** y completa nombre, correo y contraseña.
+Abre [Gas El Volcán en localhost](http://localhost:5173/CASO-GAS/). Selecciona **Ingresar** con una cuenta existente. Para registrarte como cliente, selecciona **Crear cuenta** y completa nombre, correo y contraseña.
 
 **Figura 1**
 
@@ -110,7 +110,7 @@ Abre **Usuarios** para crear cuentas, editar sus datos, asignar roles o desactiv
 
 ![Administración del catálogo](capturas/11-productos-admin.png)
 
-**Nota.** El formulario y el listado corresponden a productos de MariaDB.
+**Nota.** El producto de prueba se creó y editó desde React. El precio actualizado se conservó al recargar.
 
 ## Vendedor · Consulta
 
