@@ -45,7 +45,6 @@ docs/
   entrega/            manual, cobertura de testing, integración y APIs
   defensa/            guía de presentación y auditoría por rúbrica
   historial/          notas de trabajo anteriores
-html-evaluacion-1/    sitio HTML/CSS/JS de la Evaluación 1 (no forma parte de la app React)
 ```
 
 ## Instalar y ejecutar
@@ -76,9 +75,12 @@ GitHub Pages se publica con `.github/workflows/deploy.yml`. Los orígenes de API
 
 ## Documentación
 
+- [Entregables y correspondencia con la pauta](docs/entrega/README-EVALUACION.md)
+- [Especificación de requisitos de software](docs/entrega/ERS.md)
+- [Documentación de APIs](docs/entrega/DOCUMENTACION_APIS.md)
 - `docs/entrega/INTEGRACION_EVALUACION_3.md`: endpoints, roles y despliegue.
 - `docs/entrega/MANUAL_USUARIO.md`: manual de usuario.
 - `docs/entrega/cobertura-testing.md`: pruebas realizadas.
 - `docs/defensa/GUIA-PRESENTACION-CODIGO.md`: dónde está cada cosa para la defensa.
 
-Los documentos de `docs/` registran entregas anteriores. La aplicación final inicia en `index.html` y requiere sesión según Forma C §0.2. El cliente puede abrir el catálogo una vez autenticado y el backend se configura con `APP_PUBLIC_CATALOG=false`.
+El material de evaluaciones anteriores se conserva en el historial de Git y en `docs/historial/`. La aplicación final inicia en `index.html` y requiere sesión según Forma C §0.2. El cliente puede abrir el catálogo una vez autenticado y el backend se configura con `APP_PUBLIC_CATALOG=false`.

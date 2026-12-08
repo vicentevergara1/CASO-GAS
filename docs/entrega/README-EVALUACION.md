@@ -1,41 +1,34 @@
-# Evaluación Final Transversal — Gas El Volcán
+# Gas El Volcán · Evaluación Final Transversal
 
-Registro de una revisión anterior. El [README principal](../../README.md) describe la versión vigente.
+DSY1104 · Forma C. La pauta distribuye 40 % al encargo y 60 % a la presentación individual.
 
+## Los nueve entregables
 
-## Relación del frontend con la pauta
+| Entregable | Acceso |
+|---|---|
+| 1. GitHub público del frontend | [CASO-GAS](https://github.com/vicentevergara1/CASO-GAS) |
+| 2. GitHub público del backend | [backend-caso-gas](https://github.com/vicentevergara1/backend-caso-gas) |
+| 3. Proyecto frontend comprimido | [ZIP de main](https://github.com/vicentevergara1/CASO-GAS/archive/refs/heads/main.zip) |
+| 4. Proyecto backend comprimido | [ZIP de main con despachos](https://github.com/vicentevergara1/backend-caso-gas/archive/refs/heads/main.zip) |
+| 5. Documento ERS | [ERS](ERS.md) |
+| 6. Manual de usuario | [Manual con capturas](MANUAL_USUARIO.md) |
+| 7. Documento de cobertura del testing | [Cobertura](cobertura-testing.md) |
+| 8. Documentación de APIs | [Contratos REST](DOCUMENTACION_APIS.md) |
+| 9. Documento APIs e Integración | [Arquitectura y comprobaciones](INTEGRACION_EVALUACION_3.md) |
 
-| Requisito de la pauta | Implementación del frontend |
-| --- | --- |
-| IE3.2.2 / IE3.2.4 — Comunicación REST e integración | Catálogo, categorías, detalle, autenticación, operaciones de productos y pedidos usan endpoints versionados `/api/v1` del backend incluido. |
-| IE3.3.2 / IE3.3.5 — Sesión persistente | Access token JWT solo en memoria; la cookie HttpOnly del backend permite renovar la sesión al recargar la página. |
-| IE3.3.3 / IE3.3.6 — Restricción por permisos | ADMIN ve administración de productos y pedidos; VENDEDOR ve productos/detalles y pedidos; CLIENTE usa la tienda. Spring Security mantiene la autorización del lado servidor. |
-| Integración de compra | El checkout envía productos, cantidades y datos de entrega al backend. El servidor verifica stock/precio y crea el pedido pendiente. |
+## Evidencia por indicador
 
-## Funciones incluidas
+| Indicadores encargo y defensa | Evidencia comprobada |
+|---|---|
+| IE1.1.1 / IE1.1.2 · HTML y CSS | Entrada HTML5, cabecera y pie, navegación, imágenes, video y CSS externo. [Inicio de tienda](../../src/pages/StoreHome.jsx) · [CSS](../../src/styles.css) |
+| IE1.2.1 / IE1.2.2 · Formularios | Etiquetas, autocompletado, validación de ingreso, producto y checkout. [Validaciones](../../src/validation) · [Checkout](../../src/components/Checkout.jsx) |
+| IE1.3.1 / IE1.3.2 · Colaboración | Historial de aportes, ramas y PR. Las ramas temporales revisadas ya estaban integradas. Hay trabajo exclusivo en benja y juan del frontend, en refactor/frontend-eft y en benja del backend. [PR frontend](https://github.com/vicentevergara1/CASO-GAS/pulls?q=is%3Apr) · [PR backend](https://github.com/vicentevergara1/backend-caso-gas/pulls?q=is%3Apr) |
+| IE2.1.1 / IE2.1.2 · React y responsive | Componentes, estado, props, hooks y Bootstrap. Navegación y paneles comprobados en Chromium a 360, 768 y 1280 px. [Manual](MANUAL_USUARIO.md) |
+| IE2.3.1 / IE2.3.2 · Testing | Suites Node, Jasmine/Karma y Maven, más integración de navegador. [Resultados y cobertura](cobertura-testing.md) |
+| IE3.1.1 / IE3.1.2 · Backend y datos | Dos servicios independientes y MariaDB, verificados localmente. [Arquitectura y modelo](INTEGRACION_EVALUACION_3.md) |
+| IE3.2.1 / IE3.2.2 · REST y CRUD | Productos y categorías verificados contra MariaDB. Swagger de cada servicio funciona detrás de Caddy de ensayo. [Contratos REST](DOCUMENTACION_APIS.md) |
+| IE3.3.1 / IE3.3.2 · JWT y roles | JWT firmado, renovación al recargar, restricciones por rol y propiedad en los dos servicios. [Autenticación y sesión](INTEGRACION_EVALUACION_3.md) |
 
-- Tienda responsive, filtro por categoría, búsqueda y detalle consultado por API.
-- Registro de cliente, login, refresco de sesión y logout.
-- Carrito recuperable tras recarga. Solo conserva IDs y cantidades en el navegador.
-- Administración de productos conectada al CRUD del backend, incluida la actualización del stock.
-- Vista de pedidos para ADMIN y VENDEDOR, con lista y detalle.
-- Manejo visible de errores de conexión, validación y autorización.
+El recorrido Forma C de pedido, asignación, GPS, seguimiento y registro de pago pasó en el entorno de ensayo. La [aplicación publicada](https://vicentevergara1.github.io/CASO-GAS/) carga la pantalla de acceso. La API de EC2 requiere recuperación antes de demostrar el mismo recorrido en producción. [Comprobación de AWS](https://github.com/vicentevergara1/CASO-GAS/actions/runs/47960745101/job/147122571906)
 
-## No incluido o no verificado
-
-- No existe pasarela de pago en el backend entregado. El checkout registra el método de pago elegido, pero no cobra ni almacena datos de tarjeta.
-- La conexión pública del catálogo se había comprobado en la evaluación anterior. Para la versión EFT deben repetirse las pruebas de autenticación, pedidos y CRUD contra el backend de AWS, sin asumir que el resultado anterior sigue vigente.
-- La entrega requiere capturas reales de pruebas integradas, y no se inventan en este documento.
-- El ERS y el manual de usuario son entregables obligatorios del examen, no funcionalidades ejecutadas por React. El anexo de API y el manual recibidos tienen texto/ejemplos de Pokémon Go y deben corregirse antes de entregar.
-
-## Recorrido sugerido de presentación
-
-1. Iniciar backend y frontend. Mostrar catálogo y detalle cargados desde la API.
-2. Iniciar sesión como ADMIN, crear o editar un producto y comprobar el cambio en el catálogo.
-3. Cerrar sesión; entrar como VENDEDOR y mostrar que solo aparecen Productos y Pedidos.
-4. Consultar la lista de pedidos y abrir el detalle de uno.
-5. Entrar como CLIENTE, agregar productos, recargar la página y mostrar que se conserva el carrito.
-6. Crear un pedido y comprobar en Swagger o en la vista de pedidos que el backend devolvió un ID y estado.
-7. Explicar en `src/context/AuthContext.jsx` la sesión renovada por cookie y en `src/services/api.js` los headers Bearer y el manejo de `401`.
-
-Usa cuentas de prueba configuradas localmente en el backend. No muestres las contraseñas, la clave JWT ni valores reales de `.env` durante la presentación.
+[Guía para la defensa](../defensa/GUIA-PRESENTACION-CODIGO.md) · [Discrepancias documentales](ERS.md#diferencias-entre-documentos)

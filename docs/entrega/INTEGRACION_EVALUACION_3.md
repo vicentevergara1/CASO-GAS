@@ -1,57 +1,36 @@
-# Integración frontend y backend — Gas El Volcán
+# APIs e Integración · Gas El Volcán
 
-Registro de una revisión anterior. El [README principal](../../README.md) describe la versión vigente.
+DSY1104 · Evaluación Final Transversal · Forma C
 
+## Arquitectura y modelo
 
-Este frontend usa el backend Spring Boot incluido por separado. Los datos del catálogo y los pedidos provienen de la API; no se generan respuestas simuladas cuando el backend no está disponible.
+React consume REST JSON sobre HTTPS. GitHub Pages sirve los archivos de la SPA. En producción, Caddy recibe las peticiones en EC2 y dirige /api/* al principal en el puerto 8080 y /dispatch/* a despachos en el 8081. Caddy elimina el prefijo de despachos antes de reenviar y lo comunica a Spring para que Swagger genere enlaces bajo /dispatch.
 
-## Endpoints usados
+| Servicio | Capas y persistencia |
+|---|---|
+| Principal | Los controladores reciben HTTP y los servicios aplican reglas de autenticación, productos y pedidos. Spring Data JPA persiste usuario, sesion_refresh, categoria, producto, boleta y detalle_boleta en gas_el_volcan. Una categoría agrupa productos, un usuario registra boletas y una boleta contiene líneas con el precio y cantidad de la compra. |
+| Despachos | DispatchController recibe asignación, GPS, estados y seguimiento. DispatchService valida permisos operativos y transiciones. DeliveryRepository guarda en gas_despachos la entrega, el identificador externo de pedido, el repartidor, las coordenadas y las fechas. |
 
-| Acción en la tienda | Método y ruta | Acceso |
-| --- | --- | --- |
-| Listar productos y consultar detalle | `GET /api/v1/products`, `GET /api/v1/products/{id}` | Público |
-| Listar categorías | `GET /api/v1/categories` | Público |
-| Crear cuenta de cliente | `POST /api/v1/auth/register` | Público |
-| Iniciar sesión | `POST /api/v1/auth/login` | Público |
-| Renovar sesión | `POST /api/v1/auth/refresh` | Cookie HttpOnly |
-| Cerrar sesión | `POST /api/v1/auth/logout` | Cookie HttpOnly |
-| Consultar usuario activo | `GET /api/v1/auth/me` | JWT |
-| Crear pedido | `POST /api/v1/orders` | CLIENTE o ADMIN |
-| Listar pedidos y ver su detalle | `GET /api/v1/orders`, `GET /api/v1/orders/{id}` | ADMIN o VENDEDOR |
-| Crear, editar o eliminar productos | `POST /api/v1/products`, `PUT /api/v1/products/{id}`, `DELETE /api/v1/products/{id}` | ADMIN |
+Al asignar, despachos consulta por HTTP interno el pedido y el listado de repartidores activos. El principal conserva stock y total. Despachos registra el avance y el pago y sincroniza el estado del pedido mediante una ruta interna con el JWT del actor y la clave de servicio.
 
-Las rutas y los permisos de esta tabla se verificaron contra los controladores y la configuración Spring Security del backend entregado. No se usa el anexo de ejemplo de Pokémon para definir la integración.
+## Seguridad y sesión
 
-## Sesión y permisos
+El JWT de acceso permanece en memoria. Ambos servicios validan la firma, el vencimiento y los roles. Despachos consulta la vigencia de la cuenta al principal. El servicio principal almacena hashes BCrypt y renueva sesiones mediante una cookie HttpOnly rotativa. Para sitios HTTPS distintos se usan SameSite=None, Secure, Partitioned y un origen CORS explícito.
 
-- El access token JWT se conserva solo en memoria del navegador; no se guarda en `localStorage`.
-- El backend entrega el refresh token en una cookie `HttpOnly`. Las solicitudes usan `credentials: "include"` y el frontend renueva la sesión al cargar la aplicación y después de un `401`.
-- El cierre de sesión solicita invalidar la sesión en el backend y borra el access token en memoria.
-- ADMIN puede gestionar productos y consultar pedidos.
-- VENDEDOR ve únicamente el catálogo de productos y los pedidos; no se muestran navegación de tienda, carrito ni acciones de compra.
-- CLIENTE puede usar la tienda y crear pedidos. La autorización definitiva la aplica también Spring Security; ocultar controles en React no reemplaza esa protección.
+## Evidencia
 
-## Pedido y pagos
+| Comprobación | Resultado |
+|---|---|
+| Entorno de ensayo | Caddy, ambas aplicaciones Spring Boot y MariaDB 11.8 con dos esquemas. curl verificó TLS con la CA local. |
+| CRUD | Creación, lectura, actualización y eliminación de categorías y productos con ADMIN y MariaDB. |
+| Roles y CORS | Preflight válido. Cliente sin acceso a pedidos ajenos y repartidor sin acceso al listado de despachos ni a asignaciones ajenas. |
+| Pedido y stock | Pedido creado desde React con pago en efectivo. Total y decremento de una unidad verificados por REST. |
+| Despachos | Asignación, avance, GPS del navegador con posición de ensayo y pago registrado. El cliente vio los dos marcadores y el estado actualizado. |
+| Swagger | Contratos OpenAPI y prefijo HTTPS de ambos servicios comprobados contra Caddy. |
+| Producción | GitHub Pages responde. La comprobación remota de la API registró un tiempo de conexión agotado. El diagnóstico interno y el recorrido publicado requieren acceso a EC2. |
 
-El checkout envía el identificador y cantidad de cada producto junto con los datos de entrega y el método elegido (`card`, `transfer` o `cash`). El backend vuelve a validar productos, stock y precios, descuenta stock en una transacción y crea un pedido con estado pendiente. Este proyecto no integra una pasarela ni procesa tarjetas; el frontend no solicita ni almacena número de tarjeta o CVV.
+[Documentación de APIs](DOCUMENTACION_APIS.md) · [Capturas](MANUAL_USUARIO.md) · [Validación remota AWS](https://github.com/vicentevergara1/CASO-GAS/actions/runs/47960745101/job/147122571906)
 
-## Ejecución local
+## Despliegue
 
-1. Inicia el backend y MariaDB según el README del backend. Su URL local predeterminada es `http://localhost:8080`.
-2. En la carpeta del frontend, copia `.env.example` como `.env` y ajusta `VITE_API_BASE_URL` si el backend usa otro host o puerto.
-3. En el backend configura `FRONTEND_ORIGIN=http://localhost:5173`, `COOKIE_SAME_SITE=Lax` y `COOKIE_SECURE=false` para desarrollo local.
-4. Ejecuta `npm install` y luego `npm run dev`.
-5. Abre la URL que indique Vite. Swagger está disponible en el backend en `/swagger-ui/index.html`.
-
-## Configuración para un backend en AWS
-
-Para la publicación por GitHub Pages, la única URL de producción está en `.env.production`. El workflow de Actions ya no usa la variable de repositorio `VITE_API_BASE_URL` (evita que una IP antigua sobrescriba el valor incluido en el ZIP). Verifica que la dirección corresponda a EC2, con certificado HTTPS válido, y se pueda consultar desde Internet. Actions comprueba catálogo, categorías y CORS antes de construir y publicar. Para AWS, configura `FRONTEND_ORIGIN=https://vicentevergara1.github.io` y `COOKIE_SAME_SITE=None` / `COOKIE_SECURE=true` cuando frontend y backend estén en dominios distintos. Esto no cambia automáticamente los parámetros del servicio EC2 actual. Para cambiar la URL, edita `.env.production` y crea un nuevo despliegue.
-
-No se probó una conexión real con AWS desde este paquete: la dirección del despliegue y las credenciales se configuran en el entorno del propietario.
-
-## Verificaciones pendientes para la entrega
-
-- Se definieron pruebas Jasmine/Karma de componentes, pero la compilación Vite y esa suite NO se han ejecutado con éxito para la nueva versión EFT en este entorno. Las pruebas de Node con fetch simulado no prueban una API real. Ejecuta npm ci, npm run build y npm run test:evaluacion en Windows y conserva los resultados reales.
-- Probar login, renovación de cookie, registro, roles, CRUD y pedidos con MariaDB y el backend en ejecución.
-- Guardar capturas reales de Swagger y de los flujos integrados en el documento de integración y en el manual de usuario.
-- Completar el ERS y revisar con el equipo la documentación oficial. Los anexos recibidos para documentación de API y manual están rellenados como una plantilla de Pokémon y contienen secciones de ejemplo, no evidencia de Gas El Volcán.
+GitHub Actions genera ambos JAR. En EC2 se comprueban el estado de la instancia, la Elastic IP, los servicios y el disco. El procedimiento incluye respaldo de MariaDB, JAR, unidades y configuración, puesta en marcha de despachos, validación de Caddy y recorrido desde GitHub Pages. [Procedimiento de despliegue](https://github.com/vicentevergara1/backend-caso-gas/tree/main/despliegue)
