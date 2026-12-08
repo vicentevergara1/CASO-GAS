@@ -16,5 +16,5 @@ export function canNavigateTo(role, view) {
   if (view === "my-orders") return role === "CLIENTE";
   if (view === "driver") return false;
 
-  return true;
+  return view === "store" && (role === "CLIENTE" || role === "ADMIN");
 }

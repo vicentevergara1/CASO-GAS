@@ -1,5 +1,8 @@
 # Integración frontend y backend — Gas El Volcán
 
+Registro de una revisión anterior. El [README principal](../README.md) describe la versión vigente.
+
+
 Este frontend usa el backend Spring Boot incluido por separado. Los datos del catálogo y los pedidos provienen de la API; no se generan respuestas simuladas cuando el backend no está disponible.
 
 ## Endpoints usados

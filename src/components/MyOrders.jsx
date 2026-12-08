@@ -32,7 +32,7 @@ export default function MyOrders({ onBack }) {
   useEffect(() => { reload(); }, [reload]);
 
   return (
-    <main className="py-5 bg-light min-vh-100" style={{ paddingTop: 110 }}>
+    <main className="protected-main pb-5 bg-light min-vh-100">
       <section className="container py-4" aria-labelledby="my-orders-title">
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
           <div>

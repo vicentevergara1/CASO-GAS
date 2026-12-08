@@ -1,28 +1,16 @@
-import { getAccessToken, refreshAccessToken, ApiError } from "./api.js";
+import { apiRequest } from "./api.js";
 
-const BASE = (import.meta.env.VITE_DISPATCH_API_BASE_URL || "http://localhost:8081").replace(/\/+$/, "");
+const baseUrl = (import.meta.env.VITE_DISPATCH_API_BASE_URL || "http://localhost:8081").replace(/\/+$/, "");
 
-async function request(path, options = {}, retry = true) {
-  const headers = { Accept: "application/json" };
-  if (options.body !== undefined) headers["Content-Type"] = "application/json";
-  const token = getAccessToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
-  let response;
-  try {
-    response = await fetch(`${BASE}${path}`, {
-      method: options.method || "GET",
-      headers,
-      credentials: "include",
-      ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
-    });
-  } catch {
-    throw new ApiError("El servicio de repartos no está disponible. Revisa HTTPS, Docker o Caddy.");
-  }
-  if (response.status === 401 && retry && await refreshAccessToken()) return request(path, options, false);
-  const payload = response.status === 204 ? null : await response.json().catch(() => null);
-  if (!response.ok) throw new ApiError(payload?.error || `Error de despacho (${response.status})`, response.status);
-  return payload;
+function request(path, options) {
+  return apiRequest(path, {
+    ...options,
+    baseUrl,
+    credentials: "omit",
+    connectionError: "El servicio de repartos no responde. Comprueba tu conexión e inténtalo de nuevo.",
+  });
 }
+
 export const getDeliveries = () => request("/api/v1/deliveries");
 export const getMyDeliveries = () => request("/api/v1/deliveries/mine");
 export const getTracking = (orderId) => request(`/api/v1/deliveries/order/${encodeURIComponent(orderId)}`);

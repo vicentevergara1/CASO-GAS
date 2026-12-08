@@ -3,6 +3,7 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:808
 let accessToken = null;
 let refreshPromise = null;
 let unauthorizedHandler = null;
+let sessionHandler = null;
 
 export class ApiError extends Error {
   constructor(message, status = 0) {
@@ -24,8 +25,12 @@ export function setUnauthorizedHandler(handler) {
   unauthorizedHandler = handler;
 }
 
+export function setSessionHandler(handler) {
+  sessionHandler = handler;
+}
+
 function messageFromBody(body, fallback) {
-  if (typeof body === "string" && body.trim()) return body;
+  if (typeof body === "string") return fallback;
   return body?.detail || body?.error || body?.message || fallback;
 }
 
@@ -51,6 +56,7 @@ export async function refreshAccessToken() {
       const response = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
         method: "POST",
         credentials: "include",
+        signal: AbortSignal.timeout(15000),
         headers: { Accept: "application/json" },
       });
       if (!response.ok) {
@@ -63,6 +69,7 @@ export async function refreshAccessToken() {
         return null;
       }
       setAccessToken(session.accessToken);
+      sessionHandler?.(session.user);
       return session;
     } catch {
       clearAccessToken();
@@ -81,13 +88,17 @@ export async function apiRequest(path, options = {}) {
     body,
     auth = true,
     retryAuth = true,
+    baseUrl = API_BASE_URL,
+    credentials = "include",
+    connectionError = "No fue posible conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
     headers = {},
   } = options;
   const requestHeaders = { Accept: "application/json", ...headers };
   const requestOptions = {
     method,
-    credentials: "include",
+    credentials,
     headers: requestHeaders,
+    signal: AbortSignal.timeout(15000),
   };
 
   if (body !== undefined) {
@@ -100,9 +111,9 @@ export async function apiRequest(path, options = {}) {
 
   let response;
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, requestOptions);
+    response = await fetch(`${baseUrl}${path}`, requestOptions);
   } catch {
-    throw new ApiError(`No fue posible conectar con ${API_BASE_URL}. Comprueba la dirección publicada, HTTPS, conexión a Internet o bloqueos de red; revisa F12 > Network para identificar CORS u otros errores.`);
+    throw new ApiError(connectionError);
   }
 
   const result = await readBody(response);
@@ -121,8 +132,6 @@ export async function apiRequest(path, options = {}) {
   }
   return result;
 }
-
-export function getAccessToken() { return accessToken; }
 
 export function getApiBaseUrl() {
   return API_BASE_URL;

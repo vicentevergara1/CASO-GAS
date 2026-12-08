@@ -1,14 +1,14 @@
 import Login from "../Login.jsx";
 import HowToOrderVideo from "../components/HowToOrderVideo.jsx";
 
-export default function StoreHome({ products, catalog, user, authLoading, handleLogin, handleRegister, handleLogout, accountPrompt }) {
+export default function StoreHome({ products, catalog, user, handleLogout }) {
   return (
       <main id="inicio" className="store-main" style={{ paddingTop: 84 }}>
         <section className="hero-section">
           <div className="hero-orb hero-orb-one" aria-hidden="true" />
           <div className="hero-orb hero-orb-two" aria-hidden="true" />
           <div className="container hero-container">
-            <div className="row align-items-center g-5">
+            <div className="row align-items-center g-3 g-md-5">
               <div className="col-lg-6 hero-copy">
                 <span className="hero-kicker"><span className="hero-kicker-dot" /> Energía para tu día a día</span>
                 <h1>El gas que necesitas, <span>cerca de ti.</span></h1>
@@ -69,7 +69,7 @@ export default function StoreHome({ products, catalog, user, authLoading, handle
         <HowToOrderVideo />
         <section id="nosotros" className="about-section">
           <div className="container">
-            <div className="row align-items-center g-5">
+            <div className="row align-items-center g-3 g-md-5">
               <div className="col-lg-6">
                 <div className="about-image-wrap">
                   <img src={`${import.meta.env.BASE_URL}assets/images/chillan.jpg`} alt="Paisaje cordillerano de la Región de Ñuble" />
@@ -98,7 +98,7 @@ export default function StoreHome({ products, catalog, user, authLoading, handle
               </details>
               <details className="faq-item">
                 <summary>¿Cómo puedo realizar un pedido?</summary>
-                <p>Agrega los productos al carrito, inicia sesión con tu cuenta de cliente y completa los datos solicitados para registrar el pedido.</p>
+                <p>Agrega los productos al carrito y completa los datos de entrega para registrar el pedido.</p>
               </details>
               <details className="faq-item">
                 <summary>¿Necesito una cuenta para comprar?</summary>
@@ -107,7 +107,7 @@ export default function StoreHome({ products, catalog, user, authLoading, handle
             </div>
           </div>
         </section>
-        <Login user={user} loading={authLoading} onLogin={handleLogin} onRegister={handleRegister} onLogout={handleLogout} prompt={accountPrompt} />
+        <Login user={user} onLogout={handleLogout} />
         <footer id="contacto" className="store-footer">
           <div className="container">
             <div className="footer-main">

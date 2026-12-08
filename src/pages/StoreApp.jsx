@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import Login from "../Login.jsx";
 import Navbar from "../components/Navbar.jsx";
 import StoreContent from "../components/StoreContent.jsx";
 import StoreOverlays from "../components/StoreOverlays.jsx";
@@ -12,15 +13,35 @@ import { permittedQuantity } from "../utils/stock.js";
 import { canNavigateTo, initialViewForRole } from "../utils/storeNavigation.js";
 
 export default function StoreApp() {
-  const { user, loading: authLoading, login, register, logout } = useAuth();
+  const { user, loading, login, register, logout } = useAuth();
+
+  if (loading || !user) {
+    return (
+      <main className="container py-4">
+        <header className="text-center">
+          <img src={`${import.meta.env.BASE_URL}assets/images/logo.png`} alt="" width="72" height="72" />
+          <h1>Gas El Volcán</h1>
+        </header>
+        <Login loading={loading} onLogin={login} onRegister={register} />
+      </main>
+    );
+  }
+
+  return <AuthenticatedStore key={user.id} user={user} logout={logout} />;
+}
+
+function AuthenticatedStore({ user, logout }) {
+  const role = user.role;
+  const isSeller = role === "VENDEDOR";
+  const canShop = role === "CLIENTE" || role === "ADMIN";
   const [cartOpen, setCartOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [view, setView] = useState("store");
+  const [view, setView] = useState(() => initialViewForRole(role));
   const [query, setQuery] = useState("");
-  const [accountPrompt, setAccountPrompt] = useState("");
+  const [logoutError, setLogoutError] = useState("");
   const { cart, restoreCart, addToCart: addCartItem, changeQuantity, removeFromCart, clearCart } = useCart();
-  const { products, categories, productsLoading, productsError, refreshProducts } = useCatalog(restoreCart);
+  const { products, categories, productsLoading, productsError, refreshProducts } = useCatalog(restoreCart, canShop || isSeller);
   const currentCart = useMemo(() => cart.flatMap((item) => {
     const product = products.find((candidate) => candidate.id === item.id);
     if (!product) return [];
@@ -28,22 +49,6 @@ export default function StoreApp() {
     return qty > 0 ? [{ ...product, qty }] : [];
   }), [cart, products]);
   const count = useMemo(() => currentCart.reduce((sum, item) => sum + item.qty, 0), [currentCart]);
-
-  const role = user?.role;
-  const isSeller = role === "VENDEDOR";
-  const isAdmin = role === "ADMIN";
-  const isOperator = role === "OPERADORA";
-  const isDriver = role === "REPARTIDOR";
-  const canPlaceOrders = user?.role === "CLIENTE" || isAdmin;
-
-  useEffect(() => {
-    setView(initialViewForRole(role));
-    if (isSeller || isOperator || isDriver) {
-      setCartOpen(false);
-      setSearchOpen(false);
-      setCheckoutOpen(false);
-    }
-  }, [role, isSeller, isOperator, isDriver]);
 
   function navigate(nextView) {
     if (!canNavigateTo(role, nextView)) return;
@@ -55,7 +60,7 @@ export default function StoreApp() {
   }
 
   function addToCart(product, quantity = 1) {
-    if (isSeller) return;
+    if (!canShop) return;
     addCartItem(product, quantity);
     setSearchOpen(false);
     setQuery("");
@@ -82,41 +87,18 @@ export default function StoreApp() {
   }
 
   function beginCheckout() {
+    if (!canShop) return;
     setCartOpen(false);
-    if (!user) {
-      setAccountPrompt("Inicia sesión o crea una cuenta de cliente para registrar el pedido.");
-      setView("store");
-      window.setTimeout(() => document.getElementById("login")?.scrollIntoView({ behavior: "smooth" }), 0);
-      return;
-    }
-    if (!canPlaceOrders) {
-      setAccountPrompt("El rol de vendedor solo puede consultar productos y pedidos.");
-      return;
-    }
-    setAccountPrompt("");
     setCheckoutOpen(true);
   }
 
   async function handleLogout() {
+    setLogoutError("");
     try {
       await logout();
-    } catch {
+    } catch (error) {
+      setLogoutError(error.message);
     }
-    setView("store");
-  }
-
-  async function handleLogin(credentials) {
-    const signedInUser = await login(credentials);
-    setAccountPrompt("");
-    await refreshProducts();
-    return signedInUser;
-  }
-
-  async function handleRegister(account) {
-    const newUser = await register(account);
-    setAccountPrompt("");
-    await refreshProducts();
-    return newUser;
   }
 
   const catalog = productsError
@@ -136,13 +118,13 @@ export default function StoreApp() {
         onSearch={() => { setView("store"); setSearchOpen(true); }}
         onLogout={handleLogout}
       />
+      {logoutError && <div className="container session-error"><p className="alert alert-danger" role="alert">{logoutError}</p></div>}
       <StoreContent role={role} view={view} catalog={catalog} products={products}
-        categories={categories} user={user} authLoading={authLoading}
+        categories={categories} user={user}
         navigate={navigate} saveProduct={saveProduct} removeProduct={removeProduct}
-        handleLogin={handleLogin} handleRegister={handleRegister}
-        handleLogout={handleLogout} accountPrompt={accountPrompt} />
+        handleLogout={handleLogout} />
       <StoreOverlays cartOpen={cartOpen} checkoutOpen={checkoutOpen}
-        searchOpen={searchOpen} canShop={!isSeller && !isOperator && !isDriver}
+        searchOpen={searchOpen} canShop={canShop}
         cart={currentCart} products={products} user={user}
         query={query} setQuery={setQuery}
         onCartClose={() => setCartOpen(false)}

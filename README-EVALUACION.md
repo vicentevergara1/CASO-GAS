@@ -1,5 +1,8 @@
 # Evaluación Final Transversal — Gas El Volcán
 
+Registro de una revisión anterior. El [README principal](README.md) describe la versión vigente.
+
+
 ## Relación del frontend con la pauta
 
 | Requisito de la pauta | Implementación del frontend |

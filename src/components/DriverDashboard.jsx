@@ -61,7 +61,7 @@ export default function DriverDashboard({ onBack }) {
     }, err => { setError("GPS: " + err.message); stopTracking(); },
     { enableHighAccuracy: false, maximumAge: 15000, timeout: 15000 });
   }
-  return <main className="container py-5" style={{ paddingTop: 110 }}>
+  return <main className="container protected-main pb-5">
     <div className="d-flex justify-content-between align-items-center"><h1>Mis entregas</h1><button className="btn btn-outline-secondary" onClick={onBack}>Volver</button></div>
     <p>Compartir GPS en vivo es opcional y solo funciona mientras tengas abierta esta pantalla y autorices la ubicación. Si la conexión falla, se muestra un error; no se marca un envío como guardado.</p>
     {error && <div className="alert alert-danger" role="alert">{error}</div>}

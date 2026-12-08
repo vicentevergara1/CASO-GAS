@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { validateAccountForm } from "./validation/accountValidation.js";
 
-export default function Login({ user, loading, onLogin, onRegister, onLogout, prompt = "" }) {
+export default function Login({ user, loading, onLogin, onRegister, onLogout }) {
   const [mode, setMode] = useState("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -45,7 +45,6 @@ export default function Login({ user, loading, onLogin, onRegister, onLogout, pr
               <div className="card-body p-4">
                 <span className="text-primary fw-semibold small">CUENTA</span>
                 <h2 className="h4 mt-1">{user ? "Sesión activa" : mode === "register" ? "Crear cuenta de cliente" : "Ingresar a mi cuenta"}</h2>
-                {prompt && <div className="alert alert-info" role="status">{prompt}</div>}
                 {loading ? <p role="status" className="text-secondary">Comprobando sesión…</p> : user ? (
                   <>
                     <div className="alert alert-success">

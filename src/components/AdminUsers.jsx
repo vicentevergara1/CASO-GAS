@@ -35,7 +35,7 @@ export default function AdminUsers({ onBack }) {
     try { await disableUser(user.id); await reload(); }
     catch (err) { setError(err.message); }
   }
-  return <main className="container py-5" style={{ paddingTop: 110 }}>
+  return <main className="container protected-main pb-5">
     <div className="d-flex justify-content-between align-items-center mb-4"><h1>Administrar usuarios</h1><button className="btn btn-outline-secondary" onClick={onBack}>Volver</button></div>
     {error && <div className="alert alert-danger" role="alert">{error}</div>}
     <div className="row g-4"><section className="col-12 col-lg-4"><div className="card p-3">

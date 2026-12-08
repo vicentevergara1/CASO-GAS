@@ -4,6 +4,7 @@ import {
   clearAccessToken,
   refreshAccessToken,
   setAccessToken,
+  setSessionHandler,
   setUnauthorizedHandler,
 } from "../services/api.js";
 
@@ -19,10 +20,11 @@ export function AuthProvider({ children }) {
       if (active) setUser(null);
     });
 
+    setSessionHandler((profile) => { if (active) setUser(profile); });
+
     refreshAccessToken()
       .then((session) => {
         if (!active || !session) return;
-        setUser(session.user);
         return apiRequest("/api/v1/auth/me")
           .then((profile) => {
             if (active) setUser(profile);
@@ -41,6 +43,7 @@ export function AuthProvider({ children }) {
     return () => {
       active = false;
       setUnauthorizedHandler(null);
+      setSessionHandler(null);
     };
   }, []);
 
@@ -67,12 +70,9 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(async () => {
-    try {
-      await apiRequest("/api/v1/auth/logout", { method: "POST", auth: false });
-    } finally {
-      clearAccessToken();
-      setUser(null);
-    }
+    await apiRequest("/api/v1/auth/logout", { method: "POST", auth: false });
+    clearAccessToken();
+    setUser(null);
   }, []);
 
   const value = useMemo(

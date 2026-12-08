@@ -18,7 +18,7 @@ test("checkout valida correos y límites definidos para el formulario", () => {
   assert.equal(validateCheckoutForm({ ...sample, email: "invalido" }), "Ingresa un correo electrónico válido.");
   assert.match(validateCheckoutForm({ ...sample, name: "a".repeat(101) }), /100 caracteres/);
   assert.match(validateCheckoutForm({ ...sample, email: "a".repeat(95) + "@x.com" }), /100 caracteres/);
-  assert.match(validateCheckoutForm({ ...sample, address: "a".repeat(301) }), /300 caracteres/);
+  assert.match(validateCheckoutForm({ ...sample, address: "a".repeat(256) }), /255 caracteres/);
   assert.equal(validateCheckoutForm(sample), "");
 });
 
@@ -40,11 +40,11 @@ test.afterEach(() => {
   api.setUnauthorizedHandler(null);
 });
 
-test("GET público solicita productos sin JWT y con cookies de sesión", async () => {
+test("una petición pública de acceso omite JWT y usa cookies de sesión", async () => {
   const calls = [];
-  globalThis.fetch = async (url, opts) => { calls.push({url,opts}); return response(200,[{id:"p1"}]); };
-  assert.deepEqual(await api.apiRequest("/api/v1/products", {auth:false}), [{id:"p1"}]);
-  assert.equal(calls[0].url, baseURL + "/api/v1/products");
+  globalThis.fetch = async (url, opts) => { calls.push({url,opts}); return response(200,{ user: { id: 1 } }); };
+  assert.deepEqual(await api.apiRequest("/api/v1/auth/login", {method:"POST", auth:false}), { user: { id: 1 } });
+  assert.equal(calls[0].url, baseURL + "/api/v1/auth/login");
   assert.equal(calls[0].opts.credentials, "include");
   assert.equal(calls[0].opts.headers.Authorization, undefined);
 });

@@ -25,7 +25,11 @@ export default function DispatchDashboard({ onBack }) {
   }, []);
   useEffect(() => { load(); }, [load]);
   const assignedIds = new Set(deliveries.map(d => d.orderId));
-  const unassigned = orders.filter(o => !assignedIds.has(o.id));
+  const unassigned = orders.filter(o => !assignedIds.has(o.id) && ["PENDIENTE", "ASIGNADO"].includes(o.status));
+  const dateFormat = new Intl.DateTimeFormat("es-CL", { timeZone: "America/Santiago" });
+  const today = dateFormat.format(new Date());
+  const todaysOrders = new Set(orders.filter(o => dateFormat.format(new Date(o.createdAt)) === today).map(o => o.id));
+  const todaysDeliveries = deliveries.filter(d => todaysOrders.has(d.orderId));
   async function assign(event) {
     event.preventDefault(); setError(""); setMessage("");
     if (!point) { setError("Selecciona en el mapa el punto de entrega antes de asignar."); return; }
@@ -42,7 +46,7 @@ export default function DispatchDashboard({ onBack }) {
     catch (e) { setError(e.message); }
     finally { setBusy(false); }
   }
-  return <main className="container py-5" style={{ paddingTop: 110 }}>
+  return <main className="container protected-main pb-5">
     <div className="d-flex justify-content-between align-items-center mb-3"><div><h1 className="h2">Despacho de pedidos</h1><p>Vista de operadora y administración.</p></div><button className="btn btn-outline-secondary" onClick={onBack}>Volver</button></div>
     {error && <div className="alert alert-danger" role="alert">{error}</div>}
     {message && <div className="alert alert-success" role="status">{message}</div>}
@@ -50,7 +54,7 @@ export default function DispatchDashboard({ onBack }) {
       <h2 className="h5">Asignar pedido a repartidor</h2>
       <form onSubmit={assign}>
         <label className="form-label" htmlFor="delivery-order">Pedido pendiente</label>
-        <select id="delivery-order" className="form-select mb-2" required value={orderId} onChange={e => setOrderId(e.target.value)}>
+        <select id="delivery-order" className="form-select mb-2" required value={orderId} onChange={e => { setOrderId(e.target.value); setPoint(null); }}>
           <option value="">Selecciona el pedido</option>{unassigned.map(o => <option key={o.id} value={o.id}>#{o.id} — {o.address}, {o.commune}</option>)}
         </select>
         <label className="form-label" htmlFor="delivery-driver">Repartidor activo</label>
@@ -63,6 +67,10 @@ export default function DispatchDashboard({ onBack }) {
     </div></section>
     <section className="col-12 col-lg-7"><div className="card p-3"><div className="d-flex justify-content-between"><h2 className="h5">Entregas asignadas</h2><button className="btn btn-sm btn-outline-primary" onClick={load}>Actualizar</button></div>
       {busy && <p role="status">Actualizando...</p>}
+      {todaysDeliveries.length > 0 && <section className="my-3">
+        <h3 className="h6">Mapa de despachos del día</h3>
+        <DeliveryMap deliveries={todaysDeliveries} />
+      </section>}
       {deliveries.map(d => <article className="border rounded p-3 my-2" key={d.id}>
         <strong>Pedido #{d.orderId}</strong> · {d.status}<p className="mb-1">{d.address}</p><p className="small">Repartidor: {d.driverEmail}</p>
         <DeliveryMap delivery={d}/>

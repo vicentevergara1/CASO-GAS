@@ -20,14 +20,12 @@ module.exports = function (config) {
     proxies: {
       '/assets/': '/base/.karma-build/assets/'
     },
-    preprocessors: {
-      '.karma-build/components.spec.js': ['coverage']
-    },
     reporters: ['progress', 'coverage'],
     coverageReporter: {
       dir: 'coverage/',
       reporters: [
         { type: 'html', subdir: 'html' },
+        { type: 'lcovonly', subdir: '.' },
         { type: 'text-summary' }
       ]
     },

@@ -1,5 +1,8 @@
 # Revisión adicional del frontend EFT — 27/11/2026
 
+Registro de una revisión anterior. El [README principal](../README.md) describe la versión vigente.
+
+
 **Código de referencia:** revisión posterior a EFT Frontend Revisión 1.
 
 - Se separaron las validaciones de registro/login y del mantenimiento de productos en `src/validation/`.
