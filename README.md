@@ -4,7 +4,7 @@ Proyecto de la asignatura **DSY1104 – Desarrollo Fullstack II** (Examen Final 
 
 Tienda online para la distribuidora de gas *Gas El Volcán*, implementada como SPA con **React 18 + Vite 5**, navegación con **React Router 6**, diseño responsivo con **Bootstrap 5** y pruebas unitarias con **Jasmine + Karma**.
 
-> **Estado actual:** SPA con rutas reales, catálogo conectable al backend, autenticación JWT, refresh de sesión, protección de rutas por rol, checkout con pedidos reales y administración de productos contra la API. En `VITE_API_MODE=real` usa el backend Spring Boot; en `mock` el catálogo, el carrito y los pedidos simulados siguen en `localStorage`, pero el login no está disponible. El listado de usuarios es de solo lectura hasta que el backend exponga su CRUD completo.
+> **Estado actual:** SPA con rutas reales, catálogo conectable al backend, autenticación JWT, refresh de sesión, protección de rutas por rol, checkout con pedidos reales, administración de productos y bandeja de mensajes de contacto. Incluye formulario público de contacto, páginas separadas de nosotros y preguntas frecuentes, carrito flotante y botón para volver arriba. En `VITE_API_MODE=real` usa el backend Spring Boot; en `mock` el catálogo, el carrito y los pedidos simulados siguen en `localStorage`, pero el login no está disponible. El listado de usuarios sigue siendo de solo lectura en esta interfaz, aunque el backend ya expone su CRUD.
 
 ## Integrantes
 
@@ -17,7 +17,8 @@ Tienda online para la distribuidora de gas *Gas El Volcán*, implementada como S
 ## Enlaces
 
 - Repositorio: https://github.com/vicentevergara1/CASO-GAS
-- Sitio desplegado: workflow de GitHub Pages configurado; URL pendiente de verificación.
+- Sitio desplegado: https://vicentevergara1.github.io/CASO-GAS/
+- Backend: https://github.com/vicentevergara1/backend-caso-gas
 
 ## Tecnologías
 
@@ -52,6 +53,10 @@ No hay TypeScript, axios ni Testing Library instalados. Los tipos compartidos se
 - Administración de productos con creación, lectura, edición y eliminación contra la API en modo `real`, o contra `localStorage` en modo `mock`.
 - Formulario administrativo con validación por campo, control de stock, confirmación propia antes de eliminar y tabla responsiva con búsqueda y paginación.
 - Listado de usuarios en modo solo lectura desde `GET /api/v1/admin/users`.
+- Formulario público de contacto con validación de nombre, correo y consulta; guarda el mensaje en el backend.
+- Bandeja administrativa de mensajes en `/admin/mensajes`, con paginación y solo lectura.
+- Páginas dedicadas de nosotros y preguntas frecuentes, con tarjeta de ayuda al final de la portada.
+- Carrito flotante accesible y botón para volver al inicio desde el pie.
 - Selección de fotografías existentes o carga de imágenes JPG, PNG y WEBP, con vista previa y compresión; en `mock` se guardan en `localStorage` y en `real` se envían a la API.
 - Persistencia del catálogo mock y del carrito mediante `localStorage`.
 - Accesibilidad básica en diálogos: cierre con Escape, bloqueo del scroll y contención de foco.
@@ -59,28 +64,31 @@ No hay TypeScript, axios ni Testing Library instalados. Los tipos compartidos se
 
 ### Límites actuales
 
-- El catálogo usa `mock` por defecto. `real` requiere el backend Spring Boot en ejecución; no se verificó contra un backend desplegado en esta entrega.
+- El catálogo usa `mock` por defecto. `real` requiere el backend Spring Boot en ejecución y CORS hacia el origen del frontend. El workflow de GitHub Pages compila en modo `real`.
 - En modo `mock` no hay sesión: las rutas protegidas redirigen a `/login` y el formulario informa que el acceso necesita `VITE_API_MODE=real`. Para probar autenticación y roles hay que usar el backend.
 - La protección de rutas es una defensa de interfaz. La autorización real la aplica el backend en cada endpoint; no se debe confiar solo en ocultar botones o rutas.
-- En modo `real`, el precio del producto debe ser entero porque el backend actual tipifica `price` como `Integer`. Los precios decimales quedan disponibles en `mock` hasta que se implemente `BigDecimal` en el backend.
-- El listado de usuarios es de solo lectura: el backend todavía no expone creación, edición ni eliminación de usuarios.
+- El formulario administrativo exige precio entero en modo `real`, aunque el backend ya acepta `DECIMAL(12,2)`. Aceptar decimales desde la interfaz queda como mejora pendiente.
+- El listado de usuarios es de solo lectura en el frontend; el backend ya permite crear, editar y eliminar usuarios por API.
 - El checkout no procesa pagos reales ni solicita datos de tarjeta. El método `card` solo registra la intención y el pago se coordina fuera del sitio.
 - En modo `mock`, los pedidos se guardan en `localStorage` y el stock se descuenta localmente; no se comparten entre dispositivos ni usuarios.
 - En modo `real`, el stock y los pedidos son responsabilidad del backend; la interfaz solo refleja la respuesta de la API.
-- Las páginas de ofertas, blog y nosotros son provisionales; el contenido definitivo se implementa en fases posteriores.
+- El panel `/admin/pedidos` sigue provisional; el backend ya expone el listado y el cambio de estado por API.
+- La bandeja `/admin/mensajes` es de solo lectura: no responde consultas ni envía correos.
+- Ofertas y blog son páginas provisionales; nosotros, preguntas frecuentes y contacto ya tienen contenido funcional.
 
 ## Rutas
 
 | Ruta | Contenido |
 |---|---|
-| `/` | Inicio: portada, catálogo, servicios, información, cuenta y contacto. |
+| `/` | Portada: hero, catálogo, servicios, tarjeta de ayuda y login solo para invitados. |
 | `/productos` | Catálogo completo. |
 | `/productos/:id` | Detalle de producto. |
 | `/categorias/:slug` | Productos filtrados por categoría. |
 | `/ofertas` | Página provisional de ofertas. |
-| `/nosotros` | Página informativa. |
+| `/nosotros` | Página informativa con la propuesta de atención. |
+| `/faq` | Preguntas frecuentes con enlace para volver al inicio. |
 | `/blog` y `/blog/:slug` | Página provisional de blog. |
-| `/contacto` | Página de contacto. |
+| `/contacto` | Formulario público de contacto. |
 | `/login` y `/registro` | Acceso y registro contra la API; redirigen si ya hay sesión. |
 | `/checkout`, `/checkout/exito`, `/checkout/error` | Checkout con pedido real; requiere rol `CLIENTE` o `ADMIN`. |
 | `/orders/mine` | Historial de pedidos del usuario autenticado. |
@@ -89,6 +97,7 @@ No hay TypeScript, axios ni Testing Library instalados. Los tipos compartidos se
 | `/admin/productos/nuevo` | Alta de producto. |
 | `/admin/productos/:id/editar` | Edición de producto. |
 | `/admin/usuarios` | Listado de usuarios en modo solo lectura. |
+| `/admin/mensajes` | Bandeja de mensajes de contacto, paginada y de solo lectura. |
 | `/admin/pedidos` | Sección provisional de pedidos. |
 | `/403` | Acceso denegado. |
 | `*` | Página no encontrada. |
@@ -163,11 +172,13 @@ CASO-GAS/
 │   │   ├── auth/
 │   │   ├── cart/
 │   │   ├── checkout/
+│   │   ├── contact/
 │   │   ├── search/
 │   │   └── store/
 │   ├── services/
 │   │   ├── adapters/
 │   │   ├── api.js
+│   │   ├── contact.service.js
 │   │   ├── format.js
 │   │   ├── products.service.js
 │   │   ├── users.service.js
@@ -192,10 +203,15 @@ La app React usa `public/assets/images/` mediante `import.meta.env.BASE_URL`.
 - `src/features/auth/context/AuthContext.jsx` expone `useAuth` y coordina login, registro, logout, refresh y el usuario actual.
 - `src/services/auth.service.js` concentra las llamadas de autenticación y el refresh singleton para evitar rotaciones simultáneas de la cookie.
 - `src/features/auth/lib/validation.js` valida dominios permitidos, largo máximo del correo y contraseña de 4 a 10 caracteres.
-- `src/app/layouts/StoreLayout.jsx` compone la tienda, el navbar, el footer y los modales de carrito y búsqueda.
-- `src/app/layouts/AdminLayout.jsx` compone el panel, filtra la navegación por rol y muestra el usuario y el cierre de sesión.
+- `src/app/layouts/StoreLayout.jsx` compone la tienda, el navbar, el footer, el carrito flotante y los modales de carrito y búsqueda.
+- `src/app/layouts/AdminLayout.jsx` compone el panel, filtra la navegación por rol, muestra el usuario y el cierre de sesión e incluye el acceso a mensajes.
 - `src/app/ScrollToTop.jsx` resuelve el scroll al cambiar de ruta o al abrir un ancla.
-- `src/app/pages/` contiene `404` y `403`; las páginas de tienda y admin viven en `src/features/*/pages/`.
+- `src/app/pages/` contiene `404` y `403`; las páginas de tienda, contacto y admin viven en `src/features/*/pages/`.
+- `src/features/store/pages/` contiene las páginas reales de catálogo, nosotros y preguntas frecuentes; `HomeHelpCard` enlaza la ayuda desde la portada.
+- `src/features/store/components/Contact.jsx` es el pie de la tienda e incluye el botón accesible para volver arriba.
+- `src/features/contact/` contiene el formulario público, su validación y la página `/contacto`.
+- `src/features/admin/pages/AdminMessagesPage.jsx` y `AdminContactList.jsx` forman la bandeja administrativa de solo lectura.
+- `src/services/contact.service.js` elige el adaptador de contacto y expone el envío público y el listado administrativo.
 - `src/services/products.service.js` elige el adaptador `mock` o `real` según `VITE_API_MODE` y expone listado, detalle, alta, edición y eliminación.
 - `src/services/users.service.js` selecciona el adaptador de usuarios y expone el listado de solo lectura.
 - `src/services/api.js` centraliza `fetch`, credenciales, token en memoria, timeout y errores uniformes.
@@ -212,7 +228,7 @@ En modo `mock`, el catálogo, el carrito y los pedidos simulados siguen en `loca
 
 ## Contrato de API y variables de entorno
 
-`docs/api-contract.md` define el contrato objetivo v2 para la integración con el backend: endpoints, roles, DTOs, validaciones y errores. También documenta las diferencias que el adaptador `real` cubre mientras el backend no implemente ese contrato.
+`docs/api-contract.md` define el contrato v2 para la integración con el backend: endpoints, roles, DTOs, validaciones y errores. El backend Spring Boot ya implementa ese contrato; los adaptadores `real` lo consumen y los `mock` mantienen el mismo formato para desarrollo sin backend.
 
 Copia `.env.example` a `.env` y ajusta:
 
@@ -222,7 +238,7 @@ VITE_API_URL=http://localhost:8080
 ```
 
 - `mock`: datos locales, sin backend. Es el valor por defecto; el login no está disponible.
-- `real`: usa `VITE_API_URL` para el catálogo, los endpoints `/api/v1/auth/*` y `/api/v1/orders/*`. Requiere el backend en ejecución y CORS hacia el origen del frontend.
+- `real`: usa `VITE_API_URL` para el catálogo, los endpoints `/api/v1/auth/*`, `/api/v1/orders/*`, `/api/v1/contact` y `/api/v1/admin/*`. Requiere el backend en ejecución y CORS hacia el origen del frontend.
 
 `.env` está ignorado por Git. No se guardan tokens ni secretos en variables `VITE_*`: todo lo que empieza con `VITE_` queda incluido en el bundle.
 
@@ -248,7 +264,7 @@ La cobertura específica de `src/services/` y `src/shared/`, que es la que exige
 | Functions | 91.00% |
 | Lines | 95.42% |
 
-Las pruebas 31 a 36 cubren dominios de correo, rango de contraseña, redirección por rol y los tres estados de `ProtectedRoute`. Las pruebas 37 y 38 cubren el total centralizado del carrito y el pedido mock con descuento de stock y error por stock insuficiente. Las pruebas 39 a 44 cubren validación de precio entero, paginación administrativa, diálogo de confirmación, pestañas con teclado, checkout accesible y notificaciones. Las pruebas 45 a 56 cubren la capa HTTP, autenticación, adaptadores reales, mappers y adaptadores mock. Las pruebas 57 a 59 cubren las validaciones y la persistencia de pedidos mock. Las pruebas 60 y 61 cubren los adaptadores de contacto real y mock. Las pruebas 60 a 64 de `shared` cubren foco, `inert`, teclado y restauración de `useDialog`. Las pruebas 65 y 66 cubren checkout exitoso y fallido de extremo a extremo con el adaptador mock. Las pruebas 67 y 68 cubren el CRUD del adaptador mock y el servicio de usuarios. Las pruebas 69 a 71 cubren validación del formulario de contacto, envío exitoso y bandeja administrativa de solo lectura. Las pruebas 72 a 76 cubren el login condicional de la portada, la tarjeta de ayuda con enlaces a `/faq` y `/contacto`, las páginas `/nosotros` y `/faq` con `h1`, y los enlaces de navbar/footer.
+Las pruebas 31 a 36 cubren dominios de correo, rango de contraseña, redirección por rol y los tres estados de `ProtectedRoute`. Las pruebas 37 y 38 cubren el total centralizado del carrito y el pedido mock con descuento de stock y error por stock insuficiente. Las pruebas 39 a 44 cubren validación de precio, paginación administrativa, diálogo de confirmación, pestañas con teclado, checkout accesible y notificaciones. Las pruebas 45 a 56 cubren la capa HTTP, autenticación, adaptadores reales, mappers y adaptadores mock. Las pruebas 57 a 59 cubren las validaciones y la persistencia de pedidos mock. Las pruebas 60 y 61 cubren los adaptadores de contacto real y mock. Las pruebas 60 a 64 de `shared` cubren foco, `inert`, teclado y restauración de `useDialog`. Las pruebas 65 y 66 cubren checkout exitoso y fallido de extremo a extremo con el adaptador mock. Las pruebas 67 y 68 cubren el CRUD del adaptador mock y el servicio de usuarios. Las pruebas 69 a 71 cubren validación del formulario de contacto, envío exitoso y bandeja administrativa de solo lectura. Las pruebas 72 a 76 cubren el login condicional de la portada, la tarjeta de ayuda con enlaces a `/faq` y `/contacto`, las páginas `/nosotros` y `/faq` con `h1`, y los enlaces de navbar/footer. La prueba 77 verifica que el botón para volver arriba enfoca el contenido principal y desplaza la ventana al inicio.
 
 El reporte HTML se genera en `coverage/html/` y el JSON en `coverage/coverage-final.json`. `scripts/preparar-pruebas.mjs` importa los tres specs desde `src/tests/components.spec.jsx`; un archivo de pruebas nuevo debe importarse allí o modificar el script.
 
@@ -276,12 +292,21 @@ El workflow `.github/workflows/deploy.yml` se ejecuta al hacer push a `main`:
 6. `npm run build`
 7. Publicación de `dist/` en GitHub Pages.
 
+El paso de build compila con backend real:
+
+```env
+VITE_API_MODE=real
+VITE_API_URL=https://gas-el-volcan.tail776eb3.ts.net
+```
+
+La URL se toma de la variable de repositorio `VITE_API_URL` y, si no está definida, usa el host de Tailscale Funnel como respaldo. En el backend, `FRONTEND_ORIGIN` debe ser `https://vicentevergara1.github.io` y las cookies de refresco requieren HTTPS, `COOKIE_SECURE=true` y `COOKIE_SAME_SITE=None`.
+
 El reporte de cobertura se adjunta como artefacto de la ejecución. Un fallo de lint, formato, pruebas, cobertura o build detiene el despliegue antes de publicar.
 
 `npm run build` genera también `dist/404.html` para que las rutas de React Router funcionen al recargar. Se verificó el fallback con una ruta profunda: GitHub Pages devuelve `404.html` como documento y React Router renderiza la vista correcta. `vite.config.js` fija `base: '/CASO-GAS/'`; si se renombra el repositorio o se usa un dominio propio, hay que actualizar ese valor y el `basename` se ajusta automáticamente desde `BASE_URL`.
 
 ## Estado del proyecto
 
-**Implementado:** rutas con React Router, layouts de tienda y administración, páginas de catálogo/detalle/categoría, `404`, `403`, `ScrollToTop`, `ErrorBoundary`, capa HTTP, adaptadores `mock`/`real`, carga del catálogo con estados de carga/error/vacío, autenticación JWT, refresh persistente, cierre de sesión, rutas protegidas por rol, menús por rol, carrito centralizado, checkout con pedidos reales, descuento y refresco de stock, historial `/orders/mine`, CRUD de productos contra la API, validación por campo, confirmación de eliminación, tabla administrativa con búsqueda y paginación, listado de usuarios de solo lectura, formulario público de contacto, bandeja administrativa de mensajes de solo lectura, ESLint, Prettier, build con `404.html`, fallback de rutas profundas verificado, pipeline de lint/formato/pruebas/cobertura/build, cobertura mínima de 70% en servicios y módulos compartidos, tienda responsive, carga y compresión de imágenes, notificaciones accesibles, enlaces para saltar al contenido, errores inline con ARIA, pestañas navegables por teclado, modales con contención de foco y tablas administrativas adaptadas a móvil, páginas separadas de `/nosotros` y `/faq`, botón accesible para volver al inicio y 79 pruebas unitarias y de integración.
+**Implementado:** rutas con React Router, layouts de tienda y administración, páginas de catálogo/detalle/categoría, `404`, `403`, `ScrollToTop`, `ErrorBoundary`, capa HTTP, adaptadores `mock`/`real`, carga del catálogo con estados de carga/error/vacío, autenticación JWT, refresh persistente, cierre de sesión, rutas protegidas por rol, menús por rol, carrito centralizado, checkout con pedidos reales, descuento y refresco de stock, historial `/orders/mine`, CRUD de productos contra la API, validación por campo, confirmación de eliminación, tabla administrativa con búsqueda y paginación, listado de usuarios de solo lectura, formulario público de contacto, bandeja administrativa de mensajes de solo lectura, ESLint, Prettier, build con `404.html`, fallback de rutas profundas verificado, pipeline de lint/formato/pruebas/cobertura/build, cobertura mínima de 70% en servicios y módulos compartidos, tienda responsive, carga y compresión de imágenes, notificaciones accesibles, enlaces para saltar al contenido, errores inline con ARIA, pestañas navegables por teclado, modales con contención de foco, tablas administrativas adaptadas a móvil, páginas separadas de `/nosotros` y `/faq`, carrito flotante, botón accesible para volver arriba y 79 pruebas unitarias y de integración.
 
-**Pendiente:** CRUD de usuarios en backend y frontend, cambio de estado de pedidos, respuesta/SMTP de contacto, pasarela de pagos, contenido definitivo de ofertas/blog, migraciones y ampliación de la cobertura global.
+**Pendiente:** CRUD de usuarios en el frontend, panel administrativo de pedidos, respuesta/SMTP de contacto, decimales en el formulario de productos, pasarela de pagos, contenido definitivo de ofertas/blog y ampliación de la cobertura global.
