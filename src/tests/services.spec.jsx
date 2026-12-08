@@ -31,6 +31,10 @@ import {
   sendContact as sendMockContact,
   listContactMessages as listMockContactMessages,
 } from "../services/adapters/contact.mock.js";
+import {
+  normalizeContactMessage,
+  normalizeContactPage,
+} from "../services/adapters/contactMapper.js";
 import { normalizeProduct } from "../services/adapters/productMapper.js";
 import { normalizeOrder } from "../services/adapters/orderMapper.js";
 import { normalizeUser } from "../services/adapters/userMapper.js";
@@ -463,7 +467,7 @@ describe("Servicios HTTP y adaptadores", () => {
     expect(page.totalPages).toBe(1);
   });
 
-  it("61. el adaptador mock de contacto guarda y pagina mensajes", async () => {
+  it("61. el adaptador mock de contacto guarda, pagina y normaliza mensajes incompletos", async () => {
     window.localStorage.clear();
     const created = await sendMockContact({
       name: "  Ana  ",
@@ -484,6 +488,22 @@ describe("Servicios HTTP y adaptadores", () => {
     expect(page.content.length).toBe(1);
     expect(page.totalElements).toBe(2);
     expect(page.totalPages).toBe(2);
+
+    expect(normalizeContactMessage()).toEqual({
+      id: 0,
+      name: "",
+      email: "",
+      comment: "",
+      createdAt: "",
+      status: "NUEVO",
+    });
+    expect(normalizeContactPage()).toEqual({
+      content: [],
+      page: 0,
+      size: 0,
+      totalElements: 0,
+      totalPages: 0,
+    });
   });
 
   it("59. orders.mock falla si el almacenamiento no puede guardar", async () => {

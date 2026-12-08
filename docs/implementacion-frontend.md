@@ -121,8 +121,8 @@ La aplicación React usa las imágenes de `public/assets/images/` mediante `impo
 - `npm run format:check`: correcto.
 - `npm run build`: compilación de producción correcta, con chunks lazy y `dist/404.html`.
 - `npm run test:evaluacion`: 78 pruebas aprobadas (componentes, servicios, adaptadores, contacto, checkout integrado y `useDialog`).
-- Cobertura global: 43.75% statements, 33.6% branches, 51.98% functions y 43.51% lines.
-- Cobertura de `src/services/` y `src/shared/`: 93.48% statements, 74.81% branches, 90.91% functions y 95.97% lines; `npm run coverage:check` correcto.
+- Cobertura global: 43.77% statements, 33.82% branches, 51.98% functions y 43.53% lines.
+- Cobertura de `src/services/` y `src/shared/`: 93.29% statements, 74.59% branches, 91.00% functions y 95.42% lines; `npm run coverage:check` correcto.
 - Se verificó el fallback de GitHub Pages con una ruta profunda: el servidor devuelve `404.html` y React Router renderiza el detalle del producto.
 - Verificación manual con backend real: login por rol, refresh al recargar, logout, rutas protegidas, creación de pedido, descuento de stock, carrito vacío y pedido visible en `/orders/mine`.
 - Verificación manual de Fase 4 con backend real: creación, edición, aparición en el catálogo y eliminación de un producto; listado de usuarios de solo lectura; un `CLIENTE` que intenta abrir `/admin` termina en `/403`.

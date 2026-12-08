@@ -109,8 +109,8 @@ npm run coverage:check
 
 Karma genera el reporte HTML en `coverage/html/index.html`, el resumen en consola y el JSON en `coverage/coverage-final.json`.
 
-Cobertura global de la última ejecución: **43.75% statements, 33.6% branches, 51.98% functions y 43.51% lines**.
+Cobertura global de la última ejecución: **43.77% statements, 33.82% branches, 51.98% functions y 43.53% lines**.
 
-Cobertura específica de `src/services/` y `src/shared/`: **93.48% statements, 74.81% branches, 90.91% functions y 95.97% lines**. `npm run coverage:check` remapea el bundle con su source map, exige un mínimo de 70% en las cuatro métricas y verifica que todos los archivos JavaScript de esas carpetas estén representados.
+Cobertura específica de `src/services/` y `src/shared/`: **93.29% statements, 74.59% branches, 91.00% functions y 95.42% lines**. `npm run coverage:check` remapea el bundle con su source map, exige un mínimo de 70% en las cuatro métricas y verifica que todos los archivos JavaScript de esas carpetas estén representados.
 
 Para demostrar calidad durante la defensa, ejecuta la suite actual, verifica que las 78 pruebas terminen correctamente y muestra ambos reportes: la cobertura global y la cobertura por capas. No presentes reportes preexistentes como si correspondieran a la última ejecución.
