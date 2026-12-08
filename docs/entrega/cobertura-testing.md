@@ -1,6 +1,6 @@
 # Pruebas del frontend — Gas El Volcán
 
-Registro de una revisión anterior. El [README principal](../README.md) describe la versión vigente.
+Registro de una revisión anterior. El [README principal](../../README.md) describe la versión vigente.
 
 
 ## Objetivo

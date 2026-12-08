@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { validateAccountForm } from "./validation/accountValidation.js";
+import { validateAccountForm } from "../validation/accountValidation.js";
 
 export default function Login({ user, loading, onLogin, onRegister, onLogout }) {
   const [mode, setMode] = useState("login");

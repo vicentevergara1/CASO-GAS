@@ -1,6 +1,6 @@
 # Estado verificable — Gas El Volcán EFT · 27 de noviembre de 2026
 
-Registro de una revisión anterior. El [README principal](../README.md) describe la versión vigente.
+Registro de una revisión anterior. El [README principal](../../README.md) describe la versión vigente.
 
 
 **Alcance de este paquete:** frontend React corregido, documentos del examen y guía de verificación. El backend no fue cambiado, conforme a la decisión anterior de corregirlo después. NO se ha actualizado GitHub ni el servidor AWS.
@@ -61,7 +61,7 @@ Estas exigencias **no pueden declararse cumplidas solo con el ZIP frontend**:
 
 1. Descomprime el ZIP frontend.
 2. Abre PowerShell dentro de la carpeta `frontend`.
-3. Ejecuta `./VALIDAR_EN_WINDOWS.ps1` (o realiza los comandos manualmente si la política de ejecución lo impide):
+3. Ejecuta `scripts/VALIDAR_EN_WINDOWS.ps1` (o realiza los comandos manualmente si la política de ejecución lo impide):
 
 ```powershell
 npm ci

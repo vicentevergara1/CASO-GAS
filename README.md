@@ -1,6 +1,6 @@
 # Gas El Volcán — Frontend Evaluación Final Transversal (EFT)
 
-Tienda React/Vite responsive para DSY1104, conectada al backend Spring Boot entregado. El catálogo, los detalles, el CRUD administrativo y los pedidos usan datos de la API; el carrito conserva solo los identificadores y cantidades en `localStorage`.
+Tienda React/Vite responsive para DSY1104, conectada a los microservicios Spring Boot del backend (principal y despachos). El acceso exige iniciar sesión: sin sesión solo se muestran el inicio de sesión y el registro.
 
 ## Integrantes
 
@@ -12,85 +12,73 @@ Tienda React/Vite responsive para DSY1104, conectada al backend Spring Boot entr
 
 Repositorio frontend: https://github.com/vicentevergara1/CASO-GAS
 
-## Funcionalidad integrada
+## Funcionalidad
 
-- Catálogo, categorías y detalle de producto consultados desde la API.
-- Registro de cliente e inicio de sesión con validación del backend.
-- Access token JWT mantenido en memoria; renovación de sesión con la cookie HttpOnly del backend y cierre de sesión.
-- Navegación según rol. ADMIN administra productos y usuarios. VENDEDOR consulta productos y pedidos. CLIENTE compra y sigue sus pedidos. OPERADORA y REPARTIDOR usan los paneles de despacho.
-- CRUD de productos con nombre, categoría, precio, stock, imagen y descripción.
-- Carrito persistido localmente; el backend vuelve a validar precio y stock al crear el pedido.
-- Checkout que registra pedidos reales en la API; no solicita datos de tarjeta ni procesa pagos.
-- Mensajes de conexión, errores HTTP y permisos insuficientes.
+- Inicio de sesión y registro de clientes. Sin sesión no se muestra el catálogo (Forma C, sección 0.2).
+- JWT de acceso en memoria; la sesión se renueva al recargar con la cookie HttpOnly del backend.
+- Vistas por rol: ADMIN (productos, usuarios, pedidos, despachos), VENDEDOR (productos y pedidos), OPERADORA (asigna pedidos), REPARTIDOR (sus entregas y ubicación) y CLIENTE (tienda, mis pedidos y seguimiento).
+- Catálogo con categorías, búsqueda y detalle; carrito que guarda solo ids y cantidades; checkout que crea el pedido en la API.
+- Mapa con Leaflet y OpenStreetMap para la entrega y la posición del repartidor.
+- Errores de conexión, HTTP y permisos mostrados al usuario.
 
-La protección del frontend mejora la interfaz, pero los permisos efectivos también los aplica Spring Security. Revisa los endpoints, roles y límites conocidos en `docs/INTEGRACION_EVALUACION_3.md`.
+Los permisos reales los aplica Spring Security; el frontend solo adapta la interfaz.
 
-## Requisitos
+## Estructura
 
-- Node.js 18 o superior.
-- Backend Spring Boot y MariaDB ejecutándose para usar la integración.
-- Google Chrome disponible si se ejecutan las pruebas de Karma.
+```
+index.html            entrada de Vite
+src/
+  main.jsx            monta React
+  App.jsx             proveedor de sesión + aplicación
+  pages/              vistas completas (StoreApp, StoreHome)
+  components/         componentes de interfaz (Login, AccessGate, ProductCatalog, Checkout, paneles…)
+  hooks/              useCart, useCatalog
+  context/            AuthContext (sesión)
+  services/           llamadas REST (api.js y un servicio por recurso)
+  validation/         validaciones de formularios
+  utils/              reglas puras (stock, navegación por rol, despacho)
+  tests/              pruebas Jasmine/Karma
+public/               imágenes y video publicados
+scripts/              verificaciones Node y VALIDAR_EN_WINDOWS.ps1
+docs/
+  enunciados/         pauta, caso Forma C y catálogo
+  entrega/            manual, cobertura de testing, integración y APIs
+  defensa/            guía de presentación y auditoría por rúbrica
+  historial/          notas de trabajo anteriores
+html-evaluacion-1/    sitio HTML/CSS/JS de la Evaluación 1 (no forma parte de la app React)
+```
 
 ## Instalar y ejecutar
 
-Desde la carpeta raíz del frontend:
+Requisitos: Node.js 18 o superior y Google Chrome (para Karma). El backend y MariaDB deben estar en marcha.
 
 ```bash
 npm ci
-```
-
-Copia `.env.example` como `.env` y ajusta `VITE_API_BASE_URL` al origen de la API, por ejemplo `http://localhost:8080`. En PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-En macOS/Linux:
-
-```bash
-cp .env.example .env
-```
-
-Luego ejecuta:
-
-```bash
+cp .env.example .env     # en PowerShell: Copy-Item .env.example .env
 npm run dev
-npm run build
-npm run preview
-npm run test:evaluacion
 ```
 
-Para pruebas locales, el backend debe permitir el origen `http://localhost:5173` y configurar correctamente cookies y CORS para el entorno local. Sigue el README del backend para configurar MariaDB, JWT y usuarios ADMIN/VENDEDOR; no subas el `.env` del backend ni compartas las contraseñas.
+Ajusta `VITE_API_BASE_URL` (y `VITE_DISPATCH_API_BASE_URL`) al origen de la API. El backend debe permitir el origen `http://localhost:5173`.
 
-## Publicación en GitHub Pages
-
-Las URL de ambos servicios se definen en `.env.production`. GitHub Actions ejecuta las dos suites y comprueba la URL del build antes de publicarlo. La comprobación de la API pública y CORS se ejecuta en el job `comprobar-aws` al iniciar el workflow manualmente. La publicación de GitHub Pages y la instalación de los JAR en EC2 son procesos independientes.
-
-## Archivos principales
-
-- `src/main.jsx`: punto de entrada que monta React.
-- `src/App.jsx` y `src/pages/StoreApp.jsx`: organización de la aplicación y navegación.
-- `src/hooks/useCatalog.js` y `src/hooks/useCart.js`: catálogo y carrito.
-- `src/validation/`: validaciones reutilizables para formularios.
-- `src/components/HowToOrderVideo.jsx`: video informativo local con controles.
-- `src/services/api.js`: llamadas REST, manejo de errores y renovación JWT.
-- `src/context/AuthContext.jsx`: inicio, registro, sesión y cierre.
-- `src/components/Admin.jsx`: CRUD de productos restringido a ADMIN.
-- `src/components/OrdersPanel.jsx`: lista y detalle de pedidos para ADMIN/VENDEDOR.
-- `src/components/Checkout.jsx`: validación y envío del pedido a la API.
-- `src/components/DispatchDashboard.jsx`, `DriverDashboard.jsx` y `CustomerTracking.jsx`: asignación, GPS y seguimiento.
-
-## Pruebas
+## Pruebas y compilación
 
 ```bash
-npm ci
-npm run test:verificaciones
-npm run test:evaluacion
+npm run test:verificaciones   # verificaciones Node, sin servidor
+npm run test:evaluacion       # Jasmine + Karma con cobertura en coverage/html y coverage/lcov.info
 npm run build
 ```
 
-Jasmine y Karma ejecutan pruebas de componentes en Chromium y generan cobertura del código fuente en `coverage/html/index.html` y `coverage/lcov.info`. Los informes de entregas anteriores están en `docs/`.
+En Windows, `scripts/VALIDAR_EN_WINDOWS.ps1` ejecuta los cuatro pasos en orden.
 
-La Forma C (§0.2) exige iniciar sesión antes de acceder a la tienda o a las vistas internas. Configura `APP_PUBLIC_CATALOG=false` en el backend. La pantalla inicial permite ingresar o registrar una cuenta de cliente.
+## Publicación
 
-Las páginas HTML originales y sus recursos se pueden consultar en el historial de Git, por ejemplo en `59df479`.
+GitHub Pages se publica con `.github/workflows/deploy.yml`. Los orígenes de API principal y despachos se definen en `.env.production`. El workflow comprueba el build antes de publicar y permite ejecutar manualmente la verificación HTTPS y CORS de AWS. Los JAR se instalan por separado en EC2.
+
+## Documentación
+
+- `docs/entrega/INTEGRACION_EVALUACION_3.md`: endpoints, roles y despliegue.
+- `docs/entrega/MANUAL_USUARIO.md`: manual de usuario.
+- `docs/entrega/cobertura-testing.md`: pruebas realizadas.
+- `docs/defensa/GUIA-PRESENTACION-CODIGO.md`: dónde está cada cosa para la defensa.
+
+Los documentos de `docs/` registran entregas anteriores. La aplicación final inicia en `index.html` y requiere sesión según Forma C §0.2. El cliente puede abrir el catálogo una vez autenticado y el backend se configura con `APP_PUBLIC_CATALOG=false`.
