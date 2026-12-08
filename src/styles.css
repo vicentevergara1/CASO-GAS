@@ -974,3 +974,19 @@ textarea.form-control::placeholder {
     animation: none !important;
   }
 }
+
+
+.protected-main {
+  padding-top: 6.25rem;
+}
+
+.delivery-map {
+  height: 310px;
+  width: 100%;
+  border-radius: 12px;
+  z-index: 0;
+}
+
+.session-error {
+  padding-top: 6.25rem;
+}

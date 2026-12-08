@@ -64,7 +64,7 @@ Ajusta `VITE_API_BASE_URL` (y `VITE_DISPATCH_API_BASE_URL`) al origen de la API.
 
 ```bash
 npm run test:verificaciones   # verificaciones Node, sin servidor
-npm run test:evaluacion       # Jasmine + Karma (36 pruebas) con cobertura en coverage/html
+npm run test:evaluacion       # Jasmine + Karma con cobertura en coverage/html y coverage/lcov.info
 npm run build
 ```
 
@@ -72,7 +72,7 @@ En Windows, `scripts/VALIDAR_EN_WINDOWS.ps1` ejecuta los cuatro pasos en orden.
 
 ## Publicación
 
-GitHub Pages se publica con `.github/workflows/deploy.yml`. La URL de la API se define una sola vez en `.env.production`.
+GitHub Pages se publica con `.github/workflows/deploy.yml`. Los orígenes de API principal y despachos se definen en `.env.production`. El workflow comprueba el build antes de publicar y permite ejecutar manualmente la verificación HTTPS y CORS de AWS. Los JAR se instalan por separado en EC2.
 
 ## Documentación
 
@@ -81,4 +81,4 @@ GitHub Pages se publica con `.github/workflows/deploy.yml`. La URL de la API se 
 - `docs/entrega/cobertura-testing.md`: pruebas realizadas.
 - `docs/defensa/GUIA-PRESENTACION-CODIGO.md`: dónde está cada cosa para la defensa.
 
-Algunos documentos de `docs/` fueron escritos antes de las últimas funciones y deben revisarse contra el código antes de entregar.
+Los documentos de `docs/` registran entregas anteriores. La aplicación final inicia en `index.html` y requiere sesión según Forma C §0.2. El cliente puede abrir el catálogo una vez autenticado y el backend se configura con `APP_PUBLIC_CATALOG=false`.

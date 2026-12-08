@@ -116,7 +116,7 @@ export default function Checkout({ items, onClose, onFinish, user }) {
                   </div>
                   <div className="col-12">
                     <label className="form-label" htmlFor="checkout-address">Dirección de entrega</label>
-                    <input id="checkout-address" className="form-control" autoComplete="street-address" required maxLength={300} value={form.address} onChange={update("address")} placeholder="Calle y número" />
+                    <input id="checkout-address" className="form-control" autoComplete="street-address" required maxLength={255} value={form.address} onChange={update("address")} placeholder="Calle y número" />
                   </div>
                   <div className="col-12 col-md-6">
                     <label className="form-label" htmlFor="checkout-commune">Comuna</label>

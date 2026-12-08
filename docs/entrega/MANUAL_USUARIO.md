@@ -1,5 +1,8 @@
 # Manual de usuario — Gas El Volcán
 
+Registro de una revisión anterior. El [README principal](../../README.md) describe la versión vigente.
+
+
 **Versión:** Evaluación Final Transversal — revisión frontend  
 **Público:** clientes, vendedores y administradores de la tienda.
 

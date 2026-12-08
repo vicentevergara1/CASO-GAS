@@ -61,14 +61,12 @@ test("el catálogo antiguo queda reservado para pruebas", () => {
   assert.match(source("src/tests/components.spec.jsx"), /fixtures\/legacyProducts\.js/);
 });
 
-test("Forma C 0.2: sin sesión solo se muestran inicio de sesión y registro", () => {
+test("Forma C exige una sesión antes de montar la tienda y solicitar el catálogo", () => {
   const app = source("src/pages/StoreApp.jsx");
-  const gate = source("src/components/AccessGate.jsx");
-  const env = source(".env.production");
-  assert.match(app, /useCatalog\(restoreCart,\s*Boolean\(user\)\)/);
-  assert.match(app, /if\s*\(!user\)\s*return\s*<AccessGate\b/);
-  assert.ok(app.indexOf("<AccessGate") < app.indexOf("<StoreContent"), "la puerta de acceso debe evaluarse antes del contenido");
-  assert.match(gate, /<Login\b/);
-  assert.doesNotMatch(gate, /ProductCatalog|StoreContent|products/);
-  assert.doesNotMatch(env, /VITE_REQUIRE_LOGIN/);
+  assert.match(app, /if \(loading \|\| !user\) \{/);
+  assert.match(app, /<AccessGate loading=\{loading\}/);
+  assert.match(source("src/components/AccessGate.jsx"), /<Login loading=/);
+  assert.match(app, /return <AuthenticatedStore key=\{user.id\}/);
+  assert.match(app, /useCatalog\(restoreCart, canShop \|\| isSeller\)/);
+  assert.doesNotMatch(source(".env.production"), /VITE_REQUIRE_LOGIN/);
 });

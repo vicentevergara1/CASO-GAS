@@ -22,9 +22,8 @@ function SellerCatalog({ catalog }) {
 }
 
 export default function StoreContent({
-  role, view, catalog, products, categories, user, authLoading,
-  navigate, saveProduct, removeProduct, handleLogin, handleRegister,
-  handleLogout, accountPrompt,
+  role, view, catalog, products, categories, user,
+  navigate, saveProduct, removeProduct, handleLogout,
 }) {
   const isAdmin = role === "ADMIN";
   const isClient = role === "CLIENTE";
@@ -52,7 +51,5 @@ export default function StoreContent({
   if (isClient && view === "my-orders") return <MyOrders onBack={() => navigate("store")} />;
 
   return <StoreHome products={products} catalog={catalog} user={user}
-    authLoading={authLoading} handleLogin={handleLogin}
-    handleRegister={handleRegister} handleLogout={handleLogout}
-    accountPrompt={accountPrompt} />;
+    handleLogout={handleLogout} />;
 }

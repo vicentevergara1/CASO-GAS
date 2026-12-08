@@ -1,5 +1,6 @@
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
+import App from "../App.jsx";
 import Navbar from "../components/Navbar.jsx";
 import ProductCard from "../components/ProductCard.jsx";
 import ProductCatalog from "../components/ProductCatalog.jsx";
@@ -363,4 +364,15 @@ describe("Gas El Volcan - pruebas unitarias", () => {
     expect(host.querySelector(".checkout-overlay")).toBeNull();
   });
 
+  it("Solo monta el acceso público cuando la renovación responde 401", async () => {
+    const fetch = spyOn(globalThis, "fetch").and.resolveTo(Response.json(
+      { error: "Sesión no disponible" }, { status: 401 }
+    ));
+    await act(async () => render(App));
+    expect(host.querySelector("#account-email")).not.toBeNull();
+    expect(host.querySelector(".store-navbar")).toBeNull();
+    expect(host.querySelector("#productos")).toBeNull();
+    expect(fetch.calls.count()).toBe(1);
+    expect(fetch.calls.first().args[0]).toMatch(/\/auth\/refresh$/);
+  });
 });

@@ -1,5 +1,8 @@
 # Pruebas del frontend — Gas El Volcán
 
+Registro de una revisión anterior. El [README principal](../../README.md) describe la versión vigente.
+
+
 ## Objetivo
 
 Validar el renderizado, las props, el estado, los eventos, las utilidades del carrito/productos y la validación de formularios React.

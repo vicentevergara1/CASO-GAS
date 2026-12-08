@@ -1,5 +1,8 @@
 # Estado verificable — Gas El Volcán EFT · 27 de noviembre de 2026
 
+Registro de una revisión anterior. El [README principal](../../README.md) describe la versión vigente.
+
+
 **Alcance de este paquete:** frontend React corregido, documentos del examen y guía de verificación. El backend no fue cambiado, conforme a la decisión anterior de corregirlo después. NO se ha actualizado GitHub ni el servidor AWS.
 
 ## Revisión de código implementada
