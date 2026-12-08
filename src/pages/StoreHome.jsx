@@ -10,17 +10,11 @@ export default function StoreHome({ products, catalog, user, handleLogout }) {
           <div className="container hero-container">
             <div className="row align-items-center g-3 g-md-5">
               <div className="col-lg-6 hero-copy">
-                <span className="hero-kicker"><span className="hero-kicker-dot" /> Energía para tu día a día</span>
-                <h1>El gas que necesitas, <span>cerca de ti.</span></h1>
-                <p className="hero-description">Encuentra cilindros, reguladores y accesorios para tu hogar o negocio en un solo lugar.</p>
+                <h1>Gas a domicilio <span>en Chillán</span></h1>
+                <p className="hero-description">Cilindros, reguladores y accesorios. Haz tu pedido por la web y paga al recibirlo.</p>
                 <div className="hero-actions">
-                  <a className="btn btn-primary btn-lg hero-primary-button" href="#productos">Explorar catálogo <span aria-hidden="true">→</span></a>
-                  <a className="hero-text-link" href="#servicios">Conoce nuestros servicios</a>
-                </div>
-                <div className="hero-highlights">
-                  <div className="hero-highlight"><span className="hero-highlight-icon">✓</span><span>Compra simple</span></div>
-                  <div className="hero-highlight"><span className="hero-highlight-icon">✓</span><span>Hogar y negocio</span></div>
-                  <div className="hero-highlight"><span className="hero-highlight-icon">✓</span><span>Atención cercana</span></div>
+                  <a className="btn btn-primary btn-lg hero-primary-button" href="#productos">Ver catálogo <span aria-hidden="true">→</span></a>
+                  <a className="hero-text-link" href="#servicios">Compra y despacho</a>
                 </div>
               </div>
               <div className="col-lg-6">
@@ -28,38 +22,28 @@ export default function StoreHome({ products, catalog, user, handleLogout }) {
                   <div className="hero-visual-ring" aria-hidden="true" />
                   <div className="hero-visual-glow" aria-hidden="true" />
                   <img className="hero-cylinder" src={`${import.meta.env.BASE_URL}assets/images/15kg.png`} alt="Cilindro de gas de 15 kilogramos" />
-                  <div className="hero-floating-note">
-                    <span className="hero-floating-label">GAS EL VOLCÁN</span>
-                    <strong>Soluciones para tu hogar</strong>
-                    <span>Cilindros y accesorios</span>
-                  </div>
-                  <div className="hero-sticker"><span>+</span> Calidad y confianza</div>
                 </div>
               </div>
             </div>
-            <div className="hero-bottom-line">
-              <span>Explora nuestras categorías</span>
-              <span className="hero-bottom-divider" />
-              <span>{products.length ? `${products.length} productos en catálogo` : "Catálogo en línea"}</span>
-            </div>
+            {products.length > 0 && <p className="hero-bottom-line">{products.length} productos en catálogo</p>}
           </div>
         </section>
         {catalog}
         <section id="servicios" className="services-section">
           <div className="container">
             <div className="section-heading text-center mx-auto">
-              <span className="section-eyebrow">LO QUE ENCONTRARÁS</span>
-              <h2>Todo lo que necesitas, más fácil</h2>
-              <p>Una experiencia simple para encontrar los productos adecuados para cada espacio.</p>
+              <h2>Compra y despacho</h2>
             </div>
             <div className="row g-4 mt-2">
-              {[["01", "Compra simple", "Revisa el catálogo, compara alternativas y agrega tus productos al carrito."], ["02", "Para cada necesidad", "Encuentra formatos de cilindros, mangueras, reguladores y accesorios."], ["03", "Atención cercana", "Un espacio digital pensado para acompañarte en cada consulta y pedido."]].map(([number, title, text]) => (
-                <div className="col-12 col-md-4" key={number}>
+              {[
+                ["Datos de entrega", "Revisa las cantidades del carrito y completa tu dirección, comuna y teléfono."],
+                ["Seguimiento", "En Mis pedidos puedes ver el estado de la entrega y la última ubicación compartida por el repartidor."],
+                ["Pago contra entrega", "Paga en efectivo cuando recibas el pedido."],
+              ].map(([title, text]) => (
+                <div className="col-12 col-md-4" key={title}>
                   <article className="service-card h-100">
-                    <span className="service-number">{number}</span>
                     <h3>{title}</h3>
                     <p>{text}</p>
-                    <span className="service-arrow" aria-hidden="true">↗</span>
                   </article>
                 </div>
               ))}
@@ -73,13 +57,11 @@ export default function StoreHome({ products, catalog, user, handleLogout }) {
               <div className="col-lg-6">
                 <div className="about-image-wrap">
                   <img src={`${import.meta.env.BASE_URL}assets/images/chillan.jpg`} alt="Paisaje cordillerano de la Región de Ñuble" />
-                  <div className="about-image-caption"><span>GAS EL VOLCÁN</span><strong>Cerca de las personas, todos los días.</strong></div>
                 </div>
               </div>
               <div className="col-lg-6 about-copy">
-                <span className="section-eyebrow">SOBRE NOSOTROS</span>
-                <h2>Un servicio pensado para acompañarte.</h2>
-                <p>En Gas El Volcán reunimos productos para el hogar y el negocio en un catálogo claro y fácil de recorrer. Queremos que encuentres lo que buscas de forma rápida y sencilla.</p>
+                <h2>Sobre Gas El Volcán</h2>
+                <p>Somos una distribuidora de gas en Chillán. Vendemos cilindros de distintos tamaños, reguladores y accesorios para casas y negocios.</p>
                 <a className="about-link" href="#productos">Conocer el catálogo <span aria-hidden="true">→</span></a>
               </div>
             </div>
@@ -88,7 +70,6 @@ export default function StoreHome({ products, catalog, user, handleLogout }) {
         <section id="faq" className="faq-section">
           <div className="container">
             <div className="section-heading text-center mx-auto">
-              <span className="section-eyebrow">AYUDA</span>
               <h2>Preguntas frecuentes</h2>
             </div>
             <div className="faq-list mx-auto mt-4">
@@ -102,7 +83,7 @@ export default function StoreHome({ products, catalog, user, handleLogout }) {
               </details>
               <details className="faq-item">
                 <summary>¿Necesito una cuenta para comprar?</summary>
-                <p>Sí. Debes iniciar sesión o crear una cuenta de cliente para registrar tus pedidos y consultar tu información.</p>
+                <p>Sí. Con una cuenta puedes comprar y revisar tus pedidos desde la misma tienda.</p>
               </details>
             </div>
           </div>
@@ -113,9 +94,8 @@ export default function StoreHome({ products, catalog, user, handleLogout }) {
             <div className="footer-main">
               <div className="footer-brand">
                 <img src={`${import.meta.env.BASE_URL}assets/images/logo.png`} alt="" />
-                <div><strong>GAS EL VOLCÁN</strong><span>Energía para tu día a día</span></div>
+                <div><strong>GAS EL VOLCÁN</strong><span>Chillán, Región de Ñuble</span></div>
               </div>
-              <div className="footer-message"><h2>¿Buscas algo para tu hogar?</h2><p>Explora el catálogo y encuentra lo que necesitas.</p></div>
               <a className="btn btn-light footer-button" href="#productos">Ver productos <span aria-hidden="true">→</span></a>
             </div>
             <div className="footer-bottom"><span>© {new Date().getFullYear()} Gas El Volcán</span><a href="#inicio">Volver arriba ↑</a></div>

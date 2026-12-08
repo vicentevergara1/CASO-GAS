@@ -1,8 +1,8 @@
-# Gas El Volcán — Frontend Evaluación Final Transversal (EFT)
+# Gas El Volcán · Frontend
 
-Tienda React/Vite responsive para DSY1104, conectada a los microservicios Spring Boot del backend (principal y despachos). El acceso exige iniciar sesión: sin sesión solo se muestran el inicio de sesión y el registro.
+Tienda de gas para la evaluación final de DSY1104. Desde React, el cliente compra y sigue su pedido. Spring Boot atiende las compras y despachos desde dos servicios.
 
-## Aportes registrados en el repositorio
+## Colaboradores
 
 | Nombre | GitHub |
 | --- | --- |
@@ -10,18 +10,15 @@ Tienda React/Vite responsive para DSY1104, conectada a los microservicios Spring
 | Juan Parra | [@juanalonsoparraverdejo](https://github.com/juanalonsoparraverdejo) |
 | Benjamín Perez | [@Benja-ignacio](https://github.com/Benja-ignacio) |
 
-Repositorio frontend: https://github.com/vicentevergara1/CASO-GAS
+## Qué puedes hacer
 
-## Funcionalidad
+- Crea una cuenta o inicia sesión para abrir el catálogo. Forma C §0.2 exige que la tienda pida autenticación.
+- Al recargar, la tienda recupera tu sesión con la cookie `HttpOnly`. El JWT de acceso se guarda en memoria.
+- El cliente compra y revisa sus pedidos. La operadora asigna repartos y el repartidor comparte su ubicación y confirma la entrega. El vendedor consulta productos y pedidos. El administrador gestiona el catálogo, las cuentas y los despachos.
+- Busca productos por nombre o categoría y agrégalos al carrito. El carrito guarda los identificadores y las cantidades. El pedido se registra por la API.
+- El mapa de Leaflet muestra el destino y la última ubicación compartida por el repartidor.
 
-- Inicio de sesión y registro de clientes. Sin sesión no se muestra el catálogo (Forma C, sección 0.2).
-- JWT de acceso en memoria; la sesión se renueva al recargar con la cookie HttpOnly del backend.
-- Vistas por rol: ADMIN (productos, usuarios, pedidos, despachos), VENDEDOR (productos y pedidos), OPERADORA (asigna pedidos), REPARTIDOR (sus entregas y ubicación) y CLIENTE (tienda, mis pedidos y seguimiento).
-- Catálogo con categorías, búsqueda y detalle; carrito que guarda solo ids y cantidades; checkout que crea el pedido en la API.
-- Mapa con Leaflet y OpenStreetMap para la entrega y la posición del repartidor.
-- Errores de conexión, HTTP y permisos mostrados al usuario.
-
-Los permisos reales los aplica Spring Security; el frontend solo adapta la interfaz.
+React muestra el menú de cada perfil. Spring Security aplica los permisos en la API.
 
 ## Estructura
 
@@ -49,7 +46,7 @@ docs/
 
 ## Defensa con datos locales
 
-Primero inicia [Spring Boot y MariaDB local con Docker Compose](https://github.com/vicentevergara1/backend-caso-gas#defensa-con-datos-locales). Cuando ambos Swagger carguen, abre otra terminal en la raíz del frontend.
+Levanta el backend y MariaDB con Docker Compose. Cuando abran los dos Swagger, ejecuta lo siguiente en la carpeta del frontend. [Arranque del backend](https://github.com/vicentevergara1/backend-caso-gas#defensa-con-datos-locales)
 
 ~~~powershell
 npm ci
@@ -57,7 +54,9 @@ if (-not (Test-Path .env.development.local)) { Copy-Item .env.example .env.devel
 npm run dev -- --host localhost --port 5173 --strictPort
 ~~~
 
-En Linux o macOS usa cp -n .env.example .env.development.local para copiar la configuración. Abre [la tienda local](http://localhost:5173/CASO-GAS/) y consulta la cuenta de administración en el archivo .env.defensa del backend. El mapa base carga teselas de OpenStreetMap cuando hay conexión. La tienda llama a localhost:8080 para la API principal y a localhost:8081 para despachos. Si cambiaste un puerto en Docker, ajusta la URL correspondiente en .env.development.local.
+En Linux o macOS, copia la configuración con `cp -n .env.example .env.development.local`. La cuenta de administración está en el archivo `.env.defensa` del backend. [Abrir la tienda](http://localhost:5173/CASO-GAS/)
+
+La API principal usa `localhost:8080` y despachos usa `localhost:8081`. Si cambias un puerto en Docker, actualiza la URL en `.env.development.local`. El mapa de calles carga desde OpenStreetMap cuando hay conexión.
 
 [Guía de defensa y recorrido local](docs/defensa/GUIA-PRESENTACION-CODIGO.md)
 
@@ -80,9 +79,9 @@ GitHub Pages se publica con `.github/workflows/deploy.yml`. Los orígenes de API
 - [Entregables y correspondencia con la pauta](docs/entrega/README-EVALUACION.md)
 - [Especificación de requisitos de software](docs/entrega/ERS.md)
 - [Documentación de APIs](docs/entrega/DOCUMENTACION_APIS.md)
-- `docs/entrega/INTEGRACION_EVALUACION_3.md`: endpoints, roles y despliegue.
-- `docs/entrega/MANUAL_USUARIO.md`: manual de usuario.
-- `docs/entrega/cobertura-testing.md`: pruebas realizadas.
-- `docs/defensa/GUIA-PRESENTACION-CODIGO.md`: dónde está cada cosa para la defensa.
+- [APIs e integración local](docs/entrega/INTEGRACION_EVALUACION_3.md)
+- [Manual de usuario](docs/entrega/MANUAL_USUARIO.md)
+- [Resultados y cobertura de pruebas](docs/entrega/cobertura-testing.md)
+- [Guía de defensa](docs/defensa/GUIA-PRESENTACION-CODIGO.md)
 
-El material de evaluaciones anteriores se conserva en el historial de Git y en `docs/historial/`. La aplicación final inicia en `index.html` y requiere sesión según Forma C §0.2. El cliente puede abrir el catálogo una vez autenticado y el backend se configura con `APP_PUBLIC_CATALOG=false`.
+[Notas de las revisiones anteriores](docs/historial)

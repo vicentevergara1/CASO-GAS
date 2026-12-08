@@ -42,9 +42,8 @@ export default function ProductCatalog({
       <div className="container">
         <div className="catalog-heading">
           <div>
-            <span className="section-eyebrow">CATÁLOGO DE PRODUCTOS</span>
-            <h2>Encuentra lo que necesitas</h2>
-            <p>Productos para tu hogar y negocio, en un solo lugar.</p>
+            <h2>Catálogo</h2>
+            <p>Busca por nombre o filtra por categoría.</p>
           </div>
           <div className="catalog-search-wrap">
             <label className="visually-hidden" htmlFor="product-search">Buscar productos</label>

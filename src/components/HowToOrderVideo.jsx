@@ -4,9 +4,8 @@ export default function HowToOrderVideo() {
       <div className="container">
         <div className="row align-items-center g-4">
           <div className="col-12 col-lg-5">
-            <span className="text-primary fw-semibold small">GUÍA DE LA TIENDA</span>
             <h2 id="video-title" className="h3 fw-bold mt-2">Cómo registrar un pedido</h2>
-            <p className="text-secondary mb-0">En este video explicamos cómo revisar el catálogo, agregar productos al carrito y registrar una solicitud. El pago real y el seguimiento del reparto todavía no están habilitados.</p>
+            <p className="text-secondary mb-0">El video muestra cómo elegir productos y completar tu pedido. Después puedes revisar el despacho en Mis pedidos. El pago es en efectivo al recibirlo.</p>
           </div>
           <div className="col-12 col-lg-7">
             <video className="w-100 rounded-4 shadow-sm" controls preload="metadata" playsInline aria-label="Video informativo: pasos para registrar un pedido">
