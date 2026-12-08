@@ -2,7 +2,7 @@
 
 DSY1104 · Evaluación Final Transversal · Forma C
 
-El origen público configurado es https://100.48.150.111.nip.io. El servicio principal recibe /api/v1 y Caddy publica despachos bajo /dispatch/api/v1. En ensayo, APP_PUBLIC_DOCS=true permite abrir /swagger-ui.html y /dispatch/swagger-ui.html.
+En la defensa, el servicio principal usa http://localhost:8080 y despachos usa http://localhost:8081. Los dos exponen rutas bajo /api/v1. El archivo local .env.defensa habilita Swagger en [principal](http://localhost:8080/swagger-ui/index.html) y [despachos](http://localhost:8081/swagger-ui/index.html).
 
 ## API principal
 
@@ -27,18 +27,18 @@ El origen público configurado es https://100.48.150.111.nip.io. El servicio pri
 | PUT /api/v1/admin/users/{id} | ADMIN | name, email, password, role y enabled → 200. |
 | PATCH /api/v1/admin/users/{id}/deactivate | ADMIN | 200, cuenta desactivada. |
 
-Caddy limita la ruta de sincronización al tráfico interno de los dos servicios. El principal exige la identidad del actor y la clave de servicio.
+La sincronización de estados usa el principal por la red interna de Docker. Esa operación exige la identidad del actor y la clave de servicio.
 
 ## API de despachos
 
-| Método y ruta publicada | Acceso | Entrada y respuesta |
+| Método y ruta local | Acceso | Entrada y respuesta |
 |---|---|---|
-| POST /dispatch/api/v1/deliveries/assign | ADMIN, OPERADORA | orderId, driverEmail, latitude, longitude → 201, ASIGNADO. |
-| GET /dispatch/api/v1/deliveries | ADMIN, OPERADORA | 200, lista de entregas. |
-| GET /dispatch/api/v1/deliveries/mine | REPARTIDOR, ADMIN | 200, asignaciones de la cuenta. |
-| PATCH /dispatch/api/v1/deliveries/{id}/location | Repartidor asignado | latitude, longitude → 200, ubicación guardada. |
-| PATCH /dispatch/api/v1/deliveries/{id}/status | Repartidor asignado, OPERADORA, ADMIN | status, paymentConfirmed → 200. ENTREGADO exige confirmar el pago. |
-| GET /dispatch/api/v1/deliveries/order/{orderId} | CLIENTE propietario, repartidor asignado, ADMIN, OPERADORA | 200, estado, destino y última ubicación. El correo del repartidor se oculta al cliente. |
+| POST /api/v1/deliveries/assign | ADMIN, OPERADORA | orderId, driverEmail, latitude, longitude → 201, ASIGNADO. |
+| GET /api/v1/deliveries | ADMIN, OPERADORA | 200, lista de entregas. |
+| GET /api/v1/deliveries/mine | REPARTIDOR, ADMIN | 200, asignaciones de la cuenta. |
+| PATCH /api/v1/deliveries/{id}/location | Repartidor asignado | latitude, longitude → 200, ubicación guardada. |
+| PATCH /api/v1/deliveries/{id}/status | Repartidor asignado, OPERADORA, ADMIN | status, paymentConfirmed → 200. ENTREGADO exige confirmar el pago. |
+| GET /api/v1/deliveries/order/{orderId} | CLIENTE propietario, repartidor asignado, ADMIN, OPERADORA | 200, estado, destino y última ubicación. El correo del repartidor se oculta al cliente. |
 
 El frontend envía JSON y Authorization: Bearer en las rutas protegidas. Los errores de aplicación usan un atributo error. Los códigos comunes son 400 para datos inválidos, 401 para sesión ausente o inválida, 403 para permisos insuficientes, 404 para recurso no visible y 409 para conflictos.
 

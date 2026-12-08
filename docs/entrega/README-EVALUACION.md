@@ -1,6 +1,6 @@
 # Gas El Volcán · Evaluación Final Transversal
 
-DSY1104 · Forma C. La pauta distribuye 40 % al encargo y 60 % a la presentación individual.
+DSY1104 · Forma C. Encargo 40 % y defensa 60 %, ambos con evaluación individual. Entrega el martes 8 de diciembre a las 23:59 y defensa el martes 15 de diciembre. El correo de detalles indica un máximo de dos estudiantes por equipo. La demostración se prepara con datos locales.
 
 ## Los nueve entregables
 
@@ -26,9 +26,9 @@ DSY1104 · Forma C. La pauta distribuye 40 % al encargo y 60 % a la presentació
 | IE2.1.1 / IE2.1.2 · React y responsive | Componentes, estado, props, hooks y Bootstrap. Navegación y paneles comprobados en Chromium a 360, 768 y 1280 px. [Manual](MANUAL_USUARIO.md) |
 | IE2.3.1 / IE2.3.2 · Testing | Suites Node, Jasmine/Karma y Maven, más integración de navegador. [Resultados y cobertura](cobertura-testing.md) |
 | IE3.1.1 / IE3.1.2 · Backend y datos | Dos servicios independientes y MariaDB, verificados localmente. [Arquitectura y modelo](INTEGRACION_EVALUACION_3.md) |
-| IE3.2.1 / IE3.2.2 · REST y CRUD | Productos y categorías verificados contra MariaDB. Swagger de cada servicio funciona detrás de Caddy de ensayo. [Contratos REST](DOCUMENTACION_APIS.md) |
+| IE3.2.1 / IE3.2.2 · REST y CRUD | Productos y categorías verificados contra MariaDB. Ambos Swagger están disponibles en el entorno local. [Contratos REST](DOCUMENTACION_APIS.md) |
 | IE3.3.1 / IE3.3.2 · JWT y roles | JWT firmado, renovación al recargar, restricciones por rol y propiedad en los dos servicios. [Autenticación y sesión](INTEGRACION_EVALUACION_3.md) |
 
-El recorrido Forma C de pedido, asignación, GPS, seguimiento y registro de pago pasó en el entorno de ensayo. La [aplicación publicada](https://vicentevergara1.github.io/CASO-GAS/) carga la pantalla de acceso. La API de EC2 requiere recuperación antes de demostrar el mismo recorrido en producción. [Comprobación de AWS](https://github.com/vicentevergara1/CASO-GAS/actions/runs/47960745101/job/147122571906)
+La demostración usa React, los dos servicios Spring Boot y MariaDB local. Incluye el recorrido de pedido, asignación, GPS, seguimiento y registro de pago. [Arranque local](../../README.md#defensa-con-datos-locales)
 
 [Guía para la defensa](../defensa/GUIA-PRESENTACION-CODIGO.md) · [Discrepancias documentales](ERS.md#diferencias-entre-documentos)
