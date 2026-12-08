@@ -58,7 +58,7 @@ Estas exigencias **no pueden declararse cumplidas solo con el ZIP frontend**:
 
 1. Descomprime el ZIP frontend.
 2. Abre PowerShell dentro de la carpeta `frontend`.
-3. Ejecuta `./VALIDAR_EN_WINDOWS.ps1` (o realiza los comandos manualmente si la política de ejecución lo impide):
+3. Ejecuta `scripts/VALIDAR_EN_WINDOWS.ps1` (o realiza los comandos manualmente si la política de ejecución lo impide):
 
 ```powershell
 npm ci

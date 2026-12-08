@@ -2,7 +2,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import Navbar from "../components/Navbar.jsx";
 import ProductCard from "../components/ProductCard.jsx";
-import ProductCatalog from "../ProductCatalog.jsx";
+import ProductCatalog from "../components/ProductCatalog.jsx";
 import Cart from "../components/Cart.jsx";
 import StoreContent from "../components/StoreContent.jsx";
 import StoreOverlays from "../components/StoreOverlays.jsx";

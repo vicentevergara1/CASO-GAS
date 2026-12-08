@@ -3,15 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sobre Nosotros - El Volcán</title>
-    <link rel="stylesheet" href="../src/output.css" />
-
+    <title>Productos - El Volcán</title>
+    <link rel="stylesheet" href="../output.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <style>
+      .search-panel {
+        max-height: min(70vh, 520px);
+        overflow-y: auto;
+      }
+    </style>
   </head>
 
   <body class="relative w-full min-h-screen flex flex-col bg-neutral-primary">
@@ -22,7 +27,7 @@
         class="w-full px-4 md:px-8 h-16 flex items-center justify-between gap-4"
       >
         <div class="flex-shrink-0">
-          <a href="../index.html" class="flex items-center space-x-3">
+          <a href="../../index.html" class="flex items-center space-x-3">
             <img
               src="../assets/images/logo.png"
               class="h-10"
@@ -38,35 +43,35 @@
           <ul class="font-medium flex items-center space-x-6 whitespace-nowrap">
             <li>
               <a
-                href="../index.html#productos"
+                href="../../index.html#productos"
                 class="text-heading hover:text-fg-brand"
                 >Productos</a
               >
             </li>
             <li>
               <a
-                href="../index.html#servicios"
+                href="../../index.html#servicios"
                 class="text-heading hover:text-fg-brand"
                 >Servicios</a
               >
             </li>
             <li>
               <a
-                href="../index.html#nosotros"
+                href="../../index.html#nosotros"
                 class="text-heading hover:text-fg-brand"
                 >Nosotros</a
               >
             </li>
             <li>
               <a
-                href="../index.html#faq"
+                href="../../index.html#faq"
                 class="text-heading hover:text-fg-brand"
                 >Preguntas frecuentes</a
               >
             </li>
             <li>
               <a
-                href="..index.html#contacto"
+                href="../../index.html#contacto"
                 class="text-heading hover:text-fg-brand"
                 >Contacto</a
               >
@@ -189,27 +194,27 @@
         class="hidden xl:hidden flex-col gap-1 px-4 pb-4 pt-2 border-t border-slate-200 bg-white"
       >
         <a
-          href="../index.html#productos"
+          href="../../index.html#productos"
           class="block py-2 text-heading hover:text-fg-brand"
           >Productos</a
         >
         <a
-          href="../index.html#servicios"
+          href="../../index.html#servicios"
           class="block py-2 text-heading hover:text-fg-brand"
           >Servicios</a
         >
         <a
-          href="../index.html#nosotros"
+          href="../../index.html#nosotros"
           class="block py-2 text-heading hover:text-fg-brand"
           >Nosotros</a
         >
         <a
-          href="../index.html#faq"
+          href="../../index.html#faq"
           class="block py-2 text-heading hover:text-fg-brand"
           >Preguntas frecuentes</a
         >
         <a
-          href="../index.html#contacto"
+          href="../../index.html#contacto"
           class="block py-2 text-heading hover:text-fg-brand"
           >Contacto</a
         >
@@ -224,196 +229,135 @@
       </div>
     </nav>
 
-    <main class="w-full flex-1 pt-28 pb-16">
-      <section class="w-full max-w-7xl mx-auto px-8 py-8">
-        <div class="text-center max-w-3xl mx-auto mb-12">
-          <h1 class="text-4xl font-bold text-heading mb-4">Sobre Nosotros</h1>
-          <p class="text-xl text-fg-brand font-medium">
-            Más de 25 años llevando calor y confianza a los hogares de Ñuble
+    <main class="w-full flex-1 pt-24 pb-16 bg-slate-50">
+      <section class="w-full max-w-7xl mx-auto px-4 sm:px-6 mb-12">
+        <div class="text-center max-w-xl mx-auto mb-10">
+          <h1 class="text-3xl sm:text-4xl font-bold text-slate-900">
+            Catálogo de Productos
+          </h1>
+          <p class="text-sm sm:text-base text-slate-600 mt-2">
+            Explora nuestra línea completa de recargas, cilindros, mangueras y
+            accesorios.
           </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center mb-16">
-          <div class="space-y-4 text-slate-600 leading-relaxed">
-            <p>
-              Desde 1998, en
-              <strong class="text-heading"
-                >Distribuidora de Gas El Volcán</strong
-              >
-              nos hemos dedicado a abastecer de energía limpia, eficiente y
-              segura a las familias y comercios de Chillán y sus comunas
-              aledañas. Nacimos como una empresa familiar con una misión clara:
-              ser ese vecino de confianza que siempre está presente cuando tu
-              hogar necesita calefacción, agua caliente o la energía para
-              cocinar.
-            </p>
-            <p>
-              A lo largo de más de dos décadas, hemos crecido junto a nuestra
-              comunidad. Lo que comenzó con un esfuerzo modesto hoy se consolida
-              gracias a una infraestructura renovada y un equipo humano
-              altamente comprometido. Nos enorgullece atender día a día las
-              necesidades de nuestra zona, garantizando que el gas en sus
-              distintas presentaciones (cilindros de 5 kg, 11 kg y 15 kg) llegue
-              a la puerta de tu casa de forma oportuna, segura y transparente.
-            </p>
-          </div>
-
-          <div class="grid grid-cols-2 gap-4">
-            <div
-              class="border border-slate-200 rounded-xl p-6 text-center bg-white shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <a
+            href="#cilindros"
+            class="bg-white border border-slate-200 rounded-xl p-5 text-center shadow-sm hover:shadow-md hover:border-fg-brand transition-all duration-200 group"
+          >
+            <h3
+              class="text-base sm:text-lg font-semibold text-slate-800 group-hover:text-fg-brand transition-colors"
             >
-              <p class="text-3xl font-bold text-fg-brand mb-1">1998</p>
-              <p
-                class="text-xs text-slate-500 font-medium uppercase tracking-wider"
-              >
-                Año de fundación
-              </p>
-            </div>
+              Cilindros
+            </h3>
+          </a>
 
-            <div
-              class="border border-slate-200 rounded-xl p-6 text-center bg-white shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+          <a
+            href="#mangueras"
+            class="bg-white border border-slate-200 rounded-xl p-5 text-center shadow-sm hover:shadow-md hover:border-fg-brand transition-all duration-200 group"
+          >
+            <h3
+              class="text-base sm:text-lg font-semibold text-slate-800 group-hover:text-fg-brand transition-colors"
             >
-              <p class="text-3xl font-bold text-fg-brand mb-1">+25</p>
-              <p
-                class="text-xs text-slate-500 font-medium uppercase tracking-wider"
-              >
-                Años de trayectoria
-              </p>
-            </div>
+              Mangueras
+            </h3>
+          </a>
 
-            <div
-              class="border border-slate-200 rounded-xl p-6 text-center bg-white shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+          <a
+            href="#reguladores"
+            class="bg-white border border-slate-200 rounded-xl p-5 text-center shadow-sm hover:shadow-md hover:border-fg-brand transition-all duration-200 group"
+          >
+            <h3
+              class="text-base sm:text-lg font-semibold text-slate-800 group-hover:text-fg-brand transition-colors"
             >
-              <p class="text-3xl font-bold text-fg-brand mb-1">100%</p>
-              <p
-                class="text-xs text-slate-500 font-medium uppercase tracking-wider"
-              >
-                Cobertura Chillán y aledaños
-              </p>
-            </div>
+              Reguladores
+            </h3>
+          </a>
 
-            <div
-              class="border border-slate-200 rounded-xl p-6 text-center bg-white shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+          <a
+            href="#accesorios"
+            class="bg-white border border-slate-200 rounded-xl p-5 text-center shadow-sm hover:shadow-md hover:border-fg-brand transition-all duration-200 group"
+          >
+            <h3
+              class="text-base sm:text-lg font-semibold text-slate-800 group-hover:text-fg-brand transition-colors"
             >
-              <p class="text-3xl font-bold text-fg-brand mb-1">Chillán</p>
-              <p
-                class="text-xs text-slate-500 font-medium uppercase tracking-wider"
-              >
-                Origen y casa matriz
-              </p>
-            </div>
-          </div>
+              Accesorios
+            </h3>
+          </a>
         </div>
       </section>
 
       <section
-        class="w-full bg-neutral-secondary py-16 border-y border-default"
+        id="cilindros"
+        class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-8 scroll-mt-20 border-t border-slate-200"
       >
-        <div class="max-w-7xl mx-auto px-8">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div
-              class="border border-default rounded-xl p-8 bg-neutral-primary shadow-sm"
-            >
-              <div
-                class="w-12 h-12 rounded-lg bg-fg-brand/10 text-fg-brand flex items-center justify-center text-2xl mb-4"
-              >
-                🎯
-              </div>
-              <h2 class="text-2xl font-bold text-heading mb-4">
-                Nuestra Misión
-              </h2>
-              <p class="text-muted leading-relaxed">
-                Ofrecer un servicio de distribución de gas licuado a domicilio
-                caracterizado por la rapidez, la seguridad y la transparencia,
-                combinando la calidez del trato familiar de siempre con
-                herramientas tecnológicas modernas que entreguen tranquilidad y
-                certezas a cada uno de nuestros clientes.
-              </p>
-            </div>
-
-            <div
-              class="border border-default rounded-xl p-8 bg-neutral-primary shadow-sm"
-            >
-              <div
-                class="w-12 h-12 rounded-lg bg-fg-brand/10 text-fg-brand flex items-center justify-center text-2xl mb-4"
-              >
-                👁️
-              </div>
-              <h2 class="text-2xl font-bold text-heading mb-4">
-                Nuestra Visión
-              </h2>
-              <p class="text-muted leading-relaxed">
-                Ser la empresa distribuidora de gas licuado referente y de mayor
-                confianza en la Región de Ñuble, destacando por la calidad de
-                nuestra atención, la modernización constante de nuestros
-                procesos de despacho y el impacto positivo en el bienestar de la
-                comunidad local.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="w-full max-w-7xl mx-auto px-8 py-16">
-        <div class="text-center mb-12">
-          <h2 class="text-3xl font-bold text-heading mb-4">
-            Lo que nos define
+        <div class="mb-6">
+          <h2 class="text-2xl font-bold text-slate-900">
+            Cilindros de Gas Licuado
           </h2>
-          <p class="text-muted max-w-2xl mx-auto">
-            Los pilares con los cuales construimos nuestro servicio día a día en
-            la Región de Ñuble.
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            Recargas y envases disponibles en formatos de 5kg, 11kg, 15kg y 45kg
           </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div class="border border-default rounded-xl p-6 bg-neutral-primary">
-            <div class="text-3xl mb-4">🏘️</div>
-            <h3 class="text-lg font-semibold text-heading mb-2">
-              Tradición e Identidad Local
-            </h3>
-            <p class="text-sm text-muted leading-relaxed">
-              Somos de Chillán y conocemos cada rincón de nuestra zona. Para
-              nosotros, cada entrega representa una oportunidad de servir a
-              nuestros vecinos.
-            </p>
-          </div>
+        <div
+          id="cilindros-grid"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+        ></div>
+      </section>
 
-          <div class="border border-default rounded-xl p-6 bg-neutral-primary">
-            <div class="text-3xl mb-4">📱</div>
-            <h3 class="text-lg font-semibold text-heading mb-2">
-              Modernidad y Transparencia
-            </h3>
-            <p class="text-sm text-muted leading-relaxed">
-              Evolucionamos para ofrecerte un servicio a la altura de tus
-              necesidades. Con nuestro sistema digital, puedes solicitar tu
-              pedido y seguir la entrega en tiempo real.
-            </p>
-          </div>
-
-          <div class="border border-default rounded-xl p-6 bg-neutral-primary">
-            <div class="text-3xl mb-4">🛡️</div>
-            <h3 class="text-lg font-semibold text-heading mb-2">
-              Seguridad Garantizada
-            </h3>
-            <p class="text-sm text-muted leading-relaxed">
-              Mantenemos un control riguroso sobre nuestro stock y estado de los
-              cilindros de 5 kg, 11 kg y 15 kg, asegurando que cada carga cumpla
-              con las normativas vigentes.
-            </p>
-          </div>
-
-          <div class="border border-default rounded-xl p-6 bg-neutral-primary">
-            <div class="text-3xl mb-4">🤝</div>
-            <h3 class="text-lg font-semibold text-heading mb-2">
-              Compromiso y Cercanía
-            </h3>
-            <p class="text-sm text-muted leading-relaxed">
-              Nuestro equipo de administración, operadoras y repartidores
-              trabaja coordinadamente para brindarte una atención empática,
-              rápida y sin complicaciones.
-            </p>
-          </div>
+      <section
+        id="mangueras"
+        class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-8 scroll-mt-20 border-t border-slate-200"
+      >
+        <div class="mb-6">
+          <h2 class="text-2xl font-bold text-slate-900">
+            Mangueras y Conexiones
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            Mangueras certificadas para una instalación segura.
+          </p>
         </div>
+
+        <div
+          id="mangueras-grid"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+        ></div>
+      </section>
+
+      <section
+        id="reguladores"
+        class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-8 scroll-mt-20 border-t border-slate-200"
+      >
+        <div class="mb-6">
+          <h2 class="text-2xl font-bold text-slate-900">Reguladores</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            Reguladores de presión aprobados para uso doméstico e industrial.
+          </p>
+        </div>
+
+        <div
+          id="reguladores-grid"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+        ></div>
+      </section>
+
+      <section
+        id="accesorios"
+        class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-8 scroll-mt-20 border-t border-slate-200"
+      >
+        <div class="mb-6">
+          <h2 class="text-2xl font-bold text-slate-900">Accesorios</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            Complementos para la instalación y mantención de tu sistema a gas.
+          </p>
+        </div>
+
+        <div
+          id="accesorios-grid"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+        ></div>
       </section>
     </main>
 
@@ -422,7 +366,7 @@
         class="w-full max-w-7xl mx-auto px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-10"
       >
         <div>
-          <a href="../index.html" class="inline-flex items-center gap-3 mb-4">
+          <a href="../../index.html" class="inline-flex items-center gap-3 mb-4">
             <img
               src="../assets/images/logo.png"
               class="h-10"
@@ -449,7 +393,7 @@
           <ul class="space-y-2.5 text-sm font-medium">
             <li>
               <a
-                href="pages/productos.html"
+                href="productos.html"
                 class="text-slate-600 hover:text-fg-brand transition-colors"
               >
                 Productos
@@ -467,7 +411,7 @@
 
             <li>
               <a
-                href="pages/about.html"
+                href="about.html"
                 class="text-slate-600 hover:text-fg-brand transition-colors"
               >
                 Nosotros
@@ -476,7 +420,7 @@
 
             <li>
               <a
-                href="pages/faq.html"
+                href="faq.html"
                 class="text-slate-600 hover:text-fg-brand transition-colors"
               >
                 Preguntas frecuentes
@@ -580,7 +524,6 @@
         </div>
       </div>
     </footer>
-
     <div
       id="search-modal"
       class="hidden fixed inset-0 bg-black/40 z-[60] overflow-y-auto p-4 sm:p-6"
@@ -717,6 +660,7 @@
 
     <script src="../assets/js/nav.js"></script>
     <script src="../assets/js/productos.js"></script>
+    <script src="../assets/js/render-products.js"></script>
     <script src="../assets/js/search.js"></script>
     <script src="../assets/js/cart.js"></script>
     <script src="../assets/js/scrollspy.js"></script>

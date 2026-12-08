@@ -3,7 +3,7 @@ import AccessGate from "../components/AccessGate.jsx";
 import Navbar from "../components/Navbar.jsx";
 import StoreContent from "../components/StoreContent.jsx";
 import StoreOverlays from "../components/StoreOverlays.jsx";
-import ProductCatalog from "../ProductCatalog.jsx";
+import ProductCatalog from "../components/ProductCatalog.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useCart } from "../hooks/useCart.js";
 import { useCatalog } from "../hooks/useCatalog.js";

@@ -1,6 +1,6 @@
 # Gas El Volcán — Frontend Evaluación Final Transversal (EFT)
 
-Tienda React/Vite responsive para DSY1104, conectada al backend Spring Boot entregado. El catálogo, los detalles, el CRUD administrativo y los pedidos usan datos de la API; el carrito conserva solo los identificadores y cantidades en `localStorage`.
+Tienda React/Vite responsive para DSY1104, conectada a los microservicios Spring Boot del backend (principal y despachos). El acceso exige iniciar sesión: sin sesión solo se muestran el inicio de sesión y el registro.
 
 ## Integrantes
 
@@ -12,91 +12,73 @@ Tienda React/Vite responsive para DSY1104, conectada al backend Spring Boot entr
 
 Repositorio frontend: https://github.com/vicentevergara1/CASO-GAS
 
-## Funcionalidad integrada
+## Funcionalidad
 
-- Catálogo, categorías y detalle de producto consultados desde la API.
-- Registro de cliente e inicio de sesión con validación del backend.
-- Access token JWT mantenido en memoria; renovación de sesión con la cookie HttpOnly del backend y cierre de sesión.
-- Navegación diferenciada: ADMIN gestiona productos y consulta pedidos; VENDEDOR consulta productos/detalles y pedidos; CLIENTE usa la tienda.
-- CRUD de productos con nombre, categoría, precio, stock, imagen y descripción.
-- Carrito persistido localmente; el backend vuelve a validar precio y stock al crear el pedido.
-- Checkout que registra pedidos reales en la API; no solicita datos de tarjeta ni procesa pagos.
-- Mensajes de conexión, errores HTTP y permisos insuficientes.
+- Inicio de sesión y registro de clientes. Sin sesión no se muestra el catálogo (Forma C, sección 0.2).
+- JWT de acceso en memoria; la sesión se renueva al recargar con la cookie HttpOnly del backend.
+- Vistas por rol: ADMIN (productos, usuarios, pedidos, despachos), VENDEDOR (productos y pedidos), OPERADORA (asigna pedidos), REPARTIDOR (sus entregas y ubicación) y CLIENTE (tienda, mis pedidos y seguimiento).
+- Catálogo con categorías, búsqueda y detalle; carrito que guarda solo ids y cantidades; checkout que crea el pedido en la API.
+- Mapa con Leaflet y OpenStreetMap para la entrega y la posición del repartidor.
+- Errores de conexión, HTTP y permisos mostrados al usuario.
 
-La protección del frontend mejora la interfaz, pero los permisos efectivos también los aplica Spring Security. Revisa los endpoints, roles y límites conocidos en `docs/INTEGRACION_EVALUACION_3.md`.
+Los permisos reales los aplica Spring Security; el frontend solo adapta la interfaz.
 
-## Requisitos
+## Estructura
 
-- Node.js 18 o superior.
-- Backend Spring Boot y MariaDB ejecutándose para usar la integración.
-- Google Chrome disponible si se ejecutan las pruebas de Karma.
+```
+index.html            entrada de Vite
+src/
+  main.jsx            monta React
+  App.jsx             proveedor de sesión + aplicación
+  pages/              vistas completas (StoreApp, StoreHome)
+  components/         componentes de interfaz (Login, AccessGate, ProductCatalog, Checkout, paneles…)
+  hooks/              useCart, useCatalog
+  context/            AuthContext (sesión)
+  services/           llamadas REST (api.js y un servicio por recurso)
+  validation/         validaciones de formularios
+  utils/              reglas puras (stock, navegación por rol, despacho)
+  tests/              pruebas Jasmine/Karma
+public/               imágenes y video publicados
+scripts/              verificaciones Node y VALIDAR_EN_WINDOWS.ps1
+docs/
+  enunciados/         pauta, caso Forma C y catálogo
+  entrega/            manual, cobertura de testing, integración y APIs
+  defensa/            guía de presentación y auditoría por rúbrica
+  historial/          notas de trabajo anteriores
+html-evaluacion-1/    sitio HTML/CSS/JS de la Evaluación 1 (no forma parte de la app React)
+```
 
 ## Instalar y ejecutar
 
-Desde la carpeta raíz del frontend:
+Requisitos: Node.js 18 o superior y Google Chrome (para Karma). El backend y MariaDB deben estar en marcha.
 
 ```bash
-npm install
-```
-
-Copia `.env.example` como `.env` y ajusta `VITE_API_BASE_URL` al origen de la API, por ejemplo `http://localhost:8080`. En PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-En macOS/Linux:
-
-```bash
-cp .env.example .env
-```
-
-Luego ejecuta:
-
-```bash
+npm ci
+cp .env.example .env     # en PowerShell: Copy-Item .env.example .env
 npm run dev
-npm run build
-npm run preview
-npm run test:evaluacion
 ```
 
-Para pruebas locales, el backend debe permitir el origen `http://localhost:5173` y configurar correctamente cookies y CORS para el entorno local. Sigue el README del backend para configurar MariaDB, JWT y usuarios ADMIN/VENDEDOR; no subas el `.env` del backend ni compartas las contraseñas.
+Ajusta `VITE_API_BASE_URL` (y `VITE_DISPATCH_API_BASE_URL`) al origen de la API. El backend debe permitir el origen `http://localhost:5173`.
 
-## Publicación en GitHub Pages
+## Pruebas y compilación
 
-La URL pública se define **una sola vez** en `.env.production` (versionado, sin contraseñas). El workflow ya **no usa** `vars.VITE_API_BASE_URL` de GitHub Actions porque el último despliegue incorporó una IP anterior. Antes de compilar verifica HTTPS, las rutas `GET /api/v1/products` y `GET /api/v1/categories`, el CORS hacia `https://vicentevergara1.github.io` y el preflight OPTIONS. Además comprueba que el JavaScript final contenga la dirección esperada. Si estas verificaciones fallan, **detiene** la publicación en vez de desplegar una compilación que muestre el antiguo error genérico. Si cambia la IP pública de EC2, cambia **solo** `.env.production` y vuelve a hacer push. Esto no reemplaza una Elastic IP o un dominio propio estable. Consulta `docs/GUIA_PUSH_SEGURO.md`.
+```bash
+npm run test:verificaciones   # verificaciones Node, sin servidor
+npm run test:evaluacion       # Jasmine + Karma (36 pruebas) con cobertura en coverage/html
+npm run build
+```
 
-## Archivos principales
+En Windows, `scripts/VALIDAR_EN_WINDOWS.ps1` ejecuta los cuatro pasos en orden.
 
-- `src/main.jsx`: punto de entrada que monta React.
-- `src/App.jsx` y `src/pages/StoreApp.jsx`: organización de la aplicación y navegación.
-- `src/hooks/useCatalog.js` y `src/hooks/useCart.js`: catálogo y carrito.
-- `src/validation/`: validaciones reutilizables para formularios.
-- `src/components/HowToOrderVideo.jsx`: video informativo local con controles.
-- `src/services/api.js`: llamadas REST, manejo de errores y renovación JWT.
-- `src/context/AuthContext.jsx`: inicio, registro, sesión y cierre.
-- `src/components/Admin.jsx`: CRUD de productos restringido a ADMIN.
-- `src/components/OrdersPanel.jsx`: lista y detalle de pedidos para ADMIN/VENDEDOR.
-- `src/components/Checkout.jsx`: validación y envío del pedido a la API.
-- `docs/INTEGRACION_EVALUACION_3.md`: endpoints, roles y guía para AWS.
-- `docs/MANUAL_USUARIO.md`: pasos de uso y lista de capturas reales pendientes.
+## Publicación
 
-## Estado de las verificaciones EFT
+GitHub Pages se publica con `.github/workflows/deploy.yml`. La URL de la API se define una sola vez en `.env.production`.
 
-- Las verificaciones de Node pueden ejecutarse con `npm run test:verificaciones` sin servidor.
-- La compilación completa requiere `npm ci` y `npm run build`; se debe registrar su resultado real para esta versión.
-- Las pruebas Jasmine/Karma requieren `npm run test:evaluacion` con Chrome/Chromium y dependencias instaladas (33 casos escritos, ejecución aún pendiente).
-- No se ha comprobado una sesión completa, CRUD con roles ni pedidos reales en AWS con esta versión.
-- El backend Spring Boot y las funcionalidades adicionales del caso Forma C se revisarán por separado.
-- No se implementa cobro real, seguimiento GPS, asignación de repartidores ni gestión completa de usuarios.
-- Las validaciones del navegador respetan la API actual. La diferencia entre las reglas generales del Anexo 1 y la validación de precios del backend (`@Min(1)`) queda pendiente de decisión para el proyecto completo.
+## Documentación
 
-Los documentos existentes de evaluaciones anteriores son antecedentes y no equivalen por sí solos a la documentación EFT final.
+- `docs/entrega/INTEGRACION_EVALUACION_3.md`: endpoints, roles y despliegue.
+- `docs/entrega/MANUAL_USUARIO.md`: manual de usuario.
+- `docs/entrega/cobertura-testing.md`: pruebas realizadas.
+- `docs/defensa/GUIA-PRESENTACION-CODIGO.md`: dónde está cada cosa para la defensa.
 
-## Advertencias antes de entregar
-
-Este archivo ZIP **no reemplaza** el backend ni el resto de documentos del EFT. El caso Forma C contiene otras funciones no implementadas en la API actual: microservicios independientes, mapas, repartidores, seguimiento, roles de operadora/repartidor y gestión completa de usuarios.
-
-La carpeta `pages/` y los recursos `assets/js/` corresponden a los ejercicios HTML/JavaScript anteriores. **La aplicación React activa está en `src/`**, usa `index.html` como punto de entrada y consume la API real mediante `src/services/api.js`. Los archivos anteriores se conservan como antecedentes; no constituyen una segunda aplicación desplegada.
-
-Para evidenciar pruebas de la entrega actual, en Windows ejecuta en este orden `npm ci`, `npm run test:verificaciones`, `npm run test:evaluacion`, `npm run build` y `npm run dev`. Guarda capturas del resultado real. No presentes la ejecución de pruebas simuladas como validación del backend de AWS.
+Algunos documentos de `docs/` fueron escritos antes de las últimas funciones y deben revisarse contra el código antes de entregar.

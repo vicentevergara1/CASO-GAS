@@ -1,4 +1,4 @@
-import Login from "../Login.jsx";
+import Login from "../components/Login.jsx";
 import HowToOrderVideo from "../components/HowToOrderVideo.jsx";
 
 export default function StoreHome({ products, catalog, user, authLoading, handleLogin, handleRegister, handleLogout, accountPrompt }) {

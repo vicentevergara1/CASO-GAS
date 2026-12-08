@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
-import ProductCard from "./components/ProductCard.jsx";
-import ProductDetails from "./components/ProductDetails.jsx";
-import { getProductById } from "./services/productService.js";
+import ProductCard from "./ProductCard.jsx";
+import ProductDetails from "./ProductDetails.jsx";
+import { getProductById } from "../services/productService.js";
 
 export default function ProductCatalog({
   products = [],

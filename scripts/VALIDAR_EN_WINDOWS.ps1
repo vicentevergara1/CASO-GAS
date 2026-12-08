@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-Set-Location $PSScriptRoot
+Set-Location (Split-Path $PSScriptRoot -Parent)
 
 function Ejecutar-Prueba([string]$Nombre, [string]$Comando) {
     Write-Host "`n===== $Nombre =====" -ForegroundColor Cyan
