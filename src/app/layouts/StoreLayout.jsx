@@ -6,6 +6,7 @@ import { useCart } from "../../features/cart/context/CartContext.jsx";
 import Contact from "../../features/store/components/Contact.jsx";
 import CartDrawer from "../../features/cart/CartDrawer.jsx";
 import SearchModal from "../../features/search/SearchModal.jsx";
+import Icon from "../../shared/components/Icon.jsx";
 
 export default function StoreLayout({
   products,
@@ -93,6 +94,23 @@ export default function StoreLayout({
         />
       </main>
       <Contact />
+
+      {!cartOpen && (
+        <button
+          type="button"
+          className="cart-fab"
+          onClick={openCart}
+          aria-label={`Abrir carrito, ${cartCount} ${cartCount === 1 ? "producto" : "productos"}`}
+          aria-haspopup="dialog"
+        >
+          <Icon name="cart" size={24} />
+          {cartCount > 0 && (
+            <span className="cart-fab-count" aria-hidden="true">
+              {cartCount}
+            </span>
+          )}
+        </button>
+      )}
 
       {cartOpen && (
         <CartDrawer
