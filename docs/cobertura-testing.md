@@ -9,7 +9,7 @@ Las 81 pruebas de Jasmine y Karma pasaron en Chromium. Las suites cubren el rend
 | Métrica | Reporte global de Karma | Servicios y módulos compartidos |
 | --- | --- | --- |
 | Sentencias | 44,01 % | 93,69 % |
-| Ramas | 34,02 % | 73,94 % |
+| Ramas | 34,00 % | 73,94 % |
 | Funciones | 52,40 % | 92,04 % |
 | Líneas | 43,76 % | 95,70 % |
 
