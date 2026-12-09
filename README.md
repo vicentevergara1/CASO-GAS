@@ -150,8 +150,22 @@ CASO-GAS/
 │   ├── preparar-pruebas.mjs   # Empaqueta el spec para Karma
 │   └── verificar-cobertura.mjs # Remapea y valida la cobertura de servicios/shared
 ├── docs/
-│   ├── api-contract.md
-│   ├── cobertura-testing.md
+│   ├── documentacion/
+│   │   ├── api-contract.md
+│   │   ├── cobertura-testing.md
+│   │   ├── Documento_APIs_Integracion.md
+│   │   ├── Documentacion_APIs.pdf
+│   │   ├── Documento_APIs_Integracion.pdf
+│   │   └── Documento_Cobertura_Testing.pdf
+│   ├── ERS/
+│   │   ├── ERS_Gas_El_Volcan.md
+│   │   └── ERS_Gas_El_Volcan.pdf
+│   ├── manual-usuarios/
+│   │   ├── manual-usuario.html
+│   │   ├── manual-usuario-v1.0.pdf
+│   │   └── manual-usuario-cliente-v1.0.pdf
+│   ├── manual-capturas/         # 14 capturas PNG del manual
+│   ├── generar-pdf.mjs
 │   ├── GUIA-PRESENTACION-CODIGO.md
 │   └── implementacion-frontend.md
 ├── src/
@@ -228,7 +242,7 @@ En modo `mock`, el catálogo, el carrito y los pedidos simulados siguen en `loca
 
 ## Contrato de API y variables de entorno
 
-`docs/api-contract.md` define el contrato v2 para la integración con el backend: endpoints, roles, DTOs, validaciones y errores. El backend Spring Boot ya implementa ese contrato; los adaptadores `real` lo consumen y los `mock` mantienen el mismo formato para desarrollo sin backend.
+`docs/documentacion/api-contract.md` define el contrato v2 para la integración con el backend: endpoints, roles, DTOs, validaciones y errores. El backend Spring Boot ya implementa ese contrato; los adaptadores `real` lo consumen y los `mock` mantienen el mismo formato para desarrollo sin backend.
 
 Copia `.env.example` a `.env` y ajusta:
 
@@ -272,11 +286,14 @@ Los tests que renderizan componentes con `Link` se envuelven en `MemoryRouter`. 
 
 ## Documentación
 
-- Contrato de API v2: `docs/api-contract.md`.
-- Cobertura de testing: `docs/cobertura-testing.md`.
+- ERS general del proyecto: [Markdown](docs/ERS/ERS_Gas_El_Volcan.md) · [PDF](docs/ERS/ERS_Gas_El_Volcan.pdf).
+- Documentación de APIs: [Markdown](docs/documentacion/api-contract.md) · [PDF](docs/documentacion/Documentacion_APIs.pdf).
+- APIs e integración: [Markdown](docs/documentacion/Documento_APIs_Integracion.md) · [PDF](docs/documentacion/Documento_APIs_Integracion.pdf).
+- Cobertura de testing: [Markdown](docs/documentacion/cobertura-testing.md) · [PDF](docs/documentacion/Documento_Cobertura_Testing.pdf).
+- Manual de usuario: [HTML](docs/manual-usuarios/manual-usuario.html) · [PDF completo](docs/manual-usuarios/manual-usuario-v1.0.pdf) · [PDF cliente](docs/manual-usuarios/manual-usuario-cliente-v1.0.pdf).
 - Notas de implementación del frontend: `docs/implementacion-frontend.md`.
 - Guía de presentación y recorrido de código: `docs/GUIA-PRESENTACION-CODIGO.md`.
-- ERS y material del proyecto: `docs/`.
+- ERS en `docs/ERS/`; documentación técnica y manuales en `docs/documentacion/` y `docs/manual-usuarios/`.
 
 El plan de trabajo y la bitácora de fases son documentos locales ignorados por Git; no forman parte de la documentación publicada.
 

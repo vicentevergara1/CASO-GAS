@@ -1,0 +1,1484 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manual de usuario · Gas El Volcán</title>
+  <meta name="author" content="Equipo Gas El Volcán">
+  <meta name="description" content="Manual de usuario de la tienda online Gas El Volcán: compra para clientes y administración del catálogo.">
+  <style>
+    :root {
+      --brand-950: #052a3b;
+      --brand-900: #073246;
+      --brand-800: #064c66;
+      --brand-700: #075e7a;
+      --brand-600: #087d99;
+      --brand-500: #0e93b4;
+      --brand-100: #e2f5fa;
+      --brand-50: #f1fafc;
+      --ink-900: #102433;
+      --ink-800: #1c3445;
+      --ink-700: #334b5e;
+      --muted: #526477;
+      --line: #dbe5ec;
+      --line-strong: #c4d3df;
+      --surface: #ffffff;
+      --surface-alt: #f4f8fa;
+      --surface-muted: #eef4f7;
+      --danger: #b42318;
+      --danger-bg: #fef3f2;
+      --success: #177245;
+      --success-bg: #ecfdf3;
+      --warning: #8a5a00;
+      --warning-bg: #fffaeb;
+      --accent: #8a5a00;
+      --accent-soft: #fffaeb;
+      --radius-sm: 7px;
+      --radius: 11px;
+      --radius-lg: 16px;
+      --font: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink-900);
+      background: #e8eff2;
+      font-size: 10.5pt;
+      line-height: 1.5;
+      string-set: part "Inicio", chapter "Información general";
+    }
+    a { color: var(--brand-700); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    p { margin: 0 0 3mm; }
+    strong { color: var(--ink-900); }
+    code {
+      font-family: inherit;
+      font-size: 0.92em;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 0.4mm 1.4mm;
+      overflow-wrap: anywhere;
+    }
+
+    .svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { width: 1.25em; height: 1.25em; display: inline-block; vertical-align: -0.22em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+    .icon-lg { width: 1.6em; height: 1.6em; }
+
+    /* ---------- Páginas y encabezados ---------- */
+    @page {
+      size: A4;
+      margin: 19mm 16mm 17mm;
+      @top-left {
+        content: "Gas El Volcán · Manual de usuario";
+        font-family: var(--font);
+        font-size: 7.2pt;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        vertical-align: bottom;
+        padding-bottom: 3mm;
+        border-bottom: 0.4pt solid var(--line);
+      }
+      @top-right {
+        content: string(part);
+        font-family: var(--font);
+        font-size: 7.2pt;
+        font-weight: 700;
+        color: var(--brand-700);
+        vertical-align: bottom;
+        padding-bottom: 3mm;
+        border-bottom: 0.4pt solid var(--line);
+      }
+      @bottom-left {
+        content: string(chapter);
+        font-family: var(--font);
+        font-size: 7pt;
+        color: var(--muted);
+        vertical-align: top;
+        padding-top: 3mm;
+        border-top: 0.4pt solid var(--line);
+      }
+      @bottom-right {
+        content: "Página " counter(page) " de " counter(pages);
+        font-family: var(--font);
+        font-size: 7.2pt;
+        color: var(--muted);
+        vertical-align: top;
+        padding-top: 3mm;
+        border-top: 0.4pt solid var(--line);
+      }
+    }
+    @page:first {
+      margin: 0;
+      @top-left { content: none; border: 0; }
+      @top-right { content: none; border: 0; }
+      @bottom-left { content: none; border: 0; }
+      @bottom-right { content: none; border: 0; }
+    }
+    @page back {
+      size: A4;
+      margin: 0;
+      @top-left { content: none; border: 0; }
+      @top-right { content: none; border: 0; }
+      @bottom-left { content: none; border: 0; }
+      @bottom-right { content: none; border: 0; }
+    }
+
+    /* ---------- Portada y contraportada ---------- */
+    .cover {
+      width: 210mm;
+      height: 297mm;
+      padding: 22mm 20mm 18mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      color: #fff;
+      background:
+        radial-gradient(circle at 88% 13%, rgba(14, 147, 180, 0.55), transparent 29%),
+        radial-gradient(circle at 8% 90%, rgba(14, 147, 180, 0.28), transparent 32%),
+        linear-gradient(145deg, #052a3b 0%, #073246 48%, #075e7a 100%);
+      break-after: page;
+    }
+    .cover::before,
+    .cover::after {
+      content: "";
+      position: absolute;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .cover::before { width: 150mm; height: 150mm; right: -54mm; top: -44mm; }
+    .cover::after { width: 105mm; height: 105mm; left: -42mm; bottom: 32mm; }
+    .cover > * { position: relative; z-index: 1; }
+    .cover-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10mm; }
+    .logo-card { background: #fff; border-radius: 13px; padding: 5mm 7mm; width: 53mm; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
+    .logo-card img { display: block; width: 100%; height: auto; }
+    .cover-kicker { font-size: 8pt; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255, 255, 255, 0.8); text-align: right; }
+    .cover-kicker strong { display: block; margin-top: 2mm; font-size: 10pt; letter-spacing: 0.08em; color: #fff; }
+    .cover-main { margin-top: 12mm; }
+    .cover-eyebrow { display: inline-flex; align-items: center; gap: 2.5mm; font-size: 8.5pt; letter-spacing: 0.18em; text-transform: uppercase; color: var(--brand-100); }
+    .cover-eyebrow::before { content: ""; width: 18mm; height: 0.7pt; background: rgba(255, 255, 255, 0.55); }
+    .cover-app { margin: 7mm 0 3mm; font-size: 17pt; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand-100); }
+    .cover h1 { margin: 0; font-size: 43pt; line-height: 0.98; letter-spacing: -0.03em; font-weight: 800; max-width: 155mm; color: #fff; }
+    .cover-subtitle { margin: 6mm 0 0; max-width: 132mm; font-size: 12pt; line-height: 1.4; color: rgba(255, 255, 255, 0.86); }
+    .cover-meta { display: flex; flex-wrap: wrap; gap: 3mm 8mm; margin-top: 14mm; align-items: center; }
+    .cover-meta .meta-pill { border: 1px solid rgba(255, 255, 255, 0.32); background: rgba(255, 255, 255, 0.08); border-radius: 999px; padding: 2mm 4mm; font-size: 8.5pt; color: #fff; }
+    .cover-admin-pill { border-color: rgba(255, 220, 150, 0.6) !important; background: rgba(138, 90, 0, 0.28) !important; }
+    .cover-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 10mm; padding-top: 8mm; border-top: 1px solid rgba(255, 255, 255, 0.22); }
+    .cover-bottom p { margin: 0; font-size: 8.5pt; color: rgba(255, 255, 255, 0.72); }
+    .cover-bottom strong { display: block; font-size: 9pt; color: #fff; margin-bottom: 1mm; }
+    .cover-mark { text-align: right; font-size: 8pt; color: rgba(255, 255, 255, 0.7); }
+    .cover-mark span { display: block; font-size: 12pt; font-weight: 800; color: #fff; letter-spacing: 0.06em; }
+
+    .back-cover {
+      page: back;
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0;
+      padding: 34mm 30mm;
+      border-radius: 0;
+      color: #fff;
+      background: linear-gradient(145deg, #052a3b, #075e7a);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      break-inside: avoid;
+    }
+    .back-cover .logo-card { margin-bottom: 12mm; }
+    .back-cover h2 { margin: 0 0 3mm; font-size: 25pt; line-height: 1.1; letter-spacing: -0.02em; color: #fff; }
+    .back-cover p { color: rgba(255, 255, 255, 0.82); max-width: 130mm; }
+    .back-contact { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin-top: 12mm; }
+    .back-contact div { border-top: 1px solid rgba(255, 255, 255, 0.25); padding-top: 3mm; }
+    .back-contact dt { font-size: 7.5pt; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.62); margin-bottom: 1mm; }
+    .back-contact dd { margin: 0; font-size: 10pt; color: #fff; }
+    .back-foot { margin-top: 16mm; padding-top: 4mm; border-top: 1px solid rgba(255, 255, 255, 0.22); display: flex; justify-content: space-between; gap: 6mm; font-size: 8pt; color: rgba(255, 255, 255, 0.7); }
+
+    /* ---------- Secciones iniciales ---------- */
+    .doc-section, .part-divider, .chapter, .finales { break-before: page; }
+    .doc-section { padding-top: 1mm; }
+    .section-label { display: inline-flex; align-items: center; gap: 2.5mm; margin-bottom: 3mm; font-size: 8pt; letter-spacing: 0.16em; text-transform: uppercase; color: var(--brand-700); font-weight: 700; }
+    .section-label::before { content: ""; width: 12mm; height: 0.8pt; background: var(--brand-500); }
+    h1, h2, h3 { color: var(--brand-900); }
+    h1 { margin: 0 0 4mm; font-size: 32pt; line-height: 1.05; letter-spacing: -0.025em; }
+    h2 { margin: 0 0 3mm; font-size: 24pt; line-height: 1.08; letter-spacing: -0.02em; }
+    h3 { margin: 7mm 0 2.5mm; font-size: 12.5pt; line-height: 1.25; }
+    .lead { max-width: 150mm; font-size: 11.5pt; color: var(--ink-700); line-height: 1.55; }
+    .body-copy { max-width: 165mm; }
+    .small { font-size: 8.8pt; color: var(--muted); }
+    .divider { height: 1px; background: var(--line); margin: 6mm 0; border: 0; }
+
+    .ficha-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin-top: 6mm; }
+    .ficha-card { padding: 4.5mm; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); break-inside: avoid; }
+    .ficha-card .label { display: block; margin-bottom: 1.5mm; font-size: 7.5pt; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand-700); }
+    .ficha-card .value { font-size: 10pt; line-height: 1.45; }
+    .ficha-card .value span { color: var(--muted); }
+
+    .legend-table td:first-child { width: 18mm; text-align: center; color: var(--brand-700); }
+    .legend-table td:nth-child(2) { width: 38mm; font-weight: 700; }
+    .legend-icon { display: inline-flex; width: 8mm; height: 8mm; align-items: center; justify-content: center; border-radius: 50%; background: var(--brand-50); border: 1px solid var(--brand-100); color: var(--brand-700); }
+
+    .flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+      gap: 2mm;
+      align-items: stretch;
+      margin: 7mm 0 5mm;
+    }
+    .flow-card { display: flex; flex-direction: column; gap: 1.5mm; padding: 4mm 3.5mm; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink-900); min-height: 45mm; break-inside: avoid; }
+    .flow-card:hover { text-decoration: none; border-color: var(--brand-500); background: var(--brand-50); }
+    .flow-num { display: inline-flex; width: 7mm; height: 7mm; align-items: center; justify-content: center; border-radius: 50%; background: var(--brand-700); color: #fff; font-size: 9pt; font-weight: 800; }
+    .flow-card strong { font-size: 10.5pt; color: var(--brand-900); }
+    .flow-card span:last-child { font-size: 8.4pt; line-height: 1.35; color: var(--muted); }
+    .flow-arrow { display: flex; align-items: center; justify-content: center; color: var(--brand-500); font-size: 13pt; }
+
+    .toc-part { margin-top: 6mm; }
+    .toc-part h3 { margin: 0 0 2.5mm; font-size: 10pt; letter-spacing: 0.12em; text-transform: uppercase; color: var(--brand-700); }
+    .toc-table td:first-child { width: 13mm; color: var(--brand-500); font-weight: 800; }
+    .toc-table td:nth-child(2) { width: 64mm; font-weight: 700; color: var(--brand-900); }
+    .toc-table td:nth-child(3) { color: var(--muted); }
+    .toc-table a { color: inherit; }
+    .toc-note { margin-top: 4mm; padding: 3mm 4mm; border-radius: var(--radius-sm); background: var(--surface-alt); border: 1px solid var(--line); font-size: 8.6pt; color: var(--muted); }
+
+    /* ---------- Partes y capítulos ---------- */
+    .part-divider {
+      min-height: 246mm;
+      padding: 30mm 22mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      color: #fff;
+      border-radius: var(--radius-lg);
+      background:
+        radial-gradient(circle at 85% 15%, rgba(14, 147, 180, 0.45), transparent 28%),
+        linear-gradient(145deg, #052a3b, #064c66 60%, #075e7a);
+      break-inside: avoid;
+      position: relative;
+      overflow: hidden;
+    }
+    .part-divider::after {
+      content: "";
+      position: absolute;
+      right: -35mm;
+      bottom: -38mm;
+      width: 120mm;
+      height: 120mm;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 50%;
+    }
+    .part-divider > * { position: relative; z-index: 1; }
+    .part-number { font-size: 10pt; font-weight: 800; letter-spacing: 0.24em; text-transform: uppercase; color: #bfeaf3; }
+    .part-divider h1 { margin: 4mm 0 5mm; color: #fff; font-size: 38pt; max-width: 145mm; }
+    .part-divider .part-lead { max-width: 125mm; margin: 0; font-size: 12pt; color: rgba(255, 255, 255, 0.82); }
+    .part-topics { display: flex; flex-wrap: wrap; gap: 2mm; margin-top: 10mm; max-width: 140mm; }
+    .part-topics span { padding: 1.6mm 3mm; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px; font-size: 8pt; color: rgba(255, 255, 255, 0.88); }
+
+    .chapter { padding-top: 1mm; }
+    .chapter-head { margin-bottom: 4mm; }
+    .chapter-kicker { display: block; margin-bottom: 2mm; font-size: 8pt; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand-500); }
+    .chapter-title { string-set: chapter content(text); }
+    .chapter-lead { max-width: 158mm; margin: 0; font-size: 10.8pt; color: var(--ink-700); }
+    .objective { display: flex; gap: 3mm; align-items: flex-start; padding: 3mm 4mm; margin: 3.5mm 0 4mm; border-left: 3px solid var(--brand-500); background: var(--brand-50); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; break-inside: avoid; }
+    .objective .icon { color: var(--brand-700); margin-top: 0.3mm; }
+    .objective p { margin: 0; font-size: 9.4pt; color: var(--ink-700); }
+    .objective strong { font-size: 9pt; letter-spacing: 0.06em; text-transform: uppercase; color: var(--brand-900); }
+
+    .steps { list-style: none; margin: 3mm 0 4mm; padding: 0; counter-reset: step; }
+    .steps li { display: grid; grid-template-columns: 8mm 1fr; gap: 3mm; padding: 2.2mm 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
+    .steps li:last-child { border-bottom: 0; }
+    .step-n { display: flex; align-items: center; justify-content: center; width: 7mm; height: 7mm; margin-top: 0.3mm; border-radius: 50%; background: var(--brand-700); color: #fff; font-size: 8.5pt; font-weight: 800; }
+    .steps li > div > strong:first-child { display: block; margin-bottom: 0.8mm; font-size: 9.8pt; }
+    .steps p { margin: 0; font-size: 9.2pt; color: var(--ink-700); line-height: 1.45; }
+
+    .callout { display: flex; gap: 3mm; align-items: flex-start; padding: 3.1mm 4mm; margin: 4mm 0; border-left: 3px solid; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; break-inside: avoid; }
+    .callout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin: 3mm 0; break-inside: avoid; }
+    .callout-grid .callout { margin: 0; padding: 2.5mm 3.5mm; }
+    .callout-grid .callout p { font-size: 8.8pt; line-height: 1.4; }
+    .callout .icon { margin-top: 0.2mm; }
+    .callout > div > strong:first-child { display: block; margin-bottom: 0.8mm; font-size: 8.4pt; letter-spacing: 0.08em; text-transform: uppercase; }
+    .callout p { margin: 0; font-size: 9.2pt; line-height: 1.45; }
+    .callout.tip { background: var(--brand-50); border-color: var(--brand-500); color: var(--brand-900); }
+    .callout.tip strong, .callout.tip .icon { color: var(--brand-700); }
+    .callout.warn { background: var(--warning-bg); border-color: var(--warning); color: #5c3d00; }
+    .callout.warn strong, .callout.warn .icon { color: var(--warning); }
+    .callout.info { background: var(--surface-alt); border-color: var(--muted); color: var(--ink-900); }
+    .callout.info strong, .callout.info .icon { color: var(--ink-700); }
+    .callout.check { background: var(--success-bg); border-color: var(--success); color: #0e4f30; }
+    .callout.check strong, .callout.check .icon { color: var(--success); }
+    .callout.admin-note { background: var(--brand-950); border-color: var(--brand-500); color: #fff; }
+    .callout.admin-note strong, .callout.admin-note .icon { color: #bfeaf3; }
+    .callout.admin-note p { color: rgba(255, 255, 255, 0.86); }
+
+    /* ---------- Capturas ---------- */
+    .shot { margin: 3mm 0 4mm; break-inside: avoid; }
+    .shot-placeholder { padding: 5mm 8mm; min-height: 40mm; display: flex; flex-direction: column; justify-content: center; gap: 2.2mm; border: 1.5px dashed var(--brand-500); border-radius: var(--radius); background: linear-gradient(135deg, #f6fbfc, #eef7fa); text-align: center; }
+    .shot.compact .shot-placeholder { min-height: 30mm; padding: 3.5mm 8mm; }
+    #cliente-detalle .steps li { padding: 1.8mm 0; }
+    .shot-top { display: flex; justify-content: center; align-items: center; gap: 2.5mm; font-size: 7.5pt; letter-spacing: 0.12em; text-transform: uppercase; color: var(--brand-700); font-weight: 800; }
+    .shot-top .icon { width: 1.4em; height: 1.4em; }
+    .shot-state { padding: 0.7mm 2mm; border-radius: 999px; background: var(--warning-bg); border: 1px solid #e7ca8d; color: var(--warning); font-size: 6.8pt; letter-spacing: 0.06em; }
+    .shot-title { font-size: 12.5pt; color: var(--brand-900); }
+    .shot-path { display: inline-block; align-self: center; padding: 1.4mm 3mm; border-radius: 5px; background: #fff; border: 1px solid var(--line); font-size: 8.2pt; color: var(--ink-700); overflow-wrap: anywhere; }
+    .shot-hint { font-size: 8pt; color: var(--muted); }
+    .shot figcaption { margin-top: 2mm; font-size: 8.3pt; font-style: italic; color: var(--muted); text-align: center; }
+    .shot img { display: block; width: 100%; height: auto; max-height: 105mm; object-fit: contain; object-position: center top; margin-inline: auto; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 6px 20px rgba(5, 42, 59, 0.12); background: #fff; }
+    .shot.tight img { max-height: 88mm; }
+    .shot.tighter img { max-height: 80mm; }
+    .shot:has(img) .shot-placeholder { display: none; }
+
+    /* ---------- Tablas ---------- */
+    table { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm; font-size: 9pt; line-height: 1.4; }
+    thead { display: table-header-group; }
+    th, td { padding: 2.2mm 2.4mm; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    th { background: var(--brand-50); color: var(--brand-900); font-size: 7.4pt; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; border-bottom: 1px solid var(--line-strong); }
+    tbody tr:nth-child(even) td { background: #fbfdfe; }
+    tr { break-inside: avoid; }
+    .compact { break-inside: avoid; }
+    .table-note { margin-top: -3mm; margin-bottom: 5mm; font-size: 8.2pt; color: var(--muted); }
+    .status { display: inline-flex; align-items: center; gap: 1.4mm; white-space: nowrap; font-size: 8.2pt; font-weight: 700; }
+    .status::before { content: ""; width: 2mm; height: 2mm; border-radius: 50%; background: var(--muted); }
+    .status.pending::before { background: #b7791f; }
+    .status.preparing::before { background: var(--brand-500); }
+    .status.sent::before { background: #5b5fc7; }
+    .status.delivered::before { background: var(--success); }
+    .status.cancelled::before { background: var(--danger); }
+    .pending-label { display: inline-block; padding: 0.3mm 1.6mm; border-radius: 999px; background: var(--warning-bg); border: 1px solid #e7ca8d; color: var(--warning); font-size: 7.6pt; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; }
+    .role-badge { display: inline-block; padding: 0.5mm 2mm; border-radius: 999px; background: var(--brand-100); color: var(--brand-800); font-size: 8pt; font-weight: 700; white-space: nowrap; }
+    .role-badge.vendor { background: #eef0ff; color: #343a8f; }
+    .role-badge.client { background: var(--surface-muted); color: var(--ink-700); }
+
+    /* ---------- Checklist, glosario, cierre ---------- */
+    .checklist { list-style: none; margin: 4mm 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2.4mm 6mm; }
+    .checklist li { display: flex; gap: 2.5mm; align-items: flex-start; padding: 2mm 0; border-bottom: 1px solid var(--line); font-size: 9.3pt; break-inside: avoid; }
+    .check-box { display: inline-block; flex: 0 0 auto; width: 4mm; height: 4mm; margin-top: 0.4mm; border: 1.2pt solid var(--brand-700); border-radius: 1.5px; background: #fff; }
+    .check-box::after { content: ""; }
+    .finales h1 { string-set: part "Cierre"; }
+    .finales .chapter { break-before: auto; }
+    .final-block { break-inside: auto; }
+    .final-block + .final-block { break-before: page; }
+    .glossary { margin: 3mm 0; }
+    .glossary div { display: grid; grid-template-columns: 32mm 1fr; gap: 4mm; padding: 2.4mm 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
+    .glossary dt { font-weight: 800; color: var(--brand-900); }
+    .glossary dd { margin: 0; color: var(--ink-700); }
+
+    /* ---------- Anexo interno (solo pantalla) ---------- */
+    .no-export { margin-top: 10mm; padding: 0; border: 2px solid var(--danger); border-radius: var(--radius); background: #fff; overflow: hidden; }
+    .annex-banner { padding: 5mm 6mm; background: var(--danger); color: #fff; font-size: 12pt; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+    .annex-inner { padding: 8mm; }
+    .annex-inner h2 { color: var(--danger); }
+    .annex-inner h3 { margin-top: 8mm; }
+    .annex-inner .small { color: var(--muted); }
+    .annex-table td:nth-child(2) { font-size: 8pt; overflow-wrap: anywhere; }
+    .annex-check { display: grid; grid-template-columns: 1fr; gap: 1.5mm; margin: 3mm 0; padding: 0; list-style: none; }
+    .annex-check li { display: flex; gap: 2.5mm; align-items: flex-start; font-size: 9pt; break-inside: avoid; }
+
+    /* ---------- Impresión ---------- */
+    @media print {
+      body { background: #fff; font-size: 10.5pt; }
+      a { color: inherit; }
+      .no-export { display: none !important; }
+      .screen-only { display: none !important; }
+      .part-divider, .chapter, .doc-section, .finales { break-before: page; }
+      .cover { break-after: page; }
+      .callout, .callout-grid, .objective, .shot, .ficha-card, .flow-card, .steps li, .glossary div, .checklist li, .compact, .keep { break-inside: avoid; }
+      h1, h2, h3 { break-after: avoid; }
+      p, li { orphans: 3; widows: 3; }
+    }
+
+    @media screen {
+      body { padding: 18px; }
+      .cover, .doc-section, .part-divider, .chapter, .finales, .annex, .back-cover { max-width: 210mm; margin-left: auto; margin-right: auto; box-shadow: 0 12px 32px rgba(5, 42, 59, 0.16); }
+      .cover { height: auto; min-height: 900px; }
+      .doc-section, .chapter, .finales, .annex { padding: 16mm; background: #fff; }
+      .part-divider { min-height: 700px; }
+      .back-cover { margin-top: 24px; margin-bottom: 24px; }
+      .no-export { max-width: 210mm; margin-left: auto; margin-right: auto; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-tip" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3Z"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 7h4l1.5-2h5L16 7h4a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.3 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L21.6 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A3.5 3.5 0 0 1 7.5 2H20v17H7.5A3.5 3.5 0 0 0 4 22V5.5Z"/><path d="M4 18.5A3.5 3.5 0 0 1 7.5 15H20"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.8 3.2 8 7.5 9.5 4.3-1.5 7.5-4.7 7.5-9.5V6L12 3Z"/><path d="m8.5 12 2.3 2.3 4.7-4.7"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.5 3h3l1.5 4-2 1.5a16 16 0 0 0 6.5 6.5l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 4.5 5.2 2 2 0 0 1 6.5 3Z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  </svg>
+
+  <!-- ================= PORTADA ================= -->
+  <section class="cover" id="portada">
+    <div class="cover-top">
+      <div class="logo-card">
+        <img src="../../public/assets/images/logo.png" alt="Logotipo de Gas El Volcán">
+      </div>
+      <div class="cover-kicker">
+        Documento de usuario
+        <strong>Versión 1.0 · Diciembre 2026</strong>
+      </div>
+    </div>
+
+    <div class="cover-main">
+      <div class="cover-eyebrow">
+        <span data-bloque="admin">Tienda online y administración</span>
+        <span data-bloque="cliente">Tienda online</span>
+      </div>
+      <div class="cover-app">Gas El Volcán</div>
+      <h1>Manual de usuario</h1>
+      <p class="cover-subtitle">
+        <span data-bloque="admin">Aprende a comprar, revisar tus pedidos y administrar la tienda con instrucciones visuales, paso a paso.</span>
+        <span data-bloque="cliente">Aprende a comprar, revisar tus pedidos y gestionar tu cuenta con instrucciones visuales, paso a paso.</span>
+      </p>
+      <div class="cover-meta">
+        <span class="meta-pill">Cliente</span>
+        <span class="meta-pill cover-admin-pill" data-bloque="admin">+ Administración</span>
+        <span class="meta-pill">A4 · PDF accesible</span>
+      </div>
+    </div>
+
+    <div class="cover-bottom">
+      <div>
+        <strong>Gas El Volcán</strong>
+        <p>Chillán, Región de Ñuble · Chile</p>
+      </div>
+      <div class="cover-mark">
+        <span>GAS</span>
+        Manual de usuario
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FICHA ================= -->
+  <section class="doc-section" id="ficha">
+    <span class="section-label">Información general</span>
+    <h1>Ficha del documento</h1>
+    <p class="lead">Este manual acompaña la tienda online de Gas El Volcán. Describe las funciones disponibles en la versión desplegada y distingue lo que aún está en preparación.</p>
+
+    <div class="ficha-grid">
+      <div class="ficha-card">
+        <span class="label">Producto</span>
+        <div class="value">Tienda online Gas El Volcán</div>
+      </div>
+      <div class="ficha-card">
+        <span class="label">Versión del manual</span>
+        <div class="value">1.0</div>
+      </div>
+      <div class="ficha-card">
+        <span class="label">Fecha</span>
+        <div class="value">Diciembre 2026</div>
+      </div>
+      <div class="ficha-card">
+        <span class="label">Autor / responsable</span>
+        <div class="value">Equipo Gas El Volcán <span class="pending-label">[POR CONFIRMAR]</span></div>
+      </div>
+      <div class="ficha-card">
+        <span class="label">Destinatarios</span>
+        <div class="value">Clientes de la tienda<span data-bloque="admin"> y equipo de administración</span></div>
+      </div>
+      <div class="ficha-card">
+        <span class="label">Alcance</span>
+        <div class="value">Compra online, cuenta, pedidos y contacto<span data-bloque="admin">; administración del catálogo, usuarios y mensajes</span>.</div>
+      </div>
+      <div class="ficha-card">
+        <span class="label">Acceso</span>
+        <div class="value">https://vicentevergara1.github.io/CASO-GAS/</div>
+      </div>
+      <div class="ficha-card">
+        <span class="label">Estado</span>
+        <div class="value">Versión visual para revisión · capturas incluidas</div>
+      </div>
+    </div>
+
+    <h3>Historial de cambios</h3>
+    <table class="compact">
+      <thead>
+        <tr><th>Versión</th><th>Fecha</th><th>Cambio</th><th>Responsable</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1.0</td><td>Diciembre 2026</td><td>Primera maqueta completa: Parte I Cliente<span data-bloque="admin"> y Parte II Administración</span>.</td><td>Equipo Gas El Volcán</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout info">
+      <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+      <div>
+        <strong>Cómo leer este manual</strong>
+        <p>Las secciones marcadas con <span class="pending-label">[POR CONFIRMAR]</span> describen funciones solicitadas que no están disponibles en la interfaz actual o cuyo dato falta. No reemplaces esos avisos por instrucciones inventadas.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LEYENDA ================= -->
+  <section class="doc-section" id="leyenda">
+    <span class="section-label">Guía rápida</span>
+    <h1>Leyenda de iconos</h1>
+    <p class="lead">Los mismos avisos se repiten en todo el manual para que puedas reconocerlos de un vistazo.</p>
+
+    <table class="compact legend-table">
+      <thead>
+        <tr><th>Icono</th><th>Aviso</th><th>Qué significa</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="legend-icon"><svg class="icon" aria-hidden="true"><use href="#i-tip"></use></svg></span></td><td>Consejo</td><td>Una forma más simple o segura de completar la tarea.</td></tr>
+        <tr><td><span class="legend-icon"><svg class="icon" aria-hidden="true"><use href="#i-warning"></use></svg></span></td><td>Atención</td><td>Un dato que debes revisar antes de continuar; puede afectar tu compra o tus datos.</td></tr>
+        <tr><td><span class="legend-icon"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg></span></td><td>Información</td><td>Contexto sobre cómo funciona la tienda o una limitación de esta versión.</td></tr>
+        <tr><td><span class="legend-icon"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span></td><td>Verificación</td><td>El resultado esperado después de completar un paso.</td></tr>
+        <tr><td><span class="legend-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg></span></td><td>Solo administración</td><td>La función requiere un rol ADMIN o VENDEDOR, según se indique.</td></tr>
+        <tr><td><span class="legend-icon"><svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg></span></td><td>Captura</td><td>Imagen real de la interfaz. La ruta indica el archivo usado en <code>docs/manual-capturas/</code>.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout tip">
+      <svg class="icon" aria-hidden="true"><use href="#i-tip"></use></svg>
+      <div><strong>Consejo de lectura</strong><p>Si estás viendo el PDF, usa el índice o los marcadores laterales para saltar a una sección. Los enlaces del índice son clicables.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= 4 PASOS ================= -->
+  <section class="doc-section" id="compra-4-pasos">
+    <span class="section-label">Resumen visual</span>
+    <h1>Tu compra en 4 pasos</h1>
+    <p class="lead">Este es el recorrido completo. Cada tarjeta enlaza a la sección donde se explica el paso con detalle.</p>
+
+    <div class="flow">
+      <a class="flow-card" href="#cliente-catalogo">
+        <span class="flow-num">1</span>
+        <strong>Elegir</strong>
+        <span>Busca un producto, revisa su precio y agrégalo al carrito.</span>
+      </a>
+      <div class="flow-arrow" aria-hidden="true">→</div>
+      <a class="flow-card" href="#cliente-carrito">
+        <span class="flow-num">2</span>
+        <strong>Carrito</strong>
+        <span>Ajusta cantidades y confirma que el total sea correcto.</span>
+      </a>
+      <div class="flow-arrow" aria-hidden="true">→</div>
+      <a class="flow-card" href="#cliente-checkout">
+        <span class="flow-num">3</span>
+        <strong>Datos y pago</strong>
+        <span>Completa la entrega y elige cómo coordinar el pago.</span>
+      </a>
+      <div class="flow-arrow" aria-hidden="true">→</div>
+      <a class="flow-card" href="#cliente-checkout">
+        <span class="flow-num">4</span>
+        <strong>Confirmación</strong>
+        <span>Recibe el número de pedido y revisa su estado.</span>
+      </a>
+    </div>
+
+    <div class="callout info">
+      <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+      <div><strong>Antes de empezar</strong><p>Necesitas un correo de un dominio permitido y, para pagar, una cuenta iniciada. El carrito se guarda en este navegador; no se comparte entre dispositivos.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= ÍNDICE ================= -->
+  <section class="doc-section" id="indice">
+    <span class="section-label">Navegación</span>
+    <h1>Contenido</h1>
+    <p class="lead">
+      <span data-bloque="admin">El manual se organiza en dos partes independientes y un cierre común de ayuda.</span>
+      <span data-bloque="cliente">El manual se organiza en una parte de cliente y un cierre común de ayuda.</span>
+    </p>
+
+    <div class="toc-part">
+      <h3>Parte I · Manual del Cliente</h3>
+      <table class="toc-table">
+        <tbody>
+          <tr><td>01</td><td><a href="#cliente-tienda">Conoce la tienda</a></td><td>Portada, menú, servicios y pie de página.</td></tr>
+          <tr><td>02</td><td><a href="#cliente-catalogo">Catálogo y buscador</a></td><td>Filtros por categoría, búsqueda y tarjetas de producto.</td></tr>
+          <tr><td>03</td><td><a href="#cliente-detalle">Detalle de producto</a></td><td>Precio, descripción, stock y botón de compra.</td></tr>
+          <tr><td>04</td><td><a href="#cliente-carrito">Carrito</a></td><td>Cantidades, subtotales y acceso al pago.</td></tr>
+          <tr><td>05</td><td><a href="#cliente-cuenta">Cuenta</a></td><td>Registro, inicio de sesión y límites de esta versión.</td></tr>
+          <tr><td>06</td><td><a href="#cliente-checkout">Finaliza tu compra</a></td><td>Datos de entrega, pago y confirmación.</td></tr>
+          <tr><td>07</td><td><a href="#cliente-pedidos">Mis pedidos</a></td><td>Historial, detalle y estados del pedido.</td></tr>
+          <tr><td>08</td><td><a href="#cliente-contacto">Contacto</a></td><td>Formulario, canales directos y horarios.</td></tr>
+          <tr><td>09</td><td><a href="#cliente-checklist">Checklist final</a></td><td>Verificación imprimible antes de comprar.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="toc-part" data-bloque="admin">
+      <h3>Parte II · Manual de Administración</h3>
+      <table class="toc-table">
+        <tbody>
+          <tr><td>01</td><td><a href="#admin-acceso">Acceso y roles</a></td><td>Ingreso, permisos y rutas permitidas.</td></tr>
+          <tr><td>02</td><td><a href="#admin-catalogo">Gestión de catálogo</a></td><td>Crear, editar, buscar y eliminar productos.</td></tr>
+          <tr><td>03</td><td><a href="#admin-usuarios">Usuarios y mensajes</a></td><td>Listados de solo lectura y bandeja de contacto.</td></tr>
+          <tr><td>04</td><td><a href="#admin-pedidos">Gestión de pedidos</a></td><td>Estado actual del módulo y funciones previstas.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="toc-part">
+      <h3>Cierre · Ayuda</h3>
+      <table class="toc-table">
+        <tbody>
+          <tr><td>—</td><td><a href="#problemas">Solución de problemas</a></td><td>Qué revisar cuando algo no funciona.</td></tr>
+          <tr><td>—</td><td><a href="#glosario">Glosario</a></td><td>Términos usados en la tienda y en este manual.</td></tr>
+          <tr><td>—</td><td><a href="#contraportada">Contraportada</a></td><td>Canales de soporte y datos de contacto.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="toc-note">Los enlaces internos funcionan en el PDF. La numeración de páginas aparece en el pie de cada página; los marcadores del PDF permiten saltar entre capítulos.</div>
+  </section>
+
+  <!-- ================= PARTE I ================= -->
+  <section class="part-divider" id="parte-i">
+    <div class="part-number">Parte I</div>
+    <h1 class="part-title">Manual del Cliente</h1>
+    <p class="part-lead">Todo lo necesario para encontrar productos, comprar y revisar tus pedidos en la tienda online.</p>
+    <div class="part-topics">
+      <span>Tienda</span><span>Catálogo</span><span>Carrito</span><span>Cuenta</span><span>Checkout</span><span>Pedidos</span><span>Contacto</span>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section class="chapter" id="cliente-tienda">
+    <header class="chapter-head">
+      <span class="chapter-kicker">Parte I · Cliente / 01</span>
+      <h2 class="chapter-title">Conoce la tienda</h2>
+      <p class="chapter-lead">La página principal reúne la portada, los productos destacados, los servicios y los accesos de ayuda.</p>
+    </header>
+
+    <div class="objective">
+      <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+      <p><strong>Objetivo</strong><br>Reconocer las zonas de la tienda y llegar al catálogo o a tu cuenta sin perderte.</p>
+    </div>
+
+    <figure class="shot compact tighter" id="captura-01">
+      <img class="shot-image" src="../manual-capturas/01-tienda.png" alt="Página principal de Gas El Volcán">
+      <figcaption>Figura 01 · Portada y zonas principales de la tienda.</figcaption>
+    </figure>
+
+    <h3>Paso a paso</h3>
+    <ol class="steps">
+      <li><span class="step-n">1</span><div><strong>Abre la tienda</strong><p>Ingresa a <code>https://vicentevergara1.github.io/CASO-GAS/</code> desde un navegador actualizado.</p></div></li>
+      <li><span class="step-n">2</span><div><strong>Recorre la portada</strong><p>Desplázate para ver el catálogo destacado, los servicios y el pie de página.</p></div></li>
+      <li><span class="step-n">3</span><div><strong>Usa el menú superior</strong><p>Elige <strong>Productos</strong> para el catálogo o <strong>Mi cuenta</strong> para iniciar sesión. Para volver al inicio, pulsa el logo de Gas El Volcán.</p></div></li>
+    </ol>
+
+    <h3>Zonas de la página</h3>
+    <table class="compact">
+      <thead><tr><th>Zona</th><th>Qué encuentras</th></tr></thead>
+      <tbody>
+        <tr><td>Barra superior</td><td>Logo, menú de navegación, buscador, cuenta y carrito.</td></tr>
+        <tr><td>Portada</td><td>Mensaje principal y botones <strong>Ver productos</strong> y <strong>Buscar un producto</strong>.</td></tr>
+        <tr><td>Catálogo</td><td>Productos destacados y acceso al catálogo completo.</td></tr>
+        <tr><td>Servicios</td><td>Venta de cilindros de 5, 11, 15 y 45 kg, accesorios y atención al cliente.</td></tr>
+        <tr><td>Pie de página</td><td>Teléfono, correo, dirección, horario y enlaces de ayuda.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout tip">
+      <svg class="icon" aria-hidden="true"><use href="#i-tip"></use></svg>
+      <div><strong>Consejo</strong><p>Si el carrito está cerrado, usa el botón flotante con el icono de carrito para abrirlo desde cualquier página. El enlace <strong>Volver arriba</strong> del pie te devuelve al inicio de la página.</p></div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section class="chapter" id="cliente-catalogo">
+    <header class="chapter-head">
+      <span class="chapter-kicker">Parte I · Cliente / 02</span>
+      <h2 class="chapter-title">Catálogo y buscador</h2>
+      <p class="chapter-lead">Filtra por categoría o busca por texto para encontrar el producto que necesitas.</p>
+    </header>
+
+    <div class="objective">
+      <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+      <p><strong>Objetivo</strong><br>Encontrar un producto por nombre, categoría o descripción y agregarlo al carrito.</p>
+    </div>
+
+    <figure class="shot" id="captura-02">
+      <img class="shot-image" src="../manual-capturas/02-catalogo.png" alt="Catálogo de productos con filtros por categoría y buscador">
+      <figcaption>Figura 02 · Catálogo, filtros por categoría y buscador.</figcaption>
+    </figure>
+
+    <h3>Catálogo completo o buscador</h3>
+    <table class="compact">
+      <thead><tr><th>Herramienta</th><th>Cuándo usarla</th><th>Qué hace</th></tr></thead>
+      <tbody>
+        <tr><td>Catálogo <code>/productos</code></td><td>Cuando quieres explorar todo.</td><td>Muestra las tarjetas y los filtros por categoría.</td></tr>
+        <tr><td>Buscador</td><td>Cuando ya sabes qué buscas.</td><td>Abre una ventana con resultados y permite ajustar la cantidad antes de agregar.</td></tr>
+        <tr><td>Categorías</td><td>Cuando quieres acotar.</td><td>Filtra por Cilindros, Mangueras, Reguladores o Accesorios.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Buscar desde el catálogo</h3>
+    <ol class="steps">
+      <li><span class="step-n">1</span><div><strong>Abre Productos</strong><p>En la barra superior elige <strong>Productos</strong> o pulsa <strong>Ver productos</strong> en la portada.</p></div></li>
+      <li><span class="step-n">2</span><div><strong>Filtra por categoría</strong><p>Pulsa un chip como <strong>Cilindros</strong> o <strong>Accesorios</strong>. Para ver todo, elige <strong>Todos</strong>.</p></div></li>
+      <li><span class="step-n">3</span><div><strong>Escribe en el buscador</strong><p>Usa el campo <strong>Buscar en el catálogo</strong>. La búsqueda no distingue mayúsculas ni tildes.</p></div></li>
+      <li><span class="step-n">4</span><div><strong>Revisa el resultado</strong><p>La tarjeta muestra categoría, nombre, descripción, precio en CLP y el botón <strong>Agregar</strong>.</p></div></li>
+      <li><span class="step-n">5</span><div><strong>Abre el detalle si necesitas más información</strong><p>Pulsa el nombre o la imagen del producto para ver stock y descripción completa.</p></div></li>
+    </ol>
+
+    <h3>Buscar desde la lupa</h3>
+    <ol class="steps">
+      <li><span class="step-n">1</span><div><strong>Abre el buscador</strong><p>Pulsa el icono de lupa en la barra superior.</p></div></li>
+      <li><span class="step-n">2</span><div><strong>Escribe o elige una categoría</strong><p>Puedes combinar el texto con los chips de categoría.</p></div></li>
+      <li><span class="step-n">3</span><div><strong>Ajusta la cantidad</strong><p>Usa <strong>−</strong> y <strong>+</strong>. La cantidad mínima es 1.</p></div></li>
+      <li><span class="step-n">4</span><div><strong>Agrega el producto</strong><p>Pulsa <strong>Agregar</strong>. Se cierra el buscador y se abre el carrito con el producto.</p></div></li>
+    </ol>
+
+    <div class="callout tip">
+      <svg class="icon" aria-hidden="true"><use href="#i-tip"></use></svg>
+      <div><strong>Consejo</strong><p>Si no aparece nada, borra el texto o pulsa <strong>Limpiar filtros</strong>. La búsqueda también revisa la categoría y la descripción, no solo el nombre.</p></div>
+    </div>
+    <div class="callout info">
+      <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+      <div><strong>Ordenamiento</strong><p>Esta versión no incluye un selector para ordenar por precio, nombre o novedad. <span class="pending-label">[POR CONFIRMAR]</span> si se incorporará más adelante.</p></div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="chapter" id="cliente-detalle">
+    <header class="chapter-head">
+      <span class="chapter-kicker">Parte I · Cliente / 03</span>
+      <h2 class="chapter-title">Detalle de producto</h2>
+      <p class="chapter-lead">Antes de comprar, revisa la descripción, el precio y la disponibilidad.</p>
+    </header>
+
+    <div class="objective">
+      <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+      <p><strong>Objetivo</strong><br>Confirmar que el producto y el stock son los correctos antes de agregarlo al carrito.</p>
+    </div>
+
+    <figure class="shot compact tight" id="captura-03">
+      <img class="shot-image" src="../manual-capturas/03-detalle-producto.png" alt="Detalle de producto con precio y stock">
+      <figcaption>Figura 03 · Detalle de producto y disponibilidad.</figcaption>
+    </figure>
+
+    <h3>Paso a paso</h3>
+    <ol class="steps">
+      <li><span class="step-n">1</span><div><strong>Entra al producto</strong><p>Desde el catálogo, pulsa su nombre o su imagen.</p></div></li>
+      <li><span class="step-n">2</span><div><strong>Lee la descripción y el stock</strong><p>Comprueba que sea el cilindro, manguera, regulador o accesorio que necesitas.</p></div></li>
+      <li><span class="step-n">3</span><div><strong>Agrega al carrito</strong><p>Pulsa <strong>Agregar al carrito</strong>. El carrito se abre para que revises la cantidad.</p></div></li>
+    </ol>
+
+    <h3>Qué revisar en el detalle</h3>
+    <table class="compact">
+      <thead><tr><th>Elemento</th><th>Qué indica</th></tr></thead>
+      <tbody>
+        <tr><td>Imagen y categoría</td><td>Producto y familia a la que pertenece.</td></tr>
+        <tr><td>Nombre y descripción</td><td>Características y uso previsto. Si falta la descripción, se muestra un texto de respaldo.</td></tr>
+        <tr><td>Precio</td><td>Valor en pesos chilenos (CLP). El despacho se coordina aparte.</td></tr>
+        <tr><td>Stock</td><td>Unidades disponibles. Puede mostrar <strong>Stock crítico</strong> cuando queda poca cantidad.</td></tr>
+        <tr><td>Botón de compra</td><td><strong>Agregar al carrito</strong>; si no hay unidades, aparece <strong>Sin stock</strong> y el botón está deshabilitado.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout-grid">
+      <div class="callout warn">
+        <svg class="icon" aria-hidden="true"><use href="#i-warning"></use></svg>
+        <div><strong>Atención al stock</strong><p>Si el botón dice <strong>Sin stock</strong>, no podrás agregar el producto. El stock se descuenta cuando el pedido queda registrado; si otra persona compra antes, la disponibilidad puede cambiar.</p></div>
+      </div>
+      <div class="callout tip">
+        <svg class="icon" aria-hidden="true"><use href="#i-tip"></use></svg>
+        <div><strong>Consejo</strong><p>El precio del carrito es informativo y no incluye el despacho. El equipo coordina ese valor al confirmar la compra.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="chapter" id="cliente-carrito">
+    <header class="chapter-head">
+      <span class="chapter-kicker">Parte I · Cliente / 04</span>
+      <h2 class="chapter-title">Carrito</h2>
+      <p class="chapter-lead">Revisa cantidades, elimina lo que no necesitas y continúa al pago.</p>
+    </header>
+
+    <div class="objective">
+      <svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg>
+      <p><strong>Objetivo</strong><br>Dejar el carrito con los productos y cantidades correctas antes de finalizar la compra.</p>
+    </div>
+
+    <figure class="shot compact tighter" id="captura-04">
+      <img class="shot-image" src="../manual-capturas/04-carrito.png" alt="Carrito de compras con productos y total">
+      <figcaption>Figura 04 · Carrito y resumen de la compra.</figcaption>
+    </figure>
+
+    <h3>Acciones del carrito</h3>
+    <table class="compact">
+      <thead><tr><th>Acción</th><th>Cómo se hace</th><th>Resultado</th></tr></thead>
+      <tbody>
+        <tr><td>Abrir</td><td>Pulsa el carrito de la barra o el botón flotante.</td><td>Se muestra el panel <strong>Tu carrito</strong>.</td></tr>
+        <tr><td>Aumentar</td><td>Pulsa <strong>+</strong> en el producto.</td><td>Sube la cantidad y el subtotal. El máximo es 50 unidades por producto.</td></tr>
+        <tr><td>Disminuir</td><td>Pulsa <strong>−</strong>.</td><td>Baja la cantidad. Si estás en 1, el producto sale del carrito.</td></tr>
+        <tr><td>Eliminar</td><td>Pulsa <strong>Eliminar</strong>.</td><td>Quita el producto completo.</td></tr>
+        <tr><td>Seguir comprando</td><td>Pulsa <strong>Seguir comprando</strong>.</td><td>Cierra el carrito y vuelve a la tienda.</td></tr>
+        <tr><td>Ir a pagar</td><td>Pulsa <strong>Ir a pagar</strong>.</td><td>Continúa al checkout; si no iniciaste sesión, se te pedirá hacerlo.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Paso a paso</h3>
+    <ol class="steps">
+      <li><span class="step-n">1</span><div><strong>Agrega productos</strong><p>Desde el catálogo, el buscador o el detalle. El carrito se abre al agregar.</p></div></li>
+      <li><span class="step-n">2</span><div><strong>Ajusta las cantidades</strong><p>Usa <strong>+</strong> y <strong>−</strong>. Verifica el subtotal de cada línea.</p></div></li>
+      <li><span class="step-n">3</span><div><strong>Revisa el total</strong><p>El total suma solo los productos. El despacho se coordina al finalizar la compra.</p></div></li>
+      <li><span class="step-n">4</span><div><strong>Continúa al pago</strong><p>Pulsa <strong>Ir a pagar</strong> y completa tus datos.</p></div></li>
+    </ol>
+
+    <div class="callout-grid">
+      <div class="callout tip">
+        <svg class="icon" aria-hidden="true"><use href="#i-tip"></use></svg>
+        <div><strong>Tu carrito se guarda</strong><p>El carrito queda guardado en este navegador. Si cierras la pestaña y vuelves, los productos siguen ahí; no se comparte con otros dispositivos.</p></div>
+      </div>
+      <div class="callout warn">
+        <svg class="icon" aria-hidden="true"><use href="#i-warning"></use></svg>
+        <div><strong>El total no incluye despacho</strong><p>El valor final del despacho se coordina con el equipo. No agregues un costo de envío que no aparezca en el resumen.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="chapter" id="cliente-cuenta">
+    <header class="chapter-head">
+      <span class="chapter-kicker">Parte I · Cliente / 05</span>
+      <h2 class="chapter-title">Cuenta</h2>
+      <p class="chapter-lead">Crea una cuenta o inicia sesión para completar la compra y revisar tus pedidos.</p>
+    </header>
+
+    <div class="objective">
+      <svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>
+      <p><strong>Objetivo</strong><br>Acceder con tu cuenta para que el checkout y el historial de pedidos queden asociados a ti.</p>
+    </div>
+
+    <figure class="shot" id="captura-05">
+      <img class="shot-image" src="../manual-capturas/05-cuenta.png" alt="Pantalla de inicio de sesión y registro">
+      <figcaption>Figura 05 · Inicio de sesión y creación de cuenta.</figcaption>
+    </figure>
+
+    <h3>Iniciar sesión o registrarse</h3>
+    <table class="compact">
+      <thead><tr><th>Pestaña</th><th>Para quién</th><th>Qué debes completar</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Iniciar sesión</strong></td><td>Ya tienes cuenta.</td><td>Correo y contraseña.</td></tr>
+        <tr><td><strong>Crear cuenta</strong></td><td>Es tu primera compra.</td><td>Nombre, correo, teléfono opcional, contraseña, confirmación y aceptación de términos.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Datos del registro</h3>
+    <table class="compact">
+      <thead><tr><th>Campo</th><th>Regla</th></tr></thead>
+      <tbody>
+        <tr><td>Nombre</td><td>Entre 3 y 100 caracteres.</td></tr>
+        <tr><td>Correo</td><td>Debe pertenecer a <code>duoc.cl</code>, <code>profesor.duoc.cl</code> o <code>gmail.com</code>. Máximo 100 caracteres.</td></tr>
+        <tr><td>Teléfono</td><td>Opcional. Acepta números, espacios, paréntesis, guiones y el signo <code>+</code>; máximo 20 caracteres.</td></tr>
+        <tr><td>Contraseña</td><td>Entre 4 y 10 caracteres.</td></tr>
+        <tr><td>Confirmar contraseña</td><td>Debe coincidir con la contraseña.</td></tr>
+        <tr><td>Términos</td><td>Debes marcar la casilla para crear la cuenta.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Paso a paso</h3>
+    <ol class="steps">
+      <li><span class="step-n">1</span><div><strong>Abre Mi cuenta</strong><p>Pulsa <strong>Mi cuenta</strong> en la barra superior. También puedes elegir <strong>Ir a pagar</strong> y se te pedirá iniciar sesión.</p></div></li>
+      <li><span class="step-n">2</span><div><strong>Elige la pestaña</strong><p>Usa <strong>Iniciar sesión</strong> si ya tienes cuenta o <strong>Crear cuenta</strong> si es tu primera vez.</p></div></li>
+      <li><span class="step-n">3</span><div><strong>Completa los datos</strong><p>Revisa el correo: debe ser de un dominio permitido. En el registro, acepta los términos.</p></div></li>
+      <li><span class="step-n">4</span><div><strong>Continúa</strong><p>Al registrarte, la sesión se inicia automáticamente. Si venías del checkout, vuelves a ese paso.</p></div></li>
+    </ol>
+
+    <div class="callout warn">
+      <svg class="icon" aria-hidden="true"><use href="#i-warning"></use></svg>
+      <div><strong>Correos permitidos</strong><p>La tienda solo acepta correos de <code>duoc.cl</code>, <code>profesor.duoc.cl</code> y <code>gmail.com</code>. Si usas otro dominio, el registro no se completará.</p></div>
+    </div>
+    <div class="callout info">
+      <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+      <div><strong>Perfil y recuperación de contraseña</strong><p>Esta versión no tiene una página para editar el perfil ni un enlace de “olvidé mi contraseña”. <span class="pending-label">[POR CONFIRMAR]</span> el canal de recuperación. Mientras tanto, contacta al equipo de soporte.</p></div>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section class="chapter" id="cliente-checkout">
+    <header class="chapter-head">
+      <span class="chapter-kicker">Parte I · Cliente / 06</span>
+      <h2 class="chapter-title">Finaliza tu compra</h2>
+      <p class="chapter-lead">Completa tus datos de entrega, elige el método de pago y confirma el pedido.</p>
+    </header>
+
+    <div class="objective">
+      <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+      <p><strong>Objetivo</strong><br>Registrar el pedido con los datos correctos para que el equipo coordine la entrega y el pago.</p>
+    </div>
+
+    <figure class="shot tight" id="captura-06">
+      <img class="shot-image" src="../manual-capturas/06-checkout.png" alt="Formulario de checkout con datos de entrega y pago">
+      <figcaption>Figura 06 · Checkout: entrega, pago y resumen.</figcaption>
+    </figure>
+
+    <h3>Datos de entrega</h3>
+    <table class="compact">
+      <thead><tr><th>Campo</th><th>Formato o límite</th></tr></thead>
+      <tbody>
+        <tr><td>Nombre completo</td><td>Máximo 100 caracteres.</td></tr>
+        <tr><td>Teléfono</td><td>Entre 8 y 20 caracteres; acepta <code>+</code>, paréntesis, espacios y guiones.</td></tr>
+        <tr><td>Correo</td><td>Dominio permitido y máximo 100 caracteres.</td></tr>
+        <tr><td>Dirección</td><td>Máximo 300 caracteres.</td></tr>
+        <tr><td>Comuna</td><td>Máximo 100 caracteres.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Métodos de pago</h3>
+    <table class="compact">
+      <thead><tr><th>Opción</th><th>Cómo continúa</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Transferencia bancaria</strong></td><td>Al confirmar, el equipo envía los datos bancarios para completar la transferencia.</td></tr>
+        <tr><td><strong>Pago contra entrega</strong></td><td>Pagas cuando recibes el pedido, según la coordinación del equipo.</td></tr>
+        <tr><td><strong>Tarjeta</strong></td><td>El pago se coordina al confirmar. Este formulario no solicita ni almacena datos de tarjeta.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Paso a paso</h3>
+    <ol class="steps">
+      <li><span class="step-n">1</span><div><strong>Revisa el carrito</strong><p>Asegúrate de que los productos y las cantidades sean correctos.</p></div></li>
+      <li><span class="step-n">2</span><div><strong>Completa la entrega</strong><p>Escribe un nombre, un teléfono de contacto y una dirección donde podamos coordinar la entrega.</p></div></li>
+      <li><span class="step-n">3</span><div><strong>Elige el pago</strong><p>Selecciona transferencia, contra entrega o tarjeta. Lee el aviso de la opción elegida.</p></div></li>
+      <li><span class="step-n">4</span><div><strong>Confirma el total</strong><p>Revisa el resumen y pulsa <strong>Finalizar pedido</strong>.</p></div></li>
+      <li><span class="step-n">5</span><div><strong>Guarda tu número de pedido</strong><p>En la confirmación verás el número y el estado inicial. Úsalo para cualquier consulta.</p></div></li>
+    </ol>
+
+    <div class="callout check">
+      <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+      <div><strong>Verificación</strong><p>Después de confirmar, el carrito se vacía y el stock se actualiza. Si el pedido se registra correctamente, verás <strong>Pedido confirmado</strong> y su número.</p></div>
+    </div>
+    <div class="callout-grid">
+      <div class="callout warn">
+        <svg class="icon" aria-hidden="true"><use href="#i-warning"></use></svg>
+        <div><strong>Si algo falla</strong><p>Si la compra no se completa, el carrito se conserva para que puedas reintentar. Revisa tu conexión y vuelve a intentarlo; también puedes volver al catálogo.</p></div>
+      </div>
+      <div class="callout info">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+        <div><strong>Envío y datos de tarjeta</strong><p>No se elige método, costo ni fecha de envío en el checkout: el despacho se coordina después. Tampoco se procesan pagos con tarjeta en esta pantalla. <span class="pending-label">[POR CONFIRMAR]</span> la pasarela de pago.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section class="chapter" id="cliente-pedidos">
+    <header class="chapter-head">
+      <span class="chapter-kicker">Parte I · Cliente / 07</span>
+      <h2 class="chapter-title">Mis pedidos</h2>
+      <p class="chapter-lead">Consulta el historial, el detalle y el estado de tus compras.</p>
+    </header>
+
+    <div class="objective">
+      <svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>
+      <p><strong>Objetivo</strong><br>Encontrar un pedido anterior y entender en qué etapa se encuentra.</p>
+    </div>
+
+    <figure class="shot" id="captura-07">
+      <img class="shot-image" src="../manual-capturas/07-mis-pedidos.png" alt="Historial de pedidos del cliente">
+      <figcaption>Figura 07 · Historial de pedidos del cliente.</figcaption>
+    </figure>
+
+    <h3>Qué muestra cada pedido</h3>
+    <table class="compact">
+      <thead><tr><th>Dato</th><th>Descripción</th></tr></thead>
+      <tbody>
+        <tr><td>Número</td><td>Identificador del pedido, por ejemplo <code>#12</code>.</td></tr>
+        <tr><td>Fecha</td><td>Fecha de creación en formato local de Chile.</td></tr>
+        <tr><td>Estado</td><td>Etapa actual del pedido.</td></tr>
+        <tr><td>Productos</td><td>Nombre, cantidad y total de cada línea.</td></tr>
+        <tr><td>Total</td><td>Suma de los productos del pedido.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Estados posibles</h3>
+    <table class="compact">
+      <thead><tr><th>Estado</th><th>Qué significa</th></tr></thead>
+      <tbody>
+        <tr><td><span class="status pending">Pendiente</span></td><td>El pedido fue registrado y espera coordinación.</td></tr>
+        <tr><td><span class="status preparing">En preparación</span></td><td>El equipo está preparando los productos.</td></tr>
+        <tr><td><span class="status sent">Enviado</span></td><td>El pedido salió para entrega.</td></tr>
+        <tr><td><span class="status delivered">Entregado</span></td><td>El pedido fue entregado.</td></tr>
+        <tr><td><span class="status cancelled">Cancelado</span></td><td>El pedido no se completó.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Paso a paso</h3>
+    <ol class="steps">
+      <li><span class="step-n">1</span><div><strong>Inicia sesión</strong><p>Usa la misma cuenta con la que hiciste la compra.</p></div></li>
+      <li><span class="step-n">2</span><div><strong>Abre Mis pedidos</strong><p>Pulsa <strong>Mis pedidos</strong> en la barra superior.</p></div></li>
+      <li><span class="step-n">3</span><div><strong>Busca el pedido</strong><p>Revisa la fecha, el número y los productos para identificar la compra.</p></div></li>
+      <li><span class="step-n">4</span><div><strong>Lee el estado</strong><p>Si necesitas más información, contacta al equipo con el número de pedido.</p></div></li>
+    </ol>
+
+    <div class="callout info">
+      <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+      <div><strong>Seguimiento</strong><p>Esta versión muestra el estado, pero no un número de seguimiento ni una línea de tiempo detallada. <span class="pending-label">[POR CONFIRMAR]</span> si se agregará seguimiento en una próxima versión.</p></div>
+    </div>
+    <div class="callout tip">
+      <svg class="icon" aria-hidden="true"><use href="#i-tip"></use></svg>
+      <div><strong>Si no tienes pedidos</strong><p>Verás <strong>Todavía no tienes pedidos</strong> y un botón para ir al catálogo. Si acabas de comprar, actualiza la página o revisa que hayas iniciado sesión con la cuenta correcta.</p></div>
+    </div>
+  </section>
+
+  <!-- 08 -->
+  <section class="chapter" id="cliente-contacto">
+    <header class="chapter-head">
+      <span class="chapter-kicker">Parte I · Cliente / 08</span>
+      <h2 class="chapter-title">Contacto</h2>
+      <p class="chapter-lead">Envíanos una consulta o usa los canales directos de atención.</p>
+    </header>
+
+    <div class="objective">
+      <svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg>
+      <p><strong>Objetivo</strong><br>Enviar una consulta con los datos necesarios para que el equipo pueda responderte.</p>
+    </div>
+
+    <figure class="shot" id="captura-08">
+      <img class="shot-image" src="../manual-capturas/08-contacto.png" alt="Formulario y canales de contacto de Gas El Volcán">
+      <figcaption>Figura 08 · Formulario y canales de contacto.</figcaption>
+    </figure>
+
+    <h3>Canales disponibles</h3>
+    <table class="compact">
+      <thead><tr><th>Canal</th><th>Uso recomendado</th></tr></thead>
+      <tbody>
+        <tr><td>Formulario de contacto</td><td>Consultas generales, dudas de productos o coordinación de un pedido.</td></tr>
+        <tr><td>Preguntas frecuentes</td><td>Respuestas rápidas sobre productos, carrito, pagos y despacho.</td></tr>
+        <tr><td>Teléfono <strong>+56 9 8123 4567</strong></td><td>Consultas directas en horario de atención.</td></tr>
+        <tr><td>Correo <strong>contacto.elvolcan@gmail.com</strong></td><td>Consultas que necesitan adjuntar información.</td></tr>
+        <tr><td>Dirección</td><td>Chillán, Región de Ñuble. La entrega se coordina, no es una visita espontánea.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Datos del formulario</h3>
+    <table class="compact">
+      <thead><tr><th>Campo</th><th>Regla</th></tr></thead>
+      <tbody>
+        <tr><td>Nombre</td><td>Obligatorio; máximo 100 caracteres.</td></tr>
+        <tr><td>Correo</td><td>Obligatorio; dominio permitido y máximo 100 caracteres.</td></tr>
+        <tr><td>Comentario</td><td>Obligatorio; máximo 500 caracteres. El contador muestra cuántos te quedan.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Paso a paso</h3>
+    <ol class="steps">
+      <li><span class="step-n">1</span><div><strong>Entra a Contacto</strong><p>Usa el enlace del menú superior o del pie de página.</p></div></li>
+      <li><span class="step-n">2</span><div><strong>Completa tus datos</strong><p>Escribe tu nombre y un correo de dominio permitido.</p></div></li>
+      <li><span class="step-n">3</span><div><strong>Cuéntanos qué necesitas</strong><p>Incluye el número de pedido si tu consulta es sobre una compra.</p></div></li>
+      <li><span class="step-n">4</span><div><strong>Envía la consulta</strong><p>Pulsa <strong>Enviar consulta</strong> y espera el mensaje de confirmación.</p></div></li>
+    </ol>
+
+    <div class="callout check">
+      <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+      <div><strong>Consulta enviada</strong><p>Verás un mensaje de confirmación con un número de consulta. El equipo revisará el mensaje; no es un chat en vivo.</p></div>
+    </div>
+    <div class="callout info">
+      <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+      <div><strong>Tiempo de respuesta</strong><p>El formulario registra la consulta, pero no muestra una respuesta dentro de la tienda. El contacto posterior se realiza por los canales que indiques. <span class="pending-label">[POR CONFIRMAR]</span> el plazo oficial de respuesta.</p></div>
+    </div>
+  </section>
+
+  <!-- 09 CHECKLIST -->
+  <section class="chapter" id="cliente-checklist">
+    <header class="chapter-head">
+      <span class="chapter-kicker">Parte I · Cliente / 09</span>
+      <h2 class="chapter-title">Checklist final del cliente</h2>
+      <p class="chapter-lead">Marca cada casilla antes de finalizar una compra. Puedes imprimir esta página y usarla como guía.</p>
+    </header>
+
+    <div class="objective">
+      <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+      <p><strong>Objetivo</strong><br>Evitar errores de producto, cantidad, datos de entrega o método de pago.</p>
+    </div>
+
+    <ul class="checklist">
+      <li><span class="check-box" aria-hidden="true"></span><span>Elegí el producto correcto y revisé su categoría.</span></li>
+      <li><span class="check-box" aria-hidden="true"></span><span>La cantidad coincide con lo que necesito.</span></li>
+      <li><span class="check-box" aria-hidden="true"></span><span>El producto tiene stock disponible.</span></li>
+      <li><span class="check-box" aria-hidden="true"></span><span>Inicié sesión con mi cuenta.</span></li>
+      <li><span class="check-box" aria-hidden="true"></span><span>Mi correo es de un dominio permitido.</span></li>
+      <li><span class="check-box" aria-hidden="true"></span><span>Revisé el nombre, teléfono y dirección de entrega.</span></li>
+      <li><span class="check-box" aria-hidden="true"></span><span>La comuna está escrita correctamente.</span></li>
+      <li><span class="check-box" aria-hidden="true"></span><span>Elegí el método de pago y leí el aviso.</span></li>
+      <li><span class="check-box" aria-hidden="true"></span><span>El total del resumen es el esperado.</span></li>
+      <li><span class="check-box" aria-hidden="true"></span><span>Guardé el número de pedido de la confirmación.</span></li>
+    </ul>
+
+    <div class="callout check">
+      <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+      <div><strong>Listo para comprar</strong><p>Si marcaste todas las casillas, puedes finalizar el pedido con tranquilidad. Si alguna no se cumple, vuelve al paso correspondiente antes de confirmar.</p></div>
+    </div>
+  </section>
+
+  <!-- INICIO PARTE II -->
+  <section class="part-divider" id="parte-ii" data-bloque="admin">
+    <div class="part-number">Parte II</div>
+    <h1 class="part-title">Manual de Administración</h1>
+    <p class="part-lead">Acceso, roles y herramientas para mantener el catálogo y atender los mensajes de la tienda.</p>
+    <div class="part-topics">
+      <span>Acceso</span><span>Roles</span><span>Catálogo</span><span>Usuarios</span><span>Mensajes</span><span>Pedidos</span>
+    </div>
+  </section>
+
+  <!-- ADMIN 01 -->
+  <section class="chapter" id="admin-acceso" data-bloque="admin">
+    <header class="chapter-head">
+      <span class="chapter-kicker">Parte II · Administración / 01</span>
+      <h2 class="chapter-title">Acceso y roles</h2>
+      <p class="chapter-lead">El panel filtra las opciones según el rol de la cuenta que inicia sesión.</p>
+    </header>
+
+    <div class="objective">
+      <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+      <p><strong>Objetivo</strong><br>Ingresar al panel con el rol correcto y reconocer qué secciones están permitidas.</p>
+    </div>
+
+    <figure class="shot" id="captura-09">
+      <img class="shot-image" src="../manual-capturas/09-acceso-admin.png" alt="Panel de administración de Gas El Volcán">
+      <figcaption>Figura 09 · Panel de administración y navegación por rol.</figcaption>
+    </figure>
+
+    <h3>Ingreso al panel</h3>
+    <ol class="steps">
+      <li><span class="step-n">1</span><div><strong>Inicia sesión</strong><p>Usa una cuenta con rol ADMIN o VENDEDOR. El registro público crea cuentas de cliente.</p></div></li>
+      <li><span class="step-n">2</span><div><strong>Pulsa Administración</strong><p>El enlace aparece en la barra superior para usuarios que no son CLIENTE.</p></div></li>
+      <li><span class="step-n">3</span><div><strong>Revisa el panel</strong><p>Las tarjetas y los enlaces visibles dependen de tu rol.</p></div></li>
+      <li><span class="step-n">4</span><div><strong>Vuelve a la tienda</strong><p>Usa <strong>Volver a la tienda</strong> para revisar la experiencia pública.</p></div></li>
+    </ol>
+
+    <h3>Permisos por rol</h3>
+    <table class="compact">
+      <thead><tr><th>Rol</th><th>Puede hacer</th><th>No puede hacer</th></tr></thead>
+      <tbody>
+        <tr><td><span class="role-badge client">Cliente</span></td><td>Comprar, ver sus propios pedidos y contactar.</td><td>Entrar al panel de administración.</td></tr>
+        <tr><td><span class="role-badge vendor">Vendedor</span></td><td>Entrar a <code>/admin/pedidos</code>; volver a la tienda.</td><td>Gestionar productos, usuarios o mensajes.</td></tr>
+        <tr><td><span class="role-badge">Administrador</span></td><td>Panel, productos, usuarios, mensajes y pedidos.</td><td>—</td></tr>
+      </tbody>
+    </table>
+
+    <figure class="shot" id="captura-10">
+      <img class="shot-image" src="../manual-capturas/10-roles.png" alt="Menú de administración con opciones según el rol">
+      <figcaption>Figura 10 · Opciones visibles según el rol de la cuenta.</figcaption>
+    </figure>
+
+    <div class="callout warn">
+      <svg class="icon" aria-hidden="true"><use href="#i-warning"></use></svg>
+      <div><strong>Acceso denegado</strong><p>Si tu rol no permite una ruta, la tienda muestra la página <strong>No tienes acceso a esta sección</strong>. No intentes cambiar la URL para saltarte el control: el permiso se valida por rol.</p></div>
+    </div>
+    <div class="callout info">
+      <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+      <div><strong>Módulo de pedidos</strong><p>La ruta de pedidos existe para ADMIN y VENDEDOR, pero su contenido está en preparación. Revisa la sección 04 antes de usarla con datos reales. <span class="pending-label">[POR CONFIRMAR]</span> la fecha de publicación.</p></div>
+    </div>
+  </section>
+
+  <!-- ADMIN 02 -->
+  <section class="chapter" id="admin-catalogo" data-bloque="admin">
+    <header class="chapter-head">
+      <span class="chapter-kicker">Parte II · Administración / 02</span>
+      <h2 class="chapter-title">Gestión de catálogo</h2>
+      <p class="chapter-lead">Crea y edita productos, revisa el stock y elimina registros cuando sea necesario.</p>
+    </header>
+
+    <div class="objective">
+      <svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg>
+      <p><strong>Objetivo</strong><br>Mantener el catálogo actualizado sin duplicar productos ni dejar datos incompletos.</p>
+    </div>
+
+    <figure class="shot" id="captura-11">
+      <img class="shot-image" src="../manual-capturas/11-admin-catalogo.png" alt="Administración de productos con formulario y tabla">
+      <figcaption>Figura 11 · Formulario y tabla de productos.</figcaption>
+    </figure>
+
+    <h3>Zonas de la pantalla</h3>
+    <table class="compact">
+      <thead><tr><th>Zona</th><th>Uso</th></tr></thead>
+      <tbody>
+        <tr><td>Formulario</td><td>Crear un producto o editar el seleccionado.</td></tr>
+        <tr><td>Tabla</td><td>Buscar, revisar y editar productos existentes.</td></tr>
+        <tr><td>Paginación</td><td>Navegar de a 8 productos por página.</td></tr>
+        <tr><td>Confirmación</td><td>Validar la eliminación de un producto.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Crear un producto</h3>
+    <ol class="steps">
+      <li><span class="step-n">1</span><div><strong>Abre Productos</strong><p>En la barra de administración, elige <strong>Productos</strong> y pulsa <strong>Nuevo producto</strong>.</p></div></li>
+      <li><span class="step-n">2</span><div><strong>Completa los datos</strong><p>Nombre, categoría, precio, stock, imagen y descripción.</p></div></li>
+      <li><span class="step-n">3</span><div><strong>Revisa la vista previa</strong><p>Si subes una imagen, confirma que se vea bien antes de guardar.</p></div></li>
+      <li><span class="step-n">4</span><div><strong>Guarda</strong><p>Pulsa <strong>Crear producto</strong>. Si hay errores, el formulario los marca y enfoca el primero.</p></div></li>
+    </ol>
+
+    <h3>Campos del producto</h3>
+    <table class="compact">
+      <thead><tr><th>Campo</th><th>Regla</th></tr></thead>
+      <tbody>
+        <tr><td>Nombre</td><td>Obligatorio; máximo 100 caracteres.</td></tr>
+        <tr><td>Categoría</td><td>Cilindros, Mangueras, Reguladores o Accesorios.</td></tr>
+        <tr><td>Precio CLP</td><td>Mayor que 0. En modo real debe ser un entero.</td></tr>
+        <tr><td>Stock</td><td>Entero mayor o igual a 0.</td></tr>
+        <tr><td>Producto destacado</td><td>Casilla opcional para mostrarlo como destacado.</td></tr>
+        <tr><td>Imagen</td><td>Elige una existente o sube JPG, PNG o WEBP de hasta 8 MB. Se comprime a WebP.</td></tr>
+        <tr><td>Descripción</td><td>Obligatoria; máximo 500 caracteres.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Editar, buscar y eliminar</h3>
+    <table class="compact">
+      <thead><tr><th>Tarea</th><th>Cómo se hace</th></tr></thead>
+      <tbody>
+        <tr><td>Editar</td><td>Pulsa <strong>Editar</strong> en la fila, cambia los datos y pulsa <strong>Guardar cambios</strong>.</td></tr>
+        <tr><td>Cancelar edición</td><td>Pulsa <strong>Cancelar edición</strong> para limpiar el formulario.</td></tr>
+        <tr><td>Buscar</td><td>Usa el filtro de la tabla para acotar por nombre o categoría.</td></tr>
+        <tr><td>Eliminar</td><td>Pulsa <strong>Eliminar</strong> y confirma en el diálogo. La acción es irreversible.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout warn">
+      <svg class="icon" aria-hidden="true"><use href="#i-warning"></use></svg>
+      <div><strong>Eliminar no se deshace</strong><p>Antes de borrar, revisa que el producto no esté referenciado en un pedido. La confirmación evita borrados accidentales, pero no existe una papelera de recuperación.</p></div>
+    </div>
+    <div class="callout info">
+      <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+      <div><strong>Ocultar y categorías</strong><p>Esta versión no tiene un interruptor de visibilidad ni una pantalla para crear o renombrar categorías. <span class="pending-label">[POR CONFIRMAR]</span> si se agregarán. Las categorías disponibles son fijas.</p></div>
+    </div>
+  </section>
+
+  <!-- ADMIN 03 -->
+  <section class="chapter" id="admin-usuarios" data-bloque="admin">
+    <header class="chapter-head">
+      <span class="chapter-kicker">Parte II · Administración / 03</span>
+      <h2 class="chapter-title">Usuarios y mensajes</h2>
+      <p class="chapter-lead">Consulta las cuentas registradas y las consultas enviadas desde el formulario de contacto.</p>
+    </header>
+
+    <div class="objective">
+      <svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>
+      <p><strong>Objetivo</strong><br>Revisar la información disponible sin modificar cuentas ni responder desde la tienda.</p>
+    </div>
+
+    <figure class="shot compact" id="captura-12">
+      <img class="shot-image" src="../manual-capturas/12-admin-usuarios.png" alt="Listado de usuarios registrados">
+      <figcaption>Figura 12 · Usuarios registrados y su rol.</figcaption>
+    </figure>
+
+    <h3>Usuarios</h3>
+    <table class="compact">
+      <thead><tr><th>Aspecto</th><th>Estado actual</th></tr></thead>
+      <tbody>
+        <tr><td>Columnas</td><td>Nombre, correo y rol (Administrador, Vendedor o Cliente).</td></tr>
+        <tr><td>Nombre</td><td>En la versión actual, el API de usuarios no devuelve el nombre y la columna aparece vacía. Usa el correo para identificar la cuenta. <span class="pending-label">[POR CONFIRMAR]</span></td></tr>
+        <tr><td>Acciones</td><td>Solo lectura. La gestión de cuentas y roles es externa. <span class="pending-label">[POR CONFIRMAR]</span></td></tr>
+        <tr><td>Indicador</td><td>La tabla muestra el badge <strong>Solo lectura</strong>.</td></tr>
+      </tbody>
+    </table>
+
+    <figure class="shot compact" id="captura-13">
+      <img class="shot-image" src="../manual-capturas/13-admin-mensajes.png" alt="Bandeja de mensajes de contacto">
+      <figcaption>Figura 13 · Mensajes recibidos desde Contacto.</figcaption>
+    </figure>
+
+    <h3>Mensajes de contacto</h3>
+    <table class="compact">
+      <thead><tr><th>Aspecto</th><th>Estado actual</th></tr></thead>
+      <tbody>
+        <tr><td>Columnas</td><td>Fecha, nombre, correo, mensaje y estado.</td></tr>
+        <tr><td>Paginación</td><td>20 mensajes por página.</td></tr>
+        <tr><td>Respuesta</td><td>No hay respuesta desde la bandeja; usa el correo de contacto.</td></tr>
+        <tr><td>Acciones</td><td>Consulta de solo lectura.</td></tr>
+      </tbody>
+    </table>
+
+  </section>
+
+  <!-- ADMIN 04 -->
+  <section class="chapter" id="admin-pedidos" data-bloque="admin">
+    <header class="chapter-head">
+      <span class="chapter-kicker">Parte II · Administración / 04</span>
+      <h2 class="chapter-title">Gestión de pedidos</h2>
+      <p class="chapter-lead">El módulo de pedidos del panel está en preparación. Esta sección describe el estado real y lo que falta; no lo describas como terminado en una entrega formal.</p>
+    </header>
+
+    <div class="objective">
+      <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+      <p><strong>Objetivo</strong><br>Reconocer que la ruta existe, pero la gestión completa aún no está disponible.</p>
+    </div>
+
+    <figure class="shot tight" id="captura-14">
+      <img class="shot-image" src="../manual-capturas/14-admin-pedidos.png" alt="Aviso del módulo de pedidos en preparación">
+      <figcaption>Figura 14 · Estado actual del módulo de pedidos.</figcaption>
+    </figure>
+
+    <h3>Funciones previstas</h3>
+    <table class="compact">
+      <thead><tr><th>Función</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td>Listar pedidos</td><td>Pendiente.</td></tr>
+        <tr><td>Filtrar por estado, fecha o cliente</td><td>Pendiente.</td></tr>
+        <tr><td>Ver el detalle de un pedido</td><td>Pendiente.</td></tr>
+        <tr><td>Cambiar el estado</td><td>Pendiente.</td></tr>
+        <tr><td>Cancelar o reembolsar</td><td>Pendiente.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Mientras el módulo no esté disponible</h3>
+    <ol class="steps">
+      <li><span class="step-n">1</span><div><strong>No prometas cambios en la tienda</strong><p>El cliente puede ver el estado registrado, pero el panel aún no permite actualizarlo.</p></div></li>
+      <li><span class="step-n">2</span><div><strong>Usa los canales internos</strong><p>Coordina con el equipo responsable de pedidos. <span class="pending-label">[POR CONFIRMAR]</span> el canal oficial.</p></div></li>
+      <li><span class="step-n">3</span><div><strong>Documenta la incidencia</strong><p>Anota el número de pedido y el estado mostrado antes de escalar.</p></div></li>
+    </ol>
+
+  </section>
+  <!-- FIN PARTE II -->
+
+  <!-- ================= CIERRE ================= -->
+  <section class="finales" id="cierre">
+    <div class="final-block" id="problemas">
+      <span class="section-label">Ayuda</span>
+      <h1 class="part-title">Solución de problemas</h1>
+      <p class="lead">Revisa la causa probable antes de contactar al equipo.<span data-bloque="admin"> Las tablas separan los problemas del cliente y los del panel de administración.</span></p>
+
+      <h2>Cliente</h2>
+      <table class="compact">
+        <thead><tr><th>Problema</th><th>Causa probable</th><th>Solución</th></tr></thead>
+        <tbody>
+          <tr><td>No puedo iniciar sesión</td><td>Correo no permitido, contraseña incorrecta o modo de demostración sin login.</td><td>Verifica el dominio y la contraseña. Si el problema continúa, contacta al equipo.</td></tr>
+          <tr><td>Olvidé mi contraseña</td><td>No existe recuperación automática en esta versión.</td><td>Contacta al equipo de soporte <span class="pending-label">[POR CONFIRMAR]</span> para el procedimiento.</td></tr>
+          <tr><td>No veo Administración</td><td>Tu cuenta es de cliente.</td><td>Es lo esperado. El panel requiere rol ADMIN o VENDEDOR.</td></tr>
+          <tr><td>No puedo agregar un producto</td><td>Stock en 0 o botón deshabilitado.</td><td>Elige otro producto o consulta disponibilidad.</td></tr>
+          <tr><td>El catálogo no carga</td><td>Problema de red o del servicio.</td><td>Pulsa <strong>Reintentar</strong>; si persiste, vuelve más tarde o contacta.</td></tr>
+          <tr><td>No encuentro un producto</td><td>Filtro de categoría o texto activo.</td><td>Pulsa <strong>Limpiar filtros</strong> y busca por una palabra del nombre.</td></tr>
+          <tr><td>El pago no se completa</td><td>Sesión vencida o error del servicio.</td><td>El carrito se conserva. Inicia sesión de nuevo y reintenta.</td></tr>
+          <tr><td>No veo mi pedido</td><td>Otra cuenta o sesión cerrada.</td><td>Inicia sesión con la misma cuenta de la compra.</td></tr>
+        </tbody>
+      </table>
+
+      <div data-bloque="admin">
+        <h2>Administración</h2>
+        <table class="compact">
+          <thead><tr><th>Problema</th><th>Causa probable</th><th>Solución</th></tr></thead>
+          <tbody>
+            <tr><td>Recibo “No tienes acceso”</td><td>Rol insuficiente para la ruta.</td><td>Usa una cuenta ADMIN o la ruta permitida para tu rol.</td></tr>
+            <tr><td>No puedo cambiar el estado de un pedido</td><td>Módulo de pedidos en preparación.</td><td>No está disponible aún; escala la gestión por el canal interno.</td></tr>
+            <tr><td>No puedo ocultar un producto</td><td>No existe visibilidad ni categorías editables.</td><td>Edita los datos disponibles o elimina el producto con confirmación.</td></tr>
+            <tr><td>La imagen no se sube</td><td>Formato no permitido o más de 8 MB.</td><td>Usa JPG, PNG o WEBP de hasta 8 MB.</td></tr>
+            <tr><td>No puedo editar un usuario</td><td>El listado es de solo lectura.</td><td>La gestión se realiza fuera de la interfaz <span class="pending-label">[POR CONFIRMAR]</span>.</td></tr>
+            <tr><td>No puedo responder un mensaje</td><td>La bandeja no tiene respuesta integrada.</td><td>Usa el correo o teléfono del contacto.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="final-block" id="glosario">
+      <span class="section-label">Referencia</span>
+      <h1 class="part-title">Glosario</h1>
+      <p class="lead">Términos que aparecen en la tienda y en este manual, ordenados alfabéticamente.</p>
+      <dl class="glossary">
+        <div><dt>Carrito</dt><dd>Lista temporal de productos elegidos. Se guarda en el navegador y se vacía al confirmar un pedido.</dd></div>
+        <div><dt>Catálogo</dt><dd>Conjunto de productos disponibles, organizados por categoría.</dd></div>
+        <div><dt>Checkout</dt><dd>Pantalla donde se completan los datos de entrega, se elige el método de pago y se confirma el pedido.</dd></div>
+        <div><dt>CLP</dt><dd>Peso chileno, la moneda en que se muestran los precios.</dd></div>
+        <div><dt>Estado</dt><dd>Etapa de un pedido: Pendiente, En preparación, Enviado, Entregado o Cancelado.</dd></div>
+        <div><dt>Pedido</dt><dd>Compra registrada con un número, productos, total y datos de entrega.</dd></div>
+        <div><dt>Rol</dt><dd>Permiso asignado a una cuenta: Cliente, Vendedor o Administrador.</dd></div>
+        <div><dt>Stock</dt><dd>Cantidad de unidades disponibles de un producto.</dd></div>
+      </dl>
+    </div>
+
+    <div class="final-block" id="contraportada">
+      <div class="back-cover">
+        <div class="logo-card"><img src="../../public/assets/images/logo.png" alt="Logotipo de Gas El Volcán"></div>
+        <h2>Gracias por usar Gas El Volcán</h2>
+        <p>Si necesitas ayuda con <span data-bloque="cliente">una compra o un pedido</span><span data-bloque="admin">una compra, un pedido o el panel de administración</span>, estamos disponibles en horario de atención.</p>
+        <dl class="back-contact">
+          <div><dt>Teléfono</dt><dd>+56 9 8123 4567</dd></div>
+          <div><dt>Correo</dt><dd>contacto.elvolcan@gmail.com</dd></div>
+          <div><dt>Ubicación</dt><dd>Chillán, Región de Ñuble</dd></div>
+          <div><dt>Horario</dt><dd>Lunes a sábado, 9:00 a 19:00 hrs</dd></div>
+        </dl>
+        <div class="back-foot">
+          <span>https://vicentevergara1.github.io/CASO-GAS/</span>
+          <span>Manual de usuario · Versión 1.0</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ANEXO INTERNO ================= -->
+  <section class="no-export" id="anexo-interno" aria-labelledby="anexo-titulo">
+    <div class="annex-banner">Anexo interno — No exportar a PDF</div>
+    <div class="annex-inner">
+      <span class="section-label">Producción editorial</span>
+      <h2 id="anexo-titulo">Anexo interno</h2>
+      <p class="lead">Este bloque queda fuera de los PDF. El script lo elimina del DOM antes de imprimir y, además, se oculta con <code>@media print</code>.</p>
+
+      <h3>1. Inventario de capturas incluidas</h3>
+      <p class="small">La carpeta <code>docs/manual-capturas/</code> contiene las 14 capturas. Para actualizar una imagen, reemplaza el archivo con el mismo nombre o cambia el <code>src</code> de la figura; no reordenes los archivos sin actualizar las etiquetas.</p>
+      <table class="annex-table">
+        <thead><tr><th>N.º</th><th>Archivo en <code>docs/manual-capturas/</code></th><th>Pantalla</th><th>Sección del manual</th><th>Estado</th><th>Encuadre / notas</th></tr></thead>
+        <tbody>
+          <tr><td>01</td><td>01-tienda.png</td><td>Página principal</td><td>Cliente 01 · Conoce la tienda</td><td>Incluida</td><td>Portada completa; barra superior, hero y catálogo visible.</td></tr>
+          <tr><td>02</td><td>02-catalogo.png</td><td>Catálogo y buscador</td><td>Cliente 02 · Catálogo y buscador</td><td>Incluida</td><td>Mostrar chips de categoría, campo de búsqueda y al menos cuatro tarjetas.</td></tr>
+          <tr><td>03</td><td>03-detalle-producto.png</td><td>Detalle de producto</td><td>Cliente 03 · Detalle de producto</td><td>Incluida</td><td>Producto con precio, stock y botón Agregar al carrito.</td></tr>
+          <tr><td>04</td><td>04-carrito.png</td><td>Carrito abierto</td><td>Cliente 04 · Carrito</td><td>Incluida</td><td>Dos productos, cantidades, subtotales y total.</td></tr>
+          <tr><td>05</td><td>05-cuenta.png</td><td>Cuenta</td><td>Cliente 05 · Cuenta</td><td>Incluida</td><td>Pestañas Iniciar sesión / Crear cuenta visibles.</td></tr>
+          <tr><td>06</td><td>06-checkout.png</td><td>Checkout</td><td>Cliente 06 · Finaliza tu compra</td><td>Incluida</td><td>Datos de entrega, métodos de pago y resumen en una vista.</td></tr>
+          <tr><td>07</td><td>07-mis-pedidos.png</td><td>Mis pedidos</td><td>Cliente 07 · Mis pedidos</td><td>Incluida</td><td>Dos pedidos con estados distintos.</td></tr>
+          <tr><td>08</td><td>08-contacto.png</td><td>Contacto</td><td>Cliente 08 · Contacto</td><td>Incluida</td><td>Formulario y datos de atención.</td></tr>
+          <tr><td>09</td><td>09-acceso-admin.png</td><td>Acceso al panel</td><td>Admin 01 · Acceso y roles</td><td>Incluida</td><td>Panel con tarjetas y barra de administración.</td></tr>
+          <tr><td>10</td><td>10-roles.png</td><td>Roles</td><td>Admin 01 · Acceso y roles</td><td>Incluida</td><td>Menú de administración de un ADMIN y de un VENDEDOR.</td></tr>
+          <tr><td>11</td><td>11-admin-catalogo.png</td><td>Productos (admin)</td><td>Admin 02 · Gestión de catálogo</td><td>Incluida</td><td>Formulario a la izquierda y tabla a la derecha.</td></tr>
+          <tr><td>12</td><td>12-admin-usuarios.png</td><td>Usuarios (admin)</td><td>Admin 03 · Usuarios y mensajes</td><td>Incluida</td><td>Correo, rol y badge Solo lectura; el nombre aparece vacío por el API actual.</td></tr>
+          <tr><td>13</td><td>13-admin-mensajes.png</td><td>Mensajes (admin)</td><td>Admin 03 · Usuarios y mensajes</td><td>Incluida</td><td>Fecha, nombre, correo, mensaje y estado.</td></tr>
+          <tr><td>14</td><td>14-admin-pedidos.png</td><td>Pedidos (admin)</td><td>Admin 04 · Gestión de pedidos</td><td>Incluida</td><td>Aviso actual de módulo en preparación.</td></tr>
+        </tbody>
+      </table>
+      <p class="small"><strong>Reparto:</strong> 8 capturas de cliente (01–08) y 6 de administración (09–14). Los nombres coinciden con las figuras del manual; no reordenes los archivos sin actualizar las etiquetas.</p>
+
+      <h3>2. Guía de estilo PDF</h3>
+      <table>
+        <thead><tr><th>Elemento</th><th>Definición</th></tr></thead>
+        <tbody>
+          <tr><td>Formato</td><td>A4 vertical; márgenes 19 mm superior, 16 mm lateral y 17 mm inferior.</td></tr>
+          <tr><td>Tipografía</td><td>Inter o pila del sistema (Segoe UI, Helvetica Neue, Arial). Una sola familia; títulos en peso 800.</td></tr>
+          <tr><td>Tamaños</td><td>Cuerpo 10.5 pt / 1.5; títulos 32 pt, 24 pt y 12.5 pt; tablas 9 pt; pies 7.2 pt.</td></tr>
+          <tr><td>Paleta</td><td>Principal <code>#075e7a</code>; profundo <code>#052a3b</code>; acento <code>#8a5a00</code>; fondos <code>#f4f8fa</code>; texto <code>#102433</code>.</td></tr>
+          <tr><td>Recuadros</td><td>Radio 11 px; borde izquierdo de 3 px; fondo suave. No usar sombras dentro del PDF.</td></tr>
+          <tr><td>Capturas</td><td>PNG de al menos 1600 px de ancho; sin datos reales; recortar la barra del navegador.</td></tr>
+          <tr><td>Nombres</td><td><code>NN-descripcion.png</code>, dos dígitos, minúsculas y guiones. Carpeta <code>docs/manual-capturas/</code>.</td></tr>
+          <tr><td>Resaltado</td><td>Recuadro de 2–3 px en color de marca y flecha; no saturar la imagen.</td></tr>
+          <tr><td>Tono</td><td>Segunda persona, frases cortas, verbos en imperativo y sin promesas que no estén en la interfaz.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>3. Checklist de publicación</h3>
+      <ul class="annex-check">
+        <li><span class="check-box" aria-hidden="true"></span><span>Las 14 capturas están incluidas en el HTML y en los PDF.</span></li>
+        <li><span class="check-box" aria-hidden="true"></span><span>Los datos de ejemplo no contienen información personal real.</span></li>
+        <li><span class="check-box" aria-hidden="true"></span><span>Versión y fecha están actualizadas en portada, ficha y contraportada.</span></li>
+        <li><span class="check-box" aria-hidden="true"></span><span>Los enlaces internos del índice y del PDF funcionan.</span></li>
+        <li><span class="check-box" aria-hidden="true"></span><span>La Parte II está incluida o eliminada según el destinatario.</span></li>
+        <li><span class="check-box" aria-hidden="true"></span><span>El anexo interno no aparece en ningún PDF.</span></li>
+        <li><span class="check-box" aria-hidden="true"></span><span>Revisión ortográfica y de estilo completada.</span></li>
+        <li><span class="check-box" aria-hidden="true"></span><span>PDF regenerado y revisado visualmente página a página.</span></li>
+        <li><span class="check-box" aria-hidden="true"></span><span>Archivos nombrados <code>manual-usuario-vX.Y.pdf</code> y <code>manual-usuario-cliente-vX.Y.pdf</code>.</span></li>
+      </ul>
+
+      <h3>4. Instrucciones de generación</h3>
+      <p>Desde la raíz del proyecto, ejecuta:</p>
+      <p><code>npm run manual:pdf</code></p>
+      <p>El script genera ambos PDF en <code>docs/</code>, elimina el anexo del DOM y, para la versión cliente, quita la Parte II y todos los elementos con <code>data-bloque="admin"</code>. No modifica este HTML.</p>
+      <p><strong>Alternativa manual:</strong> abre el HTML en Chrome, activa “Gráficos de fondo” en la impresión, selecciona A4 y márgenes “Ninguno”. Para el PDF solo cliente, elimina previamente la Parte II y los enlaces con <code>data-bloque="admin"</code> en una copia del HTML.</p>
+      <p><strong>Nota:</strong> el script usa Chrome/Chromium del sistema mediante CDP y, si Playwright está instalado, lo aprovecha. No requiere recursos remotos ni un servidor web.</p>
+    </div>
+  </section>
+</body>
+</html>

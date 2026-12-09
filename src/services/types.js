@@ -1,5 +1,5 @@
 /**
- * Contrato de datos del frontend, alineado con `docs/api-contract.md` v2.
+ * Contrato de datos del frontend, alineado con `docs/documentacion/api-contract.md` v2.
  *
  * Este archivo no contiene lógica ni datos en tiempo de ejecución. Los typedefs
  * permiten autocompletado y revisión de campos en editores que entienden JSDoc,
