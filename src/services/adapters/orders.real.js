@@ -14,3 +14,8 @@ export async function listMyOrders({ signal } = {}) {
   const data = await request("/orders/mine", { signal });
   return Array.isArray(data) ? data.map(normalizeOrder) : [];
 }
+
+export async function listOrders({ signal } = {}) {
+  const data = await request("/orders", { signal });
+  return Array.isArray(data) ? data.map(normalizeOrder) : [];
+}

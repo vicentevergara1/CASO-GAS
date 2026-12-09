@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { homeForRole } from "../../../app/ProtectedRoute.jsx";
 import Icon from "../../../shared/components/Icon.jsx";
 
 const LINKS = [
@@ -90,22 +91,26 @@ export default function StoreNavbar({
                 {user.role !== "CLIENTE" && (
                   <Link
                     className="btn btn-outline-secondary"
-                    to={user.role === "ADMIN" ? "/admin" : "/admin/pedidos"}
+                    to={homeForRole(user.role)}
                     onClick={closeMenu}
                   >
                     <Icon name="settings" />
                     <span>Administración</span>
                   </Link>
                 )}
-                <Link
-                  className="btn btn-outline-secondary"
-                  to="/orders/mine"
-                  onClick={closeMenu}
-                >
-                  <Icon name="package" />
-                  <span>Mis pedidos</span>
-                </Link>
-                <span className="app-user-name">{user.name}</span>
+                {["ADMIN", "CLIENTE"].includes(user.role) && (
+                  <Link
+                    className="btn btn-outline-secondary"
+                    to="/orders/mine"
+                    onClick={closeMenu}
+                  >
+                    <Icon name="package" />
+                    <span>Mis pedidos</span>
+                  </Link>
+                )}
+                <span className="app-user-name">
+                  {user.firstName ?? user.name}
+                </span>
                 <button
                   type="button"
                   className="btn btn-outline-secondary"

@@ -13,6 +13,8 @@ export async function getProduct(id, { signal } = {}) {
 
 function productPayload(fields) {
   return {
+    code: String(fields.code ?? "").trim(),
+    criticalStock: Number(fields.criticalStock ?? 0),
     name: String(fields.name ?? "").trim(),
     category: String(fields.category ?? ""),
     price: Number(fields.price),

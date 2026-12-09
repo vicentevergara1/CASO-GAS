@@ -33,8 +33,6 @@ const TITLE = 'Manual de usuario · Gas El Volcán';
 const AUTHOR = 'Equipo Gas El Volcán';
 const SUBJECT = 'Manual de usuario de la tienda online y del panel de administración';
 const CLIENT_SUBJECT = 'Manual de usuario de la tienda online';
-const VERSION = '1.0';
-const DATE = '2026-12-08';
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -239,7 +237,7 @@ function cleanupExpression(spec) {
   })()`;
 }
 
-async function printCdp(cdp, spec) {
+async function printCdp(cdp) {
   const base = {
     printBackground: true,
     preferCSSPageSize: true,
@@ -313,7 +311,7 @@ async function generateWithCdp(chromePath) {
       });
       await waitForPageReady(cdp);
 
-      const result = await printCdp(cdp, spec);
+      const result = await printCdp(cdp);
       if (!result?.data) throw new Error('Chrome no devolvió el PDF.');
 
       await fsp.writeFile(spec.output, Buffer.from(result.data, 'base64'));

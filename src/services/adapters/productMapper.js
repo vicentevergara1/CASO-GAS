@@ -1,6 +1,5 @@
 /**
  * Normaliza un producto del backend actual al contrato v2.
- * El backend todavía no envía `code` ni `criticalStock` y usa precio entero.
  *
  * @param {Record<string, unknown>} product
  * @returns {import("../types.js").ProductView}

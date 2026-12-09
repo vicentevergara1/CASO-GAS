@@ -58,6 +58,7 @@ export async function request(path, options = {}) {
     body,
     headers = {},
     signal,
+    credentials = "include",
     timeout = DEFAULT_TIMEOUT,
     ...rest
   } = options;
@@ -77,7 +78,7 @@ export async function request(path, options = {}) {
     const response = await fetch(buildUrl(path), {
       ...rest,
       method,
-      credentials: "include",
+      credentials,
       headers: {
         Accept: "application/json",
         ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
