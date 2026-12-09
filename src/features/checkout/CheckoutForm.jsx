@@ -39,6 +39,7 @@ export default function CheckoutForm({
   initialValues = {},
   submitting = false,
   serverError = "",
+  cashOnly = false,
   onSubmit,
 }) {
   const [form, setForm] = useState({
@@ -48,7 +49,12 @@ export default function CheckoutForm({
     address: initialValues.address ?? "",
     commune: initialValues.commune ?? "",
   });
-  const [paymentMethod, setPaymentMethod] = useState("transfer");
+  const [paymentMethod, setPaymentMethod] = useState(
+    cashOnly ? "cash" : "transfer",
+  );
+  const paymentOptions = cashOnly
+    ? PAYMENT_OPTIONS.filter((option) => option.id === "cash")
+    : PAYMENT_OPTIONS;
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
 
@@ -233,7 +239,7 @@ export default function CheckoutForm({
               <legend className="visually-hidden">
                 Selecciona un método de pago
               </legend>
-              {PAYMENT_OPTIONS.map((option) => (
+              {paymentOptions.map((option) => (
                 <label
                   className={`payment-option ${paymentMethod === option.id ? "is-active" : ""}`}
                   key={option.id}

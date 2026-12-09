@@ -9,6 +9,8 @@ import AdminProductList from "./components/AdminProductList.jsx";
 import { hasErrors, validateProductForm } from "./lib/productValidation.js";
 
 const FIELD_IDS = {
+  code: "admin-code",
+  criticalStock: "admin-critical-stock",
   name: "admin-name",
   category: "admin-category",
   price: "admin-price",
@@ -18,6 +20,8 @@ const FIELD_IDS = {
 };
 
 const BLANK_PRODUCT = {
+  code: "",
+  criticalStock: "",
   name: "",
   category: "Cilindros",
   price: "",
@@ -29,6 +33,8 @@ const BLANK_PRODUCT = {
 
 function formFromProduct(product) {
   return {
+    code: product.code ?? "",
+    criticalStock: String(product.criticalStock ?? ""),
     name: product.name,
     category: product.category,
     price: String(product.price),
@@ -94,7 +100,7 @@ export default function AdminPage({
   async function submit(event) {
     event.preventDefault();
     const errors = validateProductForm(form, {
-      integerPrice: productsMode === "real",
+      requireCode: productsMode === "real",
     });
     setFieldErrors(errors);
 
@@ -206,7 +212,7 @@ export default function AdminPage({
             uploading={uploading}
             saving={saving}
             errors={fieldErrors}
-            integerPrice={productsMode === "real"}
+            realCatalog={productsMode === "real"}
             photoInput={photoInput}
             onChange={change}
             onImageChange={changeImage}

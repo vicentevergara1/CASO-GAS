@@ -11,7 +11,7 @@ export function isUploadedImage(image) {
 
 export function productImageSource(image) {
   if (isUploadedImage(image)) return image;
-  return `${import.meta.env.BASE_URL}assets/images/${encodeURIComponent(String(image ?? ""))}`;
+  return `${import.meta.env.BASE_URL}assets/images/${encodeURIComponent(String(image || "5kg.png"))}`;
 }
 
 export async function prepareProductImage(file) {

@@ -1,5 +1,7 @@
 # Implementación del frontend
 
+> Este documento registra el refactor inicial. El contrato y el arranque de la entrega están en la [documentación de APIs de la EFT](entrega/DOCUMENTACION_APIS.md) y el [README](../README.md#defensa-con-datos-locales).
+
 Este documento resume la organización actual de la aplicación React de Gas El Volcán y sus límites funcionales.
 
 ## Rutas

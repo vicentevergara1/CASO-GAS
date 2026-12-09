@@ -44,7 +44,7 @@ export default function AdminConfirmDialog({
             onClick={onConfirm}
             disabled={busy}
           >
-            {busy ? "Eliminando..." : confirmLabel}
+            {busy ? "Procesando…" : confirmLabel}
           </button>
         </div>
       </div>

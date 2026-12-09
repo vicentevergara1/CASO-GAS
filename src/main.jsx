@@ -13,7 +13,7 @@ import ErrorBoundary from "./app/ErrorBoundary.jsx";
 import { AuthProvider } from "./features/auth/context/AuthContext.jsx";
 import { ToastProvider } from "./shared/feedback/ToastContext.jsx";
 
-const basename = import.meta.env.BASE_URL.replace(/\/+$/, "") || "/";
+const basename = import.meta.env.BASE_URL || "/";
 
 createRoot(document.getElementById("root")).render(
   <ErrorBoundary>

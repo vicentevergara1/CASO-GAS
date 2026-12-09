@@ -29,7 +29,7 @@ export default function AdminProductForm({
   uploading,
   saving = false,
   errors = {},
-  integerPrice = false,
+  realCatalog = false,
   photoInput,
   onChange,
   onImageChange,
@@ -57,6 +57,25 @@ export default function AdminProductForm({
           {editingId && <span className="badge text-bg-primary">Editando</span>}
         </div>
 
+        {realCatalog && (
+          <div className="mb-3">
+            <label className="form-label" htmlFor="admin-code">
+              Código del producto
+            </label>
+            <input
+              id="admin-code"
+              className="form-control"
+              required
+              minLength={3}
+              maxLength={50}
+              value={form.code ?? ""}
+              onChange={(event) => onChange("code", event.target.value)}
+              aria-invalid={Boolean(errors.code)}
+              aria-describedby="admin-code-error"
+            />
+            <FieldError id="admin-code-error" message={errors.code} />
+          </div>
+        )}
         <div className="mb-3">
           <label className="form-label" htmlFor="admin-name">
             Nombre
@@ -105,11 +124,11 @@ export default function AdminProductForm({
               id="admin-price"
               className={`form-control ${errors.price ? "is-invalid" : ""}`}
               type="number"
-              min={integerPrice ? "1" : "0.01"}
-              step={integerPrice ? "1" : "0.01"}
+              min="0"
+              step="0.01"
               value={form.price}
               onChange={(event) => onChange("price", event.target.value)}
-              placeholder={integerPrice ? "15000" : "15000.50"}
+              placeholder="15000.50"
               aria-invalid={Boolean(errors.price)}
               aria-describedby={errors.price ? "admin-price-error" : undefined}
             />
@@ -150,6 +169,30 @@ export default function AdminProductForm({
           </div>
         </div>
 
+        {realCatalog && (
+          <div className="mb-3">
+            <label className="form-label" htmlFor="admin-critical-stock">
+              Stock crítico
+            </label>
+            <input
+              id="admin-critical-stock"
+              type="number"
+              min="0"
+              step="1"
+              className="form-control"
+              value={form.criticalStock ?? ""}
+              onChange={(event) =>
+                onChange("criticalStock", event.target.value)
+              }
+              aria-invalid={Boolean(errors.criticalStock)}
+              aria-describedby="admin-critical-stock-error"
+            />
+            <FieldError
+              id="admin-critical-stock-error"
+              message={errors.criticalStock}
+            />
+          </div>
+        )}
         <div className="mb-3">
           <label className="form-label" htmlFor="admin-image">
             Imagen del catálogo
@@ -181,28 +224,32 @@ export default function AdminProductForm({
           </select>
           <FieldError id="admin-image-error" message={errors.image} />
 
-          <label className="form-label mt-3" htmlFor="admin-upload">
-            O sube una fotografía
-          </label>
-          <input
-            ref={photoInput}
-            id="admin-upload"
-            className="form-control"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={onUpload}
-            disabled={busy}
-            aria-describedby="admin-upload-help"
-          />
-          <div id="admin-upload-help" className="form-text">
-            Formatos JPG, PNG o WEBP, hasta 8 MB. La foto se guarda en este
-            navegador.
-          </div>
+          {!realCatalog && (
+            <>
+              <label className="form-label mt-3" htmlFor="admin-upload">
+                O sube una fotografía
+              </label>
+              <input
+                ref={photoInput}
+                id="admin-upload"
+                className="form-control"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={onUpload}
+                disabled={busy}
+                aria-describedby="admin-upload-help"
+              />
+              <div id="admin-upload-help" className="form-text">
+                Formatos JPG, PNG o WEBP, hasta 8 MB. La foto se guarda en este
+                navegador.
+              </div>
 
-          {uploading && (
-            <div role="status" className="admin-upload-status">
-              Preparando fotografía...
-            </div>
+              {uploading && (
+                <div role="status" className="admin-upload-status">
+                  Preparando fotografía...
+                </div>
+              )}
+            </>
           )}
 
           <div className="admin-image-preview-box">
@@ -224,7 +271,6 @@ export default function AdminProductForm({
             Descripción
           </label>
           <textarea
-            required
             id="admin-description"
             rows="3"
             className={`form-control ${errors.description ? "is-invalid" : ""}`}

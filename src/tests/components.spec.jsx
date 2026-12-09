@@ -579,7 +579,7 @@ describe("Gas El Volcán - pruebas unitarias", () => {
     ).toBeRejectedWithError(/Stock insuficiente/);
   });
 
-  it("39. La validación de producto exige precio entero en modo real", () => {
+  it("39. La validación de producto admite precios de hasta dos decimales", () => {
     const form = {
       name: "Producto de prueba",
       category: "Cilindros",
@@ -589,12 +589,17 @@ describe("Gas El Volcán - pruebas unitarias", () => {
       description: "Producto para validar el formulario administrativo.",
     };
 
-    const realErrors = validateProductForm(form, { integerPrice: true });
-    expect(realErrors.price).toContain("precios enteros");
-
-    const mockErrors = validateProductForm(form, { integerPrice: false });
-    expect(mockErrors.price).toBeUndefined();
-    expect(mockErrors.stock).toBeUndefined();
+    const fields = { ...form, code: "CIL-15" };
+    expect(validateProductForm(fields, { requireCode: true })).toEqual({});
+    expect(
+      validateProductForm({ ...fields, price: "0" }).price,
+    ).toBeUndefined();
+    expect(
+      validateProductForm({ ...fields, price: "15000.555" }).price,
+    ).toContain("dos decimales");
+    expect(
+      validateProductForm({ ...fields, code: "C" }, { requireCode: true }).code,
+    ).toContain("código");
   });
 
   it("40. El listado administrativo pagina los productos", () => {
