@@ -10,7 +10,7 @@ La tienda permite pedir cilindros de gas a domicilio, consultar su avance y regi
 
 | ID | Requisito | Criterio de aceptación |
 |---|---|---|
-| RF-01 | Acceso | Registro público de clientes e inicio de sesión. La tienda y sus operaciones requieren una cuenta en modo real. |
+| RF-01 | Acceso | El catálogo es público por defecto. La compra, los pedidos propios y los paneles requieren una cuenta. |
 | RF-02 | Sesión | El acceso usa JWT. Al recargar, el navegador recupera la sesión con la cookie de renovación. El cierre de sesión invalida la renovación. |
 | RF-03 | Catálogo y stock | Cliente puede buscar y consultar productos, precios y stock. Administración crea, consulta, edita y elimina productos. |
 | RF-04 | Usuarios y roles | Administración crea, edita, asigna roles, activa y desactiva cuentas. Desactivar conserva el historial y retira el acceso. |
@@ -33,6 +33,6 @@ La tienda permite pedir cilindros de gas a domicilio, consultar su avance y regi
 
 ## Alcance y datos
 
-La defensa usa la base local y cuentas de ensayo. El proyecto ofrece un precio por producto. Los convenios y horarios por zona quedan fuera de esta implementación. Los pedidos se pagan al recibirlos. El mapa se apoya en Leaflet y en las teselas de OpenStreetMap cuando hay conexión.
+La defensa usa la base local y cuentas de ensayo. Para aplicar la restricción de acceso de Forma C, activa el [modo con sesión desde la entrada](../../README.md#defensa-con-datos-locales). El proyecto ofrece un precio por producto. Los convenios y horarios por zona quedan fuera de esta implementación. Los pedidos se pagan al recibirlos. El mapa se apoya en Leaflet y en las teselas de OpenStreetMap cuando hay conexión.
 
 [Manual de usuario](MANUAL_USUARIO.md) · [APIs e Integración](INTEGRACION_EVALUACION_3.md)

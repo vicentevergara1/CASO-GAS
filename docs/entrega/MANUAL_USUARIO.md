@@ -2,7 +2,7 @@
 
 Gas El Volcán · DSY1104 · Evaluación Final Transversal · Forma C
 
-Abre la tienda después de iniciar las dos APIs. Para ingresar usa una cuenta del entorno local o crea una cuenta de cliente. [Instrucciones de arranque](../../README.md#defensa-con-datos-locales)
+Abre la tienda después de iniciar las dos APIs. Puedes recorrer la tienda y ver el catálogo como visitante. Para confirmar una compra o consultar tus pedidos, usa una cuenta del entorno local o crea una cuenta de cliente. [Instrucciones de arranque](../../README.md#defensa-con-datos-locales)
 
 ## Ingreso
 
