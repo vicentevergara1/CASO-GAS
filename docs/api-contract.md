@@ -1,5 +1,7 @@
 # Contrato de API — Gas El Volcán
 
+> Este documento registra el refactor inicial. El contrato y el arranque de la entrega están en la [documentación de APIs de la EFT](entrega/DOCUMENTACION_APIS.md) y el [README](../README.md#defensa-con-datos-locales).
+
 - **Versión del contrato:** 2.0
 - **Fecha:** 2026-12-04
 - **API:** `/api/v1`

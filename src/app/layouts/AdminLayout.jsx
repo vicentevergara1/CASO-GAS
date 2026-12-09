@@ -1,7 +1,11 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { homeForRole } from "../ProtectedRoute.jsx";
 import { useAuth } from "../../features/auth/context/AuthContext.jsx";
 
 const LINKS = [
+  { label: "Despachos", to: "/admin/despachos", roles: ["ADMIN", "OPERADORA"] },
+  { label: "Mis entregas", to: "/admin/repartos", roles: ["REPARTIDOR"] },
+  { label: "Productos", to: "/admin/catalogo", roles: ["VENDEDOR"] },
   { label: "Panel", to: "/admin", end: true, roles: ["ADMIN"] },
   { label: "Productos", to: "/admin/productos", end: false, roles: ["ADMIN"] },
   { label: "Usuarios", to: "/admin/usuarios", end: false, roles: ["ADMIN"] },
@@ -17,7 +21,7 @@ const LINKS = [
 export default function AdminLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const adminHome = user?.role === "ADMIN" ? "/admin" : "/admin/pedidos";
+  const adminHome = homeForRole(user?.role);
   const links = LINKS.filter((link) => link.roles.includes(user?.role));
 
   const handleLogout = async () => {
@@ -64,7 +68,11 @@ export default function AdminLayout() {
             ))}
           </nav>
           <div className="d-flex align-items-center gap-2">
-            {user && <span className="admin-user-name">{user.name}</span>}
+            {user && (
+              <span className="admin-user-name">
+                {user.firstName ?? user.name}
+              </span>
+            )}
             <button
               type="button"
               className="btn btn-sm btn-outline-secondary"
@@ -72,9 +80,11 @@ export default function AdminLayout() {
             >
               Salir
             </button>
-            <Link className="btn btn-sm btn-outline-secondary" to="/">
-              Volver a la tienda
-            </Link>
+            {user?.role === "ADMIN" && (
+              <Link className="btn btn-sm btn-outline-secondary" to="/">
+                Volver a la tienda
+              </Link>
+            )}
           </div>
         </div>
       </header>

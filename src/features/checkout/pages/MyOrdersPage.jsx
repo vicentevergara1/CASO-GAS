@@ -1,17 +1,25 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { formatCLP } from "../../../services/format.js";
+import { env } from "../../../config/env.js";
 import { listMyOrders } from "../../../services/orders.service.js";
+
+const CustomerTracking = lazy(
+  () => import("../../dispatch/CustomerTracking.jsx"),
+);
 
 const STATUS_LABELS = {
   PENDIENTE: "Pendiente",
   EN_PREPARACION: "En preparación",
   ENVIADO: "Enviado",
+  ASIGNADO: "Asignado",
+  EN_CAMINO: "En camino",
   ENTREGADO: "Entregado",
   CANCELADO: "Cancelado",
 };
 
 export default function MyOrdersPage() {
+  const [trackingOrder, setTrackingOrder] = useState(null);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -128,6 +136,31 @@ export default function MyOrdersPage() {
                       </li>
                     ))}
                   </ul>
+                  {env.mode === "real" && order.status !== "CANCELADO" && (
+                    <>
+                      <button
+                        type="button"
+                        className="btn btn-outline-primary mt-3"
+                        aria-expanded={trackingOrder === order.id}
+                        onClick={() =>
+                          setTrackingOrder(
+                            trackingOrder === order.id ? null : order.id,
+                          )
+                        }
+                      >
+                        {trackingOrder === order.id
+                          ? "Ocultar seguimiento"
+                          : "Seguir entrega"}
+                      </button>
+                      {trackingOrder === order.id && (
+                        <Suspense
+                          fallback={<p role="status">Cargando seguimiento…</p>}
+                        >
+                          <CustomerTracking orderId={order.id} />
+                        </Suspense>
+                      )}
+                    </>
+                  )}
                 </div>
               </article>
             </div>

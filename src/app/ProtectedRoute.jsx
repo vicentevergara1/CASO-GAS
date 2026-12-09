@@ -22,6 +22,8 @@ function safeInternalPath(value, fallback) {
 export function homeForRole(role) {
   if (role === "ADMIN") return "/admin";
   if (role === "VENDEDOR") return "/admin/pedidos";
+  if (role === "OPERADORA") return "/admin/despachos";
+  if (role === "REPARTIDOR") return "/admin/repartos";
   return "/";
 }
 

@@ -1,19 +1,59 @@
+import { useEffect, useState } from "react";
+import { formatCLP } from "../../../services/format.js";
+import { listOrders } from "../../../services/adapters/orders.real.js";
+
 export default function AdminOrdersPage() {
+  const [orders, setOrders] = useState(null);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    listOrders({ signal: controller.signal })
+      .then(setOrders)
+      .catch((reason) => {
+        if (!controller.signal.aborted) setError(reason.message);
+      });
+    return () => controller.abort();
+  }, [attempt]);
+
   return (
-    <div className="container">
-      <div className="admin-page-heading">
-        <div>
-          <span className="section-eyebrow">Pedidos</span>
-          <h1>Administración de pedidos</h1>
-          <p>
-            La consulta y actualización de estados llegará con la integración de
-            pedidos.
-          </p>
+    <section className="container">
+      <h1>Pedidos</h1>
+      {error && (
+        <div className="alert alert-danger" role="alert">
+          {error}
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-danger ms-2"
+            onClick={() => {
+              setError("");
+              setAttempt(attempt + 1);
+            }}
+          >
+            Reintentar
+          </button>
         </div>
-      </div>
-      <div className="alert alert-info" role="note">
-        Pendiente: listar pedidos, ver su detalle y cambiar el estado.
-      </div>
-    </div>
+      )}
+      {!error && !orders && <p role="status">Cargando pedidos…</p>}
+      {orders?.length === 0 && <p>Todavía no hay pedidos.</p>}
+      {orders?.map((order) => (
+        <details key={order.id} className="card admin-card p-3 mb-3">
+          <summary>
+            Pedido #{order.id} · {order.status} · {formatCLP(order.total)}
+          </summary>
+          <p className="mt-2">
+            {order.customerName} · {order.address}, {order.commune}
+          </p>
+          <ul>
+            {order.items.map((item) => (
+              <li key={item.productId}>
+                {item.productName} × {item.quantity}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </section>
   );
 }

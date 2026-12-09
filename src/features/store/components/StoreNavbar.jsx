@@ -105,7 +105,9 @@ export default function StoreNavbar({
                   <Icon name="package" />
                   <span>Mis pedidos</span>
                 </Link>
-                <span className="app-user-name">{user.name}</span>
+                <span className="app-user-name">
+                  {user.firstName ?? user.name}
+                </span>
                 <button
                   type="button"
                   className="btn btn-outline-secondary"

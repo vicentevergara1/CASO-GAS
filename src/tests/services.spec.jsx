@@ -20,8 +20,26 @@ import {
   listProducts,
   updateProduct,
 } from "../services/adapters/real.js";
-import { listMyOrders, placeOrder } from "../services/adapters/orders.real.js";
-import { listUsers } from "../services/adapters/users.real.js";
+import {
+  listMyOrders,
+  listOrders,
+  placeOrder,
+} from "../services/adapters/orders.real.js";
+import {
+  changeUserActive,
+  createAdminUser,
+  listDrivers,
+  listUsers,
+  updateAdminUser,
+} from "../services/adapters/users.real.js";
+import {
+  assignDelivery,
+  getDeliveries,
+  getMyDeliveries,
+  getTracking,
+  setDeliveryStatus,
+  setDriverLocation,
+} from "../services/dispatch.service.js";
 import {
   sendContact as sendRealContact,
   listContactMessages as listRealContactMessages,
@@ -266,6 +284,8 @@ describe("Servicios HTTP y adaptadores", () => {
     );
 
     const product = await createProduct({
+      code: " CIL-5 ",
+      criticalStock: "4",
       name: "  Cilindro  ",
       category: "Cilindros",
       price: "6500",
@@ -279,6 +299,8 @@ describe("Servicios HTTP y adaptadores", () => {
     const [, options] = fetchSpy.calls.mostRecent().args;
     expect(JSON.parse(options.body)).toEqual(
       jasmine.objectContaining({
+        code: "CIL-5",
+        criticalStock: 4,
         name: "Cilindro",
         price: 6500,
         stock: 8,
@@ -339,6 +361,77 @@ describe("Servicios HTTP y adaptadores", () => {
     );
     const users = await listUsers();
     expect(users[0].role).toBe("ADMIN");
+  });
+
+  it("envía el JWT a despachos y omite las cookies de sesión", async () => {
+    setAccessToken("token-prueba");
+    fetchSpy.and.resolveTo(response({ id: 5, status: "ASIGNADO" }));
+    await getDeliveries();
+    await getMyDeliveries();
+    await getTracking(22);
+    await assignDelivery({
+      orderId: 22,
+      driverEmail: "repartidor@gmail.com",
+      latitude: 0,
+      longitude: 0,
+    });
+    await setDriverLocation(5, { latitude: 0, longitude: 0 });
+    await setDeliveryStatus(5, { status: "ENTREGADO", paymentConfirmed: true });
+    const calls = fetchSpy.calls.allArgs();
+    expect(calls.map(([url]) => url.replace(env.dispatchUrl, ""))).toEqual([
+      "/api/v1/deliveries",
+      "/api/v1/deliveries/mine",
+      "/api/v1/deliveries/order/22",
+      "/api/v1/deliveries/assign",
+      "/api/v1/deliveries/5/location",
+      "/api/v1/deliveries/5/status",
+    ]);
+    expect(calls.map(([, options]) => options.method)).toEqual([
+      "GET",
+      "GET",
+      "GET",
+      "POST",
+      "PATCH",
+      "PATCH",
+    ]);
+    expect(
+      calls.every(
+        ([, options]) =>
+          options.credentials === "omit" &&
+          options.headers.Authorization === "Bearer token-prueba",
+      ),
+    ).toBeTrue();
+  });
+
+  it("conserva datos del usuario al crear, editar y activar cuentas y consulta repartidores", async () => {
+    const user = {
+      id: 9,
+      firstName: "Ana",
+      lastName: "Rojas",
+      role: "REPARTIDOR",
+      enabled: false,
+    };
+    fetchSpy.and.resolveTo(response(user));
+    expect((await createAdminUser(user)).name).toBe("Ana Rojas");
+    expect(fetchSpy.calls.mostRecent().args[1].method).toBe("POST");
+    expect((await updateAdminUser(9, user)).firstName).toBe("Ana");
+    expect(fetchSpy.calls.mostRecent().args[1].method).toBe("PUT");
+    expect((await changeUserActive(9, false)).enabled).toBeFalse();
+    expect(fetchSpy.calls.mostRecent().args[0]).toContain(
+      "/admin/users/9/active",
+    );
+    expect(JSON.parse(fetchSpy.calls.mostRecent().args[1].body)).toEqual({
+      enabled: false,
+    });
+
+    fetchSpy.and.resolveTo(response([user]));
+    expect(await listDrivers()).toEqual([user]);
+    expect(fetchSpy.calls.mostRecent().args[0]).toContain("/staff/drivers");
+    fetchSpy.and.resolveTo(response([{ id: 2, items: [], total: 2500 }]));
+    expect((await listOrders())[0].total).toBe(2500);
+    expect(fetchSpy.calls.mostRecent().args[0]).toBe(
+      env.apiUrl + "/api/v1/orders",
+    );
   });
 
   it("55. los mappers cubren campos faltantes y valores inválidos", () => {

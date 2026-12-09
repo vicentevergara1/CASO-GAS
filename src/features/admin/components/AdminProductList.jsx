@@ -107,7 +107,14 @@ export default function AdminProductList({
                       </td>
                       <td data-label="Categoría">{product.category}</td>
                       <td data-label="Precio">{formatCLP(product.price)}</td>
-                      <td data-label="Stock">{product.stock ?? 100}</td>
+                      <td data-label="Stock">
+                        {product.stock ?? 100}
+                        {product.stock <= product.criticalStock && (
+                          <span className="badge text-bg-warning ms-1">
+                            Stock crítico
+                          </span>
+                        )}
+                      </td>
                       <td data-label="Estado">
                         {product.featured ? (
                           <span className="badge text-bg-info">Destacado</span>

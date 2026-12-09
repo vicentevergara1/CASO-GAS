@@ -1,120 +1,191 @@
 import { useEffect, useState } from "react";
 import { listUsers } from "../../../services/users.service.js";
-
-const ROLE_LABELS = {
-  ADMIN: "Administrador",
-  VENDEDOR: "Vendedor",
-  CLIENTE: "Cliente",
-};
+import {
+  createAdminUser,
+  updateAdminUser,
+  changeUserActive,
+} from "../../../services/adapters/users.real.js";
+import AdminConfirmDialog from "../components/AdminConfirmDialog.jsx";
+import AdminUserForm from "../components/AdminUserForm.jsx";
+import { ROLE_LABELS } from "../lib/roles.js";
 
 export default function AdminUsersPage() {
-  const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [users, setUsers] = useState(null);
+  const [editing, setEditing] = useState(undefined);
+  const [confirm, setConfirm] = useState(null);
   const [error, setError] = useState("");
-  const [requestKey, setRequestKey] = useState(0);
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
-    let active = true;
-
     listUsers({ signal: controller.signal })
-      .then((data) => {
-        if (active) setUsers(data);
-      })
+      .then(setUsers)
       .catch((reason) => {
-        if (!active || reason?.code === "ABORTED") return;
-        setError(reason?.message || "No se pudieron cargar los usuarios.");
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+        if (!controller.signal.aborted) setError(reason.message);
       });
+    return () => controller.abort();
+  }, [attempt]);
 
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [requestKey]);
-
-  const retry = () => {
-    setLoading(true);
+  async function save(fields) {
+    setBusy(true);
     setError("");
-    setRequestKey((key) => key + 1);
+    setNotice("");
+    try {
+      const saved = editing
+        ? await updateAdminUser(editing.id, fields)
+        : await createAdminUser(fields);
+      setUsers((current) =>
+        editing
+          ? current.map((user) => (user.id === saved.id ? saved : user))
+          : [...current, saved],
+      );
+      setEditing(undefined);
+      setNotice("Usuario guardado.");
+    } catch (reason) {
+      setError(reason.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function setActive(user, enabled) {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const saved = await changeUserActive(user.id, enabled);
+      setUsers((current) =>
+        current.map((item) => (item.id === saved.id ? saved : item)),
+      );
+      setNotice(enabled ? "Cuenta activada." : "Cuenta desactivada.");
+    } catch (reason) {
+      setError(reason.message);
+    } finally {
+      setConfirm(null);
+      setBusy(false);
+    }
+  }
+
+  const startEditing = (user) => {
+    setError("");
+    setNotice("");
+    setEditing(user);
   };
 
   return (
-    <div className="container">
+    <section className="container">
       <div className="admin-page-heading">
-        <div>
-          <span className="section-eyebrow">Usuarios</span>
-          <h1>Administración de usuarios</h1>
-          <p>
-            Consulta las cuentas registradas. La creación y edición se
-            habilitarán cuando el backend exponga el CRUD completo.
-          </p>
-        </div>
+        <h1>Administración de usuarios</h1>
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={!users || busy}
+          onClick={() => startEditing(null)}
+        >
+          Nuevo usuario
+        </button>
       </div>
-
-      <div className="card admin-card">
-        <div className="card-body">
-          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <h2 className="h5 mb-0">Usuarios ({users.length})</h2>
-            <span className="badge text-bg-secondary">Solo lectura</span>
-          </div>
-
-          {loading ? (
-            <div className="admin-empty" role="status">
-              <span
-                className="spinner-border text-primary"
-                aria-hidden="true"
-              />
-              <p className="mb-0 mt-2">Cargando usuarios...</p>
-            </div>
-          ) : error ? (
-            <div className="alert alert-danger" role="alert">
-              <p className="mb-2">{error}</p>
-              <button
-                type="button"
-                className="btn btn-sm btn-outline-danger"
-                onClick={retry}
-              >
-                Reintentar
-              </button>
-            </div>
-          ) : users.length === 0 ? (
-            <div className="admin-empty">
-              <p className="mb-0">No hay usuarios registrados.</p>
-            </div>
-          ) : (
-            <div className="admin-table-wrap">
-              <table className="table admin-table align-middle mb-0">
-                <caption className="visually-hidden">
-                  Usuarios registrados y su rol
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Nombre</th>
-                    <th scope="col">Correo</th>
-                    <th scope="col">Rol</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {users.map((user) => (
-                    <tr key={user.id}>
-                      <td data-label="Nombre">{user.name}</td>
-                      <td data-label="Correo">{user.email}</td>
-                      <td data-label="Rol">
-                        <span className="badge text-bg-light">
-                          {ROLE_LABELS[user.role] ?? user.role}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+      {error && (
+        <div className="alert alert-danger" role="alert">
+          {error}
+          {!users && (
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-danger ms-2"
+              onClick={() => {
+                setError("");
+                setAttempt(attempt + 1);
+              }}
+            >
+              Reintentar
+            </button>
           )}
         </div>
-      </div>
-    </div>
+      )}
+      {notice && (
+        <p className="alert alert-success" role="status">
+          {notice}
+        </p>
+      )}
+      {!error && !users && <p role="status">Cargando usuarios…</p>}
+      {editing !== undefined && (
+        <AdminUserForm
+          key={editing?.id ?? "new"}
+          user={editing}
+          onSave={save}
+          onCancel={() => setEditing(undefined)}
+          busy={busy}
+        />
+      )}
+      {users?.length === 0 && <p>Todavía no hay usuarios.</p>}
+      {users?.length > 0 && (
+        <div className="admin-table-wrap">
+          <table className="table admin-table align-middle">
+            <caption className="visually-hidden">
+              Usuarios registrados y estado de cuenta
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Correo</th>
+                <th scope="col">Rol</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {users.map((user) => (
+                <tr key={user.id}>
+                  <td data-label="Nombre">{user.name}</td>
+                  <td data-label="Correo">{user.email}</td>
+                  <td data-label="Rol">
+                    {ROLE_LABELS[user.role] ?? user.role}
+                  </td>
+                  <td data-label="Estado">
+                    {user.enabled ? "Activa" : "Desactivada"}
+                  </td>
+                  <td data-label="Acciones">
+                    <div className="d-flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-primary"
+                        disabled={busy}
+                        onClick={() => startEditing(user)}
+                      >
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-secondary"
+                        disabled={busy}
+                        onClick={() =>
+                          user.enabled
+                            ? setConfirm(user)
+                            : setActive(user, true)
+                        }
+                      >
+                        {user.enabled ? "Desactivar" : "Activar"}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {confirm && (
+        <AdminConfirmDialog
+          title="Desactivar cuenta"
+          message={"La cuenta " + confirm.email + " perderá el acceso."}
+          confirmLabel="Desactivar"
+          busy={busy}
+          onCancel={() => setConfirm(null)}
+          onConfirm={() => setActive(confirm, false)}
+        />
+      )}
+    </section>
   );
 }

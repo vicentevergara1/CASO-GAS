@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Route, Routes } from "react-router-dom";
 import ProtectedRoute, { AnonymousRoute } from "./ProtectedRoute.jsx";
+import { useAuth } from "../features/auth/context/AuthContext.jsx";
 import { readProducts } from "../data/products.js";
 import {
   createProduct,
@@ -28,6 +29,16 @@ import CheckoutErrorPage from "../features/checkout/pages/CheckoutErrorPage.jsx"
 import MyOrdersPage from "../features/checkout/pages/MyOrdersPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import ForbiddenPage from "./pages/ForbiddenPage.jsx";
+
+const DispatchDashboard = lazy(
+  () => import("../features/dispatch/DispatchDashboard.jsx"),
+);
+const DriverDashboard = lazy(
+  () => import("../features/dispatch/DriverDashboard.jsx"),
+);
+const StaffProductsPage = lazy(
+  () => import("../features/admin/pages/StaffProductsPage.jsx"),
+);
 
 const AdminDashboardPage = lazy(
   () => import("../features/admin/pages/AdminDashboardPage.jsx"),
@@ -59,6 +70,11 @@ function withSuspense(element) {
 }
 
 export default function App() {
+  const { status, user } = useAuth();
+  const canLoadProducts =
+    productsMode === "mock" ||
+    (status === "authenticated" &&
+      ["ADMIN", "CLIENTE", "VENDEDOR"].includes(user?.role));
   const [products, setProducts] = useState(() =>
     productsMode === "mock" ? readProducts() : [],
   );
@@ -67,6 +83,7 @@ export default function App() {
   const [requestKey, setRequestKey] = useState(0);
 
   useEffect(() => {
+    if (!canLoadProducts) return undefined;
     let active = true;
     const controller = new AbortController();
 
@@ -87,7 +104,7 @@ export default function App() {
       active = false;
       controller.abort();
     };
-  }, [requestKey]);
+  }, [canLoadProducts, requestKey, user?.id]);
 
   const saveProduct = async (fields, id) => {
     const saved = id
@@ -112,19 +129,60 @@ export default function App() {
     setProducts((current) => current.filter((product) => product.id !== id));
   };
 
+  const store = (
+    <StoreLayout
+      products={canLoadProducts ? products : []}
+      loading={loading}
+      error={error}
+      onRetry={retryProducts}
+      onOrderPlaced={retryProducts}
+    />
+  );
+
   return (
     <CartProvider products={products}>
       <ScrollToTop />
       <Routes>
         <Route
+          path="login"
           element={
-            <StoreLayout
-              products={products}
-              loading={loading}
-              error={error}
-              onRetry={retryProducts}
-              onOrderPlaced={retryProducts}
-            />
+            <AnonymousRoute>
+              <main id="contenido-principal">
+                <AccountPage mode="login" />
+              </main>
+            </AnonymousRoute>
+          }
+        />
+        <Route
+          path="registro"
+          element={
+            <AnonymousRoute>
+              <main id="contenido-principal">
+                <AccountPage mode="register" />
+              </main>
+            </AnonymousRoute>
+          }
+        />
+        <Route
+          path="403"
+          element={
+            <ProtectedRoute>
+              <main id="contenido-principal">
+                <ForbiddenPage />
+              </main>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          element={
+            productsMode === "mock" ? (
+              store
+            ) : (
+              <ProtectedRoute roles={["CLIENTE", "ADMIN"]}>
+                {store}
+              </ProtectedRoute>
+            )
           }
         >
           <Route index element={<HomePage />} />
@@ -170,22 +228,6 @@ export default function App() {
           />
           <Route path="contacto" element={<ContactPage />} />
           <Route
-            path="login"
-            element={
-              <AnonymousRoute>
-                <AccountPage mode="login" />
-              </AnonymousRoute>
-            }
-          />
-          <Route
-            path="registro"
-            element={
-              <AnonymousRoute>
-                <AccountPage mode="register" />
-              </AnonymousRoute>
-            }
-          />
-          <Route
             path="checkout"
             element={
               <ProtectedRoute roles={["CLIENTE", "ADMIN"]}>
@@ -217,21 +259,15 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="403"
-            element={
-              <ProtectedRoute>
-                <ForbiddenPage />
-              </ProtectedRoute>
-            }
-          />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
 
         <Route
           path="admin"
           element={
-            <ProtectedRoute roles={["ADMIN", "VENDEDOR"]}>
+            <ProtectedRoute
+              roles={["ADMIN", "VENDEDOR", "OPERADORA", "REPARTIDOR"]}
+            >
               <AdminLayout />
             </ProtectedRoute>
           }
@@ -299,6 +335,36 @@ export default function App() {
             element={
               <ProtectedRoute roles={["ADMIN", "VENDEDOR"]}>
                 {withSuspense(<AdminOrdersPage />)}
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="despachos"
+            element={
+              <ProtectedRoute roles={["ADMIN", "OPERADORA"]}>
+                {withSuspense(<DispatchDashboard />)}
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="repartos"
+            element={
+              <ProtectedRoute roles={["REPARTIDOR"]}>
+                {withSuspense(<DriverDashboard />)}
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="catalogo"
+            element={
+              <ProtectedRoute roles={["VENDEDOR"]}>
+                {withSuspense(
+                  <StaffProductsPage
+                    products={products}
+                    error={error}
+                    loading={loading}
+                  />,
+                )}
               </ProtectedRoute>
             }
           />

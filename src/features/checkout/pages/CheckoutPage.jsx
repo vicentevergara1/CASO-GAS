@@ -1,3 +1,4 @@
+import { env } from "../../../config/env.js";
 import { useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import CheckoutForm from "../CheckoutForm.jsx";
@@ -64,9 +65,15 @@ export default function CheckoutPage() {
         </p>
 
         <CheckoutForm
+          cashOnly={env.mode === "real"}
           items={items}
           total={total}
-          initialValues={{ name: user?.name ?? "", email: user?.email ?? "" }}
+          initialValues={{
+            name:
+              user?.name ??
+              [user?.firstName, user?.lastName].filter(Boolean).join(" "),
+            email: user?.email ?? "",
+          }}
           submitting={submitting}
           serverError={serverError}
           onSubmit={handleSubmit}

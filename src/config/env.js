@@ -18,4 +18,7 @@ export const env = Object.freeze({
   mode,
   apiUrl,
   isProduction,
+  dispatchUrl: String(
+    import.meta.env.VITE_DISPATCH_API_URL ?? "http://localhost:8081",
+  ).replace(/\/+$/, ""),
 });
