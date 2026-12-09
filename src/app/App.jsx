@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { Route, Routes } from "react-router-dom";
 import ProtectedRoute, { AnonymousRoute } from "./ProtectedRoute.jsx";
 import { useAuth } from "../features/auth/context/AuthContext.jsx";
+import { env } from "../config/env.js";
 import { readProducts } from "../data/products.js";
 import {
   createProduct,
@@ -29,6 +30,8 @@ import CheckoutErrorPage from "../features/checkout/pages/CheckoutErrorPage.jsx"
 import MyOrdersPage from "../features/checkout/pages/MyOrdersPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import ForbiddenPage from "./pages/ForbiddenPage.jsx";
+
+const publicStore = productsMode === "mock" || env.publicStore;
 
 const DispatchDashboard = lazy(
   () => import("../features/dispatch/DispatchDashboard.jsx"),
@@ -72,7 +75,7 @@ function withSuspense(element) {
 export default function App() {
   const { status, user } = useAuth();
   const canLoadProducts =
-    productsMode === "mock" ||
+    publicStore ||
     (status === "authenticated" &&
       ["ADMIN", "CLIENTE", "VENDEDOR"].includes(user?.role));
   const [products, setProducts] = useState(() =>
@@ -176,7 +179,7 @@ export default function App() {
 
         <Route
           element={
-            productsMode === "mock" ? (
+            publicStore ? (
               store
             ) : (
               <ProtectedRoute roles={["CLIENTE", "ADMIN"]}>

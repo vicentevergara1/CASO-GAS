@@ -19,6 +19,8 @@ La plantilla usa `VITE_API_MODE=real`, `VITE_API_URL=http://localhost:8080` y `V
 
 Con `VITE_API_MODE=mock` se puede revisar la interfaz de tienda sin los servicios. La defensa usa el modo `real` para comprobar autenticación, REST y la persistencia en la base. El mapa usa teselas de OpenStreetMap cuando hay conexión.
 
+La tienda y el catálogo abren sin cuenta. Al ir a pagar, consultar pedidos propios o abrir un panel se solicita sesión. Para ensayar la restricción de acceso de Forma C, configura VITE_PUBLIC_STORE=false en el frontend y APP_PUBLIC_STORE=false en el backend local. Reinicia Vite y el backend al cambiar estos valores.
+
 ## Código
 
 | Área | Ubicación |
